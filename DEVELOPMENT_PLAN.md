@@ -679,4 +679,5 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
   - **Not checked:** how it actually sounds (Claude can't listen), and the phone. Both are for the owner in task 8.
 - **2026-12-06 (0.4, task 8: test pass, PC part):** Both full paths, reload and type check all passed. The checklist, the phone items for the owner, and the evaluation are in section 9 (the change log moved to section 10).
 - **2026-12-06 (upload of 0.4 tasks 7–8):** `src/sound.ts`, `src/main.ts`, `src/style.css`, `index.html` and this file. The play link now has sound and is ready for the owner's phone check (section 9).
-- **Files changed since the last upload:** none.
+- **2026-12-06 (fix: squashed picture on iPhone in landscape):** The owner plays it as a home-screen app on iPhone. After turning the phone, the 3D picture kept its old portrait shape and looked squashed, because iOS sends the "resize" signal before the page has its new size. The game now checks the canvas size every frame and refits when it changes. Checked on PC by changing the canvas size with no resize signal: the picture followed (300×600, then 800×370). Not yet checked on the iPhone.
+- **Files changed since the last upload:** `src/main.ts`, this file.
