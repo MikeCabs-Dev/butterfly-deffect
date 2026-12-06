@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 0.4-dev. The play link runs 0.4 up to task 6 (uploaded 2026-12-06), labelled "PROTOTYPE 0.4 · DEV".** 0.3 was evaluated GO (section 7). The 0.4 plan is approved (section 8). Tasks 1 (test tools), 2 (mission outline, approved), 3 (room builder), 4 (the lodging house), 5 (the Red Lion) and 6 (life in the street) are done locally. Next: task 7 (sound) |
+| Version | **Prototype 0.4-dev. The play link runs 0.4 up to task 8 (uploaded 2026-12-06), labelled "PROTOTYPE 0.4 · DEV".** 0.3 was evaluated GO (section 7). The 0.4 plan is approved (section 8). Tasks 1 (test tools), 2 (mission outline, approved), 3 (room builder), 4 (the lodging house), 5 (the Red Lion), 6 (life in the street), 7 (sound, local only) and the PC part of 8 (test pass, section 9) are done. Waiting for: the owner's phone check and the choice of next step. |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -300,7 +300,53 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
 
 ---
 
-## 9. Change log
+## 9. Prototype 0.4 test pass and evaluation (task 8, 2026-12-06)
+
+### PC checklist: checked by Claude (local test page, from a new game each time)
+- [x] **Honest path, start to finish** (Pike truth, Hale, share the note, then Nell): the objectives run lodging house → Hale → "Find Ada Finch…". The chapter card shows once. 7 clues, 2 decisions.
+- [x] **Lie path, start to finish** (Pike lie, Red Lion, tell Pell the truth, the letter): the objectives run Red Lion → lodging house → Hale's room → "Find Ada Finch…". Hale is absent. The card shows once. 7 clues, 2 decisions.
+- [x] **Other answers** (keep the note from Hale, stay silent with Pell): checked in tasks 4–5 (5 clues each before Nell).
+- [x] **Reload** inside Hale's room: same spot, same journal, and the card doesn't come back.
+- [x] **Performance:** 60 FPS everywhere on the dev PC. Draw calls: street 52–55, Red Lion 39, office 26, lodging hall 23, Hale's room 23 (task 6 figures, measured looking both ways).
+- [x] **Sound:** starts after the first click, and mute is remembered (task 7). *How it sounds is not checked.*
+- [x] **Code:** 0 type errors (browser check). No errors in any run.
+
+### Phone: for the owner (play link, after the next upload)
+- [ ] Play either path to the end. Anything confusing or broken?
+- [ ] **One number:** open the link with `?fps` at the end, stand at the top of the street looking down it (the busiest view), and read the FPS.
+- [ ] Sound: is it pleasant, too loud, or odd? Does SOUND OFF work?
+- [ ] The new rooms and people: is the camera OK indoors? Are the signs readable?
+
+### Evaluation (to be confirmed after the phone check)
+**What works:**
+- The first chapter of The Missing Witness is complete and playable on both paths. The clerk choice now has a real, saved consequence: who you meet, what you learn, and how people treat you.
+- Rooms and people are now cheap to add:
+  - a room is a short recipe;
+  - a new look is one line;
+  - lines and clues can depend on earlier choices.
+- The street feels inhabited: 6 people in the street, 3 in the pub, signs, and sound.
+- Performance has headroom: at most 55 draw calls, after the hidden-rooms fix.
+
+**What's weak:**
+- **Looks:** grey boxes and capsule people with no faces. Fine for testing, but it's now the biggest gap against the brief's "atmosphere".
+- **Sound** is basic and hasn't been heard yet.
+- **The first objective** ("Ask the locals…") only counts the resident.
+- **Character variety** comes from colours and sizes only.
+
+**Recommended next step: a short "look and feel" prototype (0.5) before growing the world.**
+- The pipeline for more content works, so adding streets now would multiply the amount of placeholder art.
+- A small 0.5 (about 5 tasks) would cover:
+  - better lighting and fog;
+  - simple textures for walls, cobbles and wood;
+  - people with simple faces and clothes shapes;
+  - sound tuning from your feedback;
+  - a clearer first objective.
+- The alternative is "more of Whitechapel" (a second street and Ada's chapter), with polish later.
+- **Your call after the phone check.**
+
+---
+
+## 10. Change log
 
 - **2026-12-06:** Reviewed Prototype 0.1 by reading the code. Found 4 critical bugs (B1–B4), 9 shortcomings and 2 setup risks. Wrote the Prototype 0.2 plan. Nothing in the game code has changed yet.
 - **2026-12-06:** Created the public GitHub repository `MikeCabs-Dev/butterfly-deffect`. Uploaded the unchanged Prototype 0.1 files, this plan, and the original brief (`docs/MASTER_PROMPT.md`).
@@ -621,4 +667,16 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
 - **2026-12-06 (upload of 0.4 tasks 1–6):**
   - Uploaded to GitHub: the `src` folder, `tools`, `docs/MISSION_MISSING_WITNESS.md`, `index.html` and this file.
   - The label now reads "PROTOTYPE 0.4 · DEV" (0.4 is still in progress: sound and the test pass remain).
+- **2026-12-06 (0.4, task 7: sound):**
+  - **New `sound.ts`.** All sound is made in code with the browser's Web Audio, so there are no files to download or license, and nothing is added to the download size. This is a change from the plan, which said "CC0 files".
+  - **What you hear:**
+    - Outdoors: a low street murmur, with a distant horse and cart now and then (every 14–26 s).
+    - Indoors: the murmur is muffled and quieter.
+    - Going through a door: a knock and a low thud.
+    - A new clue in the journal: a soft two-note chime.
+  - **Rules:** nothing plays until your first tap or key. The **SOUND ON/OFF** button (next to FULL SCREEN) or the **M** key mutes it, and the choice is remembered.
+  - **Tested (PC, short check):** the audio starts after a real click. Doors and clues trigger their sounds with no errors. The button and M both toggle and remember the setting. The button sits next to FULL SCREEN.
+  - **Not checked:** how it actually sounds (Claude can't listen), and the phone. Both are for the owner in task 8.
+- **2026-12-06 (0.4, task 8: test pass, PC part):** Both full paths, reload and type check all passed. The checklist, the phone items for the owner, and the evaluation are in section 9 (the change log moved to section 10).
+- **2026-12-06 (upload of 0.4 tasks 7–8):** `src/sound.ts`, `src/main.ts`, `src/style.css`, `index.html` and this file. The play link now has sound and is ready for the owner's phone check (section 9).
 - **Files changed since the last upload:** none.
