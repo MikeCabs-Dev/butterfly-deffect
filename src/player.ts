@@ -1,13 +1,10 @@
 // The player character: how it looks, how it moves and how it bumps into things.
 import { Scene, Vector3, MeshBuilder, TransformNode } from "@babylonjs/core";
 import type { Materials } from "./scene";
-import type { Obstacle } from "./world";
+import type { Area } from "./areas";
 import type { MoveInput } from "./controls";
 import { clamp, turnTowards } from "./utils";
-import {
-  ROAD_HALF, FRONT_X, STREET_END, PAVEMENT_HEIGHT,
-  PLAYER_START_X, PLAYER_START_Z, PLAYER_START_FACING, PLAYER_RADIUS, WALK_SPEED, RUN_SPEED
-} from "./config";
+import { PLAYER_START_X, PLAYER_START_Z, PLAYER_START_FACING, PLAYER_RADIUS, WALK_SPEED, RUN_SPEED } from "./config";
 
 // Stylized capsule body with separate head and hat.
 // root = where the player is (moves and turns). visual = the visible body inside it, which bobs and leans.
@@ -58,7 +55,7 @@ export function createPlayerAnimator(visual: TransformNode, body: TransformNode)
 type CameraDirections = { forward(): Vector3; right(): Vector3 };
 
 // Moves the player and returns how fast they actually moved (m/s), after bumping into things.
-export function movePlayer(player: TransformNode, input: MoveInput, camera: CameraDirections, obstacles: Obstacle[], dt: number) {
+export function movePlayer(player: TransformNode, input: MoveInput, camera: CameraDirections, area: Area, dt: number) {
   let { x, y } = input;
   const magnitude = Math.hypot(x, y);
   if (magnitude <= 0.08 || dt <= 0) return 0;
@@ -70,19 +67,17 @@ export function movePlayer(player: TransformNode, input: MoveInput, camera: Came
   player.position.addInPlace(direction.scale(speed * dt));
   // Turn the character smoothly to face where they are walking.
   player.rotation.y = turnTowards(player.rotation.y, Math.atan2(direction.x, direction.z), Math.min(1, dt * 12));
-  keepPlayerInStreet(player, obstacles);
+  keepPlayerInArea(player, area);
   return Math.hypot(player.position.x - startX, player.position.z - startZ) / dt;
 }
 
-// Simple collisions: the building fronts and the barricades form a rectangle the player stays inside,
-// and round obstacles (lamp posts, the resident) push the player away.
-function keepPlayerInStreet(player: TransformNode, obstacles: Obstacle[]) {
+// Simple collisions: the area's walls form a rectangle the player stays inside, furniture blocks and
+// round obstacles (lamp posts, people) push the player away, and the floor height is applied (e.g. pavements).
+export function keepPlayerInArea(player: TransformNode, area: Area) {
   const p = player.position;
-  const limitX = FRONT_X - PLAYER_RADIUS;
-  const limitZ = STREET_END - 0.1 - PLAYER_RADIUS;
-  p.x = clamp(p.x, -limitX, limitX);
-  p.z = clamp(p.z, -limitZ, limitZ);
-  for (const o of obstacles) {
+  p.x = clamp(p.x, area.walls.minX + PLAYER_RADIUS, area.walls.maxX - PLAYER_RADIUS);
+  p.z = clamp(p.z, area.walls.minZ + PLAYER_RADIUS, area.walls.maxZ - PLAYER_RADIUS);
+  for (const o of area.obstacles) {
     const dx = p.x - o.x, dz = p.z - o.z;
     const distance = Math.hypot(dx, dz);
     const minDistance = o.r + PLAYER_RADIUS;
@@ -91,6 +86,21 @@ function keepPlayerInStreet(player: TransformNode, obstacles: Obstacle[]) {
       p.z = o.z + (dz / distance) * minDistance;
     }
   }
-  // Step up onto the pavement.
-  p.y = Math.abs(p.x) > ROAD_HALF ? PAVEMENT_HEIGHT : 0;
+  for (const b of area.blocks) {
+    // Closest point of the block to the player; if it's nearer than the player's radius, push the player out.
+    const cx = clamp(p.x, b.minX, b.maxX), cz = clamp(p.z, b.minZ, b.maxZ);
+    const dx = p.x - cx, dz = p.z - cz;
+    const distance = Math.hypot(dx, dz);
+    if (distance >= PLAYER_RADIUS) continue;
+    if (distance > 0.0001) {
+      p.x = cx + (dx / distance) * PLAYER_RADIUS;
+      p.z = cz + (dz / distance) * PLAYER_RADIUS;
+    } else {
+      // The centre is inside the block: leave by the nearest side.
+      const exits = [b.minX - PLAYER_RADIUS - p.x, b.maxX + PLAYER_RADIUS - p.x, b.minZ - PLAYER_RADIUS - p.z, b.maxZ + PLAYER_RADIUS - p.z];
+      const best = exits.reduce((a, c) => (Math.abs(c) < Math.abs(a) ? c : a));
+      if (best === exits[0] || best === exits[1]) p.x += best; else p.z += best;
+    }
+  }
+  p.y = area.floorHeight(p.x, p.z);
 }

@@ -2,8 +2,8 @@
 // and use the mouse wheel to zoom.
 import { Scene, Vector3, FreeCamera, Mesh, TransformNode } from "@babylonjs/core";
 import { clamp } from "./utils";
+import type { Rect } from "./areas";
 import {
-  FRONT_X, STREET_END,
   CAMERA_START_YAW, CAMERA_START_PITCH, CAMERA_START_DISTANCE, CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX,
   CAMERA_HEIGHT, CAMERA_MIN_DISTANCE, CAMERA_FOV
 } from "./config";
@@ -78,7 +78,15 @@ export function createThirdPersonCamera(scene: Scene, canvas: HTMLCanvasElement,
   // If the window loses focus, forget all fingers.
   window.addEventListener("blur", () => { pointers.clear(); dragPointer = null; });
 
-  function update(dt: number) {
+  // How much of the offset fits before hitting a limit (1 = all of it).
+  const fit = (from: number, offset: number, min: number, max: number) => {
+    if (offset > 0 && from + offset > max) return (max - from) / offset;
+    if (offset < 0 && from + offset < min) return (min - from) / offset;
+    return 1;
+  };
+
+  // bounds = the box the camera must stay inside (the current area's walls and ceiling).
+  function update(dt: number, bounds: Rect & { maxY: number }) {
     // The look-at point glides after the player; rotation follows your drag instantly.
     const wanted = player.position.add(new Vector3(0, CAMERA_HEIGHT, 0));
     target.copyFrom(Vector3.Lerp(target, wanted, Math.min(1, dt * 10)));
@@ -87,21 +95,28 @@ export function createThirdPersonCamera(scene: Scene, canvas: HTMLCanvasElement,
     let offsetX = -f.x * horizontal;
     let offsetY = distance * Math.sin(pitch);
     let offsetZ = -f.z * horizontal;
-    // Never let the camera end up behind a building front or past a barricade:
+    // Never let the camera end up behind a wall, past a barricade or above a ceiling:
     // if there isn't room behind the player, it slides in closer (over the shoulder).
-    let scale = 1;
-    const wallX = FRONT_X - 0.3;
-    const endZ = STREET_END - 0.3;
-    if (Math.abs(target.x + offsetX) > wallX) scale = Math.min(scale, (Math.sign(offsetX) * wallX - target.x) / offsetX);
-    if (Math.abs(target.z + offsetZ) > endZ) scale = Math.min(scale, (Math.sign(offsetZ) * endZ - target.z) / offsetZ);
+    let scale = Math.min(
+      fit(target.x, offsetX, bounds.minX, bounds.maxX),
+      fit(target.z, offsetZ, bounds.minZ, bounds.maxZ),
+      fit(target.y, offsetY, -Infinity, bounds.maxY)
+    );
     scale = Math.max(CAMERA_MIN_DISTANCE / distance, scale);
     offsetX *= scale; offsetY *= scale; offsetZ *= scale;
     // When the camera is very close, make the character see-through so they don't block the view.
-    const visibility = clamp((distance * scale - CAMERA_MIN_DISTANCE) / 1.8, 0.25, 1);
+    const visibility = clamp((distance * scale - 0.9) / 0.9, 0.25, 1); // solid from 1.8 m, faint at 1.2 m
     for (const part of playerParts) part.visibility = visibility;
     camera.position.set(target.x + offsetX, target.y + offsetY, target.z + offsetZ);
     camera.setTarget(target);
   }
 
-  return { forward, right, update };
+  // Jump straight to the player (after going through a door), looking in the given direction.
+  function snapTo(newYaw: number) {
+    yaw = newYaw;
+    target.copyFrom(player.position.add(new Vector3(0, CAMERA_HEIGHT, 0)));
+    pointers.clear(); dragPointer = null;
+  }
+
+  return { forward, right, update, snapTo };
 }

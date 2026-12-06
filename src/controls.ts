@@ -8,6 +8,7 @@ export type ControlActions = {
   interact: () => void;  // E or the INTERACT button
   journal: () => void;   // J (on a phone: tap the objective panel)
   back: () => void;      // Escape
+  choose: (number: number) => void; // keys 1, 2, 3… pick an answer in a conversation (0 = first)
 };
 
 export function createControls(actions: ControlActions) {
@@ -21,6 +22,7 @@ export function createControls(actions: ControlActions) {
       if (key === "e") actions.interact();
       if (key === "j") actions.journal();
       if (key === "escape") actions.back();
+      if (key >= "1" && key <= "9" && key.length === 1) actions.choose(Number(key) - 1);
     }
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
   });

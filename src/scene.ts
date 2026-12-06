@@ -24,7 +24,15 @@ function createMaterials(scene: Scene) {
     skin: mat("skin", new Color3(0.72, 0.51, 0.39)),
     hat: mat("dark hat", new Color3(0.11, 0.12, 0.14)),
     npc: mat("resident coat", new Color3(0.35, 0.19, 0.17)),
-    lamp: mat("lamp glass", new Color3(0.95, 0.68, 0.31))
+    waistcoat: mat("clerk waistcoat", new Color3(0.36, 0.33, 0.24)),
+    shirt: mat("white shirt", new Color3(0.8, 0.78, 0.72)),
+    lamp: mat("lamp glass", new Color3(0.95, 0.68, 0.31)),
+    // Interiors
+    floorboards: mat("floorboards", new Color3(0.33, 0.22, 0.14)),
+    wallpaper: mat("green wallpaper", new Color3(0.27, 0.32, 0.27)),
+    ceiling: mat("smoky ceiling", new Color3(0.42, 0.39, 0.33)),
+    wood: mat("polished wood", new Color3(0.4, 0.25, 0.14), 0.7),
+    paper: mat("paper", new Color3(0.86, 0.82, 0.7))
   };
 }
 export type Materials = ReturnType<typeof createMaterials>;
@@ -37,7 +45,8 @@ export function createScene(canvas: HTMLCanvasElement) {
   scene.clearColor = new Color4(0.055, 0.075, 0.105, 1);
   scene.collisionsEnabled = false;
 
-  new HemisphericLight("ambient", new Vector3(0, 1, 0), scene).intensity = 0.78;
+  const ambient = new HemisphericLight("ambient", new Vector3(0, 1, 0), scene);
+  ambient.intensity = 0.78;
   const sun = new DirectionalLight("late afternoon", new Vector3(-0.4, -1, 0.5), scene);
   sun.position = new Vector3(8, 15, -10);
   sun.intensity = 0.65;
@@ -47,5 +56,5 @@ export function createScene(canvas: HTMLCanvasElement) {
   scene.fogDensity = 0.03;
   scene.fogColor = new Color3(0.055, 0.075, 0.105);
 
-  return { engine, scene, materials: createMaterials(scene) };
+  return { engine, scene, materials: createMaterials(scene), lights: { ambient, sun } };
 }

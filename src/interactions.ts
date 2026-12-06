@@ -1,25 +1,44 @@
-// How talking to people and examining things works: markers, the "press E" hint and dialogue pages.
+// How talking to people and examining things works: markers, the "press E" hint, dialogue pages and choices.
 // What each person says lives in story.ts.
 import { Scene, Vector3, Color3, MeshBuilder, StandardMaterial, Mesh, TransformNode } from "@babylonjs/core";
 import { turnTowards } from "./utils";
 import * as ui from "./ui";
 
+// A dialogue page where the player picks an answer. The chosen answer's replies are shown next.
+export type ChoiceOption = {
+  label: string;      // the button text, e.g. "Tell the truth"
+  id: string;         // remembered as the choice, e.g. "honest"
+  replies: string[];  // pages shown after picking it
+  clue?: string;      // journal clue for this answer (instead of the item's own clue)
+  decision: string;   // written in the journal's DECISIONS list
+};
+export type ChoicePage = { question: string; options: ChoiceOption[] };
+export type Page = string | ChoicePage;
+
 export type Interactable = {
   id: string;                  // short name used by objectives and saving, e.g. "resident"
-  speaker: string;            // shown at the top of the dialogue box
+  speaker: string;             // shown at the top of the dialogue box
   prompt: string;              // shown in the hint when you are close
   position: Vector3;           // point on the ground used to measure distance
   range: number;               // how close you must be, in metres
   markerHeight: number;        // height of the floating marker
-  pages: string[];             // dialogue text, one box per page
+  pages: Page[];               // dialogue, one box per page (can be empty, e.g. for a door)
+  repeatPages?: (choice: string | undefined) => string[]; // what they say if you talk again afterwards
+  action?: () => void;         // done every time after the last page (e.g. go through a door)
   clue?: string;               // written in the journal the first time
   turnToFace?: TransformNode;  // people turn towards you when you are close
   done: boolean;               // true once you have read it to the end
   marker?: Mesh;
 };
 
-// onFinished is called the first time you read something to the end (the journal uses it).
-export function createInteractions(scene: Scene, player: TransformNode, interactables: Interactable[], onFinished: (item: Interactable) => void) {
+// What the journal needs to hear about.
+export type InteractionEvents = {
+  finished: (item: Interactable, clue: string | undefined) => void;  // first time read to the end
+  chose: (item: Interactable, option: ChoiceOption) => void;          // an answer was picked
+  choiceOf: (id: string) => string | undefined;                       // the answer picked earlier, if any
+};
+
+export function createInteractions(scene: Scene, player: TransformNode, interactables: Interactable[], events: InteractionEvents) {
   // Floating gold markers show where you can interact. They glow and ignore the fog.
   const markerMaterial = new StandardMaterial("interaction marker", scene);
   markerMaterial.diffuseColor = new Color3(0, 0, 0);
@@ -35,30 +54,59 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
 
   let nearby: Interactable | null = null;   // the closest thing in range
   let active: Interactable | null = null;   // what the dialogue box is showing
+  let queue: Page[] = [];                   // the pages of the current conversation
   let page = 0;
+  let pickedClue: string | undefined;       // clue from the answer picked in this conversation
+
+  const isChoice = (p: Page | undefined): p is ChoicePage => typeof p === "object";
 
   function showPage() {
     if (!active) return;
-    ui.showDialogue(active.speaker, active.pages[page], page >= active.pages.length - 1);
+    const current = queue[page];
+    if (isChoice(current)) ui.showChoices(active.speaker, current.question, current.options.map(o => o.label));
+    else ui.showDialogue(active.speaker, current, page >= queue.length - 1);
   }
   function openDialogue(item: Interactable) {
+    // Talking again to someone you've already finished with gives their shorter "repeat" lines.
+    const pages = item.done && item.repeatPages ? item.repeatPages(events.choiceOf(item.id)) : item.pages;
+    if (pages.length === 0) { finish(item); return; } // nothing to read: act straight away
     active = item;
+    queue = [...pages];
     page = 0;
+    pickedClue = undefined;
     showPage();
   }
   function advanceDialogue() {
-    if (!active) return;
+    if (!active || isChoice(queue[page])) return; // a question needs an answer, not CONTINUE
     page++;
-    if (page < active.pages.length) { showPage(); return; }
+    if (page < queue.length) { showPage(); return; }
     const finished = active;
     active = null;
     ui.hideDialogue();
-    if (!finished.done) {
-      finished.done = true;
-      onFinished(finished);
+    finish(finished);
+  }
+  // number = which answer (0 = first).
+  function choose(number: number) {
+    const current = queue[page];
+    if (!active || !isChoice(current)) return;
+    const option = current.options[number];
+    if (!option) return;
+    events.chose(active, option);
+    if (option.clue) pickedClue = option.clue;
+    queue.splice(page + 1, 0, ...option.replies); // the chosen answer's replies come next
+    page++;
+    if (page < queue.length) showPage();
+    else advanceDialogue();
+  }
+  function finish(item: Interactable) {
+    if (!item.done) {
+      item.done = true;
+      events.finished(item, pickedClue ?? item.clue);
     }
+    item.action?.();
   }
   ui.onDialogueButton(advanceDialogue);
+  ui.onChoice(choose);
 
   // Called by E or the INTERACT button.
   function interact() {
@@ -86,7 +134,10 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
         item.marker.position.y = item.markerHeight + Math.sin(time * 2.5) * 0.08;
         item.marker.rotation.y += dt * 1.5;
         item.marker.scaling.setAll(item === nearby ? 1.5 : 1);
-        item.marker.visibility = item.done ? 0.35 : 1;
+        item.marker.visibility = item.done && !item.action ? 0.35 : 1; // doors stay bright: you can always use them
+        // Hide a marker that is right in front of the camera lens (it would fill the screen).
+        const cam = scene.activeCamera;
+        item.marker.isVisible = !cam || Vector3.Distance(cam.position, item.marker.position) > 1.2;
       }
       // People turn smoothly to face you while you are close or talking to them.
       const person = item.turnToFace;
@@ -100,5 +151,5 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
   // True while a dialogue is open (the player can't walk then).
   const isBusy = () => active !== null;
 
-  return { interact, update, isBusy };
+  return { interact, choose, update, isBusy };
 }

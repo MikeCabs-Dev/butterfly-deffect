@@ -1,10 +1,8 @@
 // The Whitechapel street: buildings, pavements, cobbles, barricades, lamps and the brass plaque.
 import { Scene, Vector3, Mesh, MeshBuilder, StandardMaterial } from "@babylonjs/core";
 import type { Materials } from "./scene";
+import type { Area, Obstacle } from "./areas";
 import { ROAD_HALF, FRONT_X, STREET_END, PAVEMENT_HEIGHT, GROUND_LENGTH } from "./config";
-
-// A round obstacle the player can't walk through (lamp posts, people). r = radius in metres.
-export type Obstacle = { x: number; z: number; r: number };
 
 export function buildStreet(scene: Scene, materials: Materials) {
   const obstacles: Obstacle[] = [];
@@ -95,12 +93,27 @@ export function buildStreet(scene: Scene, materials: Materials) {
   box("door plaque", plaquePosition.x, plaquePosition.y, plaquePosition.z, 0.08, 0.45, 0.7, materials.gold);
   box("plaque detail", plaquePosition.x - 0.05, plaquePosition.y, plaquePosition.z, 0.03, 0.06, 0.45, materials.dark);
 
-  mergeByMaterial(staticMeshes);
-  return { obstacles, plaquePosition };
+  mergeByMaterial(staticMeshes, "street");
+
+  const area: Area = {
+    name: "street",
+    location: "WHITECHAPEL · LONDON · 1888",
+    walls: { minX: -FRONT_X, maxX: FRONT_X, minZ: -(STREET_END - 0.1), maxZ: STREET_END - 0.1 },
+    obstacles,
+    blocks: [],
+    floorHeight: (x) => (Math.abs(x) > ROAD_HALF ? PAVEMENT_HEIGHT : 0), // step up onto the pavement
+    camera: { minX: -(FRONT_X - 0.3), maxX: FRONT_X - 0.3, minZ: -(STREET_END - 0.3), maxZ: STREET_END - 0.3, maxY: Infinity },
+    ambient: 0.78,
+    sun: true,
+    lights: []
+  };
+  // The newspaper office door (middle of its front, on the right side of the street).
+  const gazetteDoor = new Vector3(FRONT_X, 0, 13);
+  return { area, plaquePosition, gazetteDoor };
 }
 
 // Joins meshes that share a material into a single mesh. They look exactly the same, but draw much faster.
-function mergeByMaterial(meshes: Mesh[]) {
+export function mergeByMaterial(meshes: Mesh[], prefix: string) {
   const groups = new Map<StandardMaterial, Mesh[]>();
   for (const mesh of meshes) {
     const material = mesh.material as StandardMaterial;
@@ -110,7 +123,7 @@ function mergeByMaterial(meshes: Mesh[]) {
   for (const [material, group] of groups) {
     const merged = Mesh.MergeMeshes(group, true, true);
     if (!merged) continue;
-    merged.name = `street: ${material.name}`;
+    merged.name = `${prefix}: ${material.name}`;
     merged.isPickable = false;
     merged.freezeWorldMatrix(); // it never moves, so skip recalculating its position each frame
   }

@@ -23,19 +23,51 @@ export function setInteractAvailable(available: boolean) {
   interactButton.classList.toggle("available", available);
 }
 
+const dialogueChoices = el("dialogue-choices");
 export function showDialogue(speaker: string, text: string, isLastPage: boolean) {
   dialogueSpeaker.textContent = speaker;
   dialogueText.textContent = text;
   dialogueButton.textContent = isLastPage ? "CLOSE" : "CONTINUE";
+  dialogueButton.classList.remove("hidden");
+  dialogueChoices.classList.add("hidden");
+  setChoosing(false);
   dialogue.classList.remove("hidden");
 }
-export function hideDialogue() { dialogue.classList.add("hidden"); }
+// While a question is open the box is taller and sits lower on small phones, and the joystick and
+// INTERACT button are hidden (they do nothing then). See style.css.
+const setChoosing = (on: boolean) => {
+  dialogue.classList.toggle("has-choices", on);
+  document.body.classList.toggle("choosing", on);
+};
+// A question with answer buttons instead of CONTINUE. Keys 1, 2… pick them on PC.
+let choiceCallback: (number: number) => void = () => {};
+export function showChoices(speaker: string, question: string, labels: string[]) {
+  dialogueSpeaker.textContent = speaker;
+  dialogueText.textContent = question;
+  dialogueButton.classList.add("hidden");
+  dialogueChoices.replaceChildren(...labels.map((label, i) => {
+    const button = document.createElement("button");
+    button.className = "choice-button";
+    button.textContent = `${i + 1} · ${label}`;
+    button.addEventListener("click", () => choiceCallback(i));
+    return button;
+  }));
+  dialogueChoices.classList.remove("hidden");
+  setChoosing(true);
+  dialogue.classList.remove("hidden");
+}
+export function hideDialogue() { dialogue.classList.add("hidden"); setChoosing(false); }
 export function onDialogueButton(callback: () => void) { dialogueButton.addEventListener("click", callback); }
+export function onChoice(callback: (number: number) => void) { choiceCallback = callback; }
 
 // A short note at the top of the screen when a clue is added to the journal (hides after 5 seconds).
 let journalTimer = 0;
 export function showJournalNote(clueNumber: number, text: string) {
-  journalKicker.textContent = `JOURNAL UPDATED · CLUE ${clueNumber}`;
+  showNotice(`JOURNAL UPDATED · CLUE ${clueNumber}`, text);
+}
+// The same note box, for other short messages (e.g. "welcome back").
+export function showNotice(kicker: string, text: string) {
+  journalKicker.textContent = kicker;
   journalText.textContent = text;
   journalToast.classList.remove("hidden");
   window.clearTimeout(journalTimer);
@@ -43,6 +75,16 @@ export function showJournalNote(clueNumber: number, text: string) {
 }
 
 export function hideLoading() { loading.classList.add("hidden"); }
+
+// Fade the screen to black (true) or back (false). Resolves when the fade has finished.
+const fade = el("fade");
+export function fadeScreen(toBlack: boolean) {
+  fade.classList.toggle("on", toBlack);
+  return new Promise<void>(resolve => window.setTimeout(resolve, 400));
+}
+
+// The place name at the top right.
+export function setLocation(text: string) { document.querySelector(".location")!.textContent = text; }
 
 // The objective panel (top left). Tapping or clicking it opens the journal.
 const objective = el("objective");
@@ -65,21 +107,47 @@ const journalMission = el("journal-mission");
 const journalObjective = el("journal-objective");
 const journalClues = el("journal-clues");
 const journalEmpty = el("journal-empty");
-export function showJournalPanel(mission: string, objectiveNow: string, clues: string[]) {
+const journalDecisionsBlock = el("journal-decisions-block");
+const journalDecisions = el("journal-decisions");
+const listItems = (texts: string[]) => texts.map(text => {
+  const li = document.createElement("li");
+  li.textContent = text;
+  return li;
+});
+export function showJournalPanel(mission: string, objectiveNow: string, clues: string[], decisions: string[]) {
   journalMission.textContent = mission;
   journalObjective.textContent = objectiveNow;
-  journalClues.replaceChildren(...clues.map(text => {
-    const li = document.createElement("li");
-    li.textContent = text;
-    return li;
-  }));
+  journalClues.replaceChildren(...listItems(clues));
   journalEmpty.classList.toggle("hidden", clues.length > 0);
+  journalDecisions.replaceChildren(...listItems(decisions));
+  journalDecisionsBlock.classList.toggle("hidden", decisions.length === 0);
   journalPanel.classList.remove("hidden");
   document.body.classList.add("journal-open"); // hides the hint and phone buttons behind it (see style.css)
 }
 export function hideJournalPanel() {
   journalPanel.classList.add("hidden");
   document.body.classList.remove("journal-open");
+  resetNewGameButton();
+}
+
+// NEW GAME in the journal. It needs two presses, so it can't be hit by accident.
+const newGameButton = el("new-game");
+let newGameArmed = false;
+let newGameTimer = 0;
+function resetNewGameButton() {
+  newGameArmed = false;
+  window.clearTimeout(newGameTimer);
+  newGameButton.textContent = "NEW GAME";
+  newGameButton.classList.remove("armed");
+}
+export function onNewGame(callback: () => void) {
+  newGameButton.addEventListener("click", () => {
+    if (newGameArmed) { callback(); return; }
+    newGameArmed = true;
+    newGameButton.textContent = "ERASE PROGRESS? PRESS AGAIN";
+    newGameButton.classList.add("armed");
+    newGameTimer = window.setTimeout(resetNewGameButton, 4000); // changes back if you don't confirm
+  });
 }
 export function onJournalClose(callback: () => void) { el("close-journal").addEventListener("click", callback); }
 
