@@ -1,7 +1,7 @@
 import "./style.css";
 import {
   Engine, Scene, Vector3, Color3, HemisphericLight, DirectionalLight,
-  MeshBuilder, StandardMaterial, Mesh, TransformNode, Color4
+  MeshBuilder, StandardMaterial, Mesh, TransformNode, Color4, FreeCamera
 } from "@babylonjs/core";
 import "@babylonjs/core/Debug/debugLayer";
 
@@ -132,7 +132,7 @@ plaqueLabel.position.set(7.2, 1.25, 9.13); plaqueLabel.material = materials.dark
 // Camera.
 const cameraPosition = new Vector3(0, 4.5, 32);
 const cameraTarget = new Vector3(0, 1.1, 25);
-const camera = new (await import("@babylonjs/core")).FreeCamera("third person camera", cameraPosition, scene);
+const camera = new FreeCamera("third person camera", cameraPosition, scene);
 camera.fov = 0.82;
 camera.minZ = 0.1;
 camera.maxZ = 150;
