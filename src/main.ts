@@ -265,8 +265,20 @@ window.setInterval(saveGame, 3000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveGame(); });
 window.addEventListener("pagehide", saveGame);
 
+// Keep the 3D picture the same shape as the screen. On iPhones the "resize" event after turning the
+// phone arrives before the page has its new size, so the picture kept the old (portrait) shape and
+// looked squashed. Checking the canvas size every frame catches the change whenever it really happens.
+let canvasW = 0, canvasH = 0;
+function fitCanvas() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (w === canvasW && h === canvasH) return;
+  canvasW = w; canvasH = h;
+  engine.resize();
+}
+
 let last = performance.now();
 engine.runRenderLoop(() => {
+  fitCanvas();
   const now = performance.now();
   const dt = Math.min(0.04, (now - last) / 1000);
   last = now;
@@ -287,5 +299,5 @@ engine.runRenderLoop(() => {
   scene.render();
   stats.update(dt);
 });
-window.addEventListener("resize", () => engine.resize());
+window.addEventListener("resize", fitCanvas);
 hideLoading();
