@@ -1,6 +1,7 @@
 // The 3D engine, the scene, its materials (colours), lights and fog.
 import { Engine, Scene, Vector3, Color3, Color4, HemisphericLight, DirectionalLight, StandardMaterial } from "@babylonjs/core";
 import { MAX_PIXEL_RATIO } from "./config";
+import { applyTextures } from "./textures";
 
 function createMaterials(scene: Scene) {
   const mat = (name: string, color: Color3, roughness = 1) => {
@@ -8,8 +9,17 @@ function createMaterials(scene: Scene) {
     m.diffuseColor = color;
     m.specularColor = new Color3(0.08, 0.08, 0.08);
     m.roughness = roughness;
+    m.maxSimultaneousLights = 6; // sky + daylight + the street's 3 gas lamps
     return m;
   };
+  const materials = createPlainMaterials(mat);
+  applyTextures(scene, materials); // brick, cobbles, wood… (textures.ts)
+  return materials;
+}
+
+function createPlainMaterials(mat: (name: string, color: Color3, roughness?: number) => StandardMaterial) {
+  const lamp = mat("lamp glass", new Color3(0.95, 0.68, 0.31));
+  lamp.emissiveColor = new Color3(0.95, 0.66, 0.3); // gas lamps and candles glow by themselves
   return {
     road: mat("wet cobblestone", new Color3(0.22, 0.25, 0.29)),
     pavement: mat("pavement", new Color3(0.38, 0.37, 0.34)),
@@ -17,6 +27,7 @@ function createMaterials(scene: Scene) {
     brick2: mat("muted brick", new Color3(0.34, 0.25, 0.23)),
     plaster: mat("aged plaster", new Color3(0.63, 0.55, 0.43)),
     dark: mat("dark timber", new Color3(0.16, 0.13, 0.12)),
+    door: mat("painted door", new Color3(0.2, 0.26, 0.2)), // dark green paint over wood grain
     roof: mat("slate roof", new Color3(0.19, 0.23, 0.27)),
     window: mat("window glass", new Color3(0.12, 0.19, 0.22)),
     gold: mat("brass", new Color3(0.62, 0.43, 0.18), 0.65),
@@ -28,7 +39,7 @@ function createMaterials(scene: Scene) {
     shirt: mat("white shirt", new Color3(0.8, 0.78, 0.72)),
     dress: mat("landlady dress", new Color3(0.3, 0.2, 0.28)),
     overcoat: mat("worn overcoat", new Color3(0.24, 0.23, 0.17)),
-    lamp: mat("lamp glass", new Color3(0.95, 0.68, 0.31)),
+    lamp,
     // Interiors
     floorboards: mat("floorboards", new Color3(0.33, 0.22, 0.14)),
     wallpaper: mat("green wallpaper", new Color3(0.27, 0.32, 0.27)),
@@ -60,19 +71,36 @@ export function createScene(canvas: HTMLCanvasElement) {
   // Resolution limit for sharp phone screens (see MAX_PIXEL_RATIO in config.ts).
   engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
   const scene = new Scene(engine);
-  scene.clearColor = new Color4(0.055, 0.075, 0.105, 1);
   scene.collisionsEnabled = false;
 
+  // Sky light: comes from above, with a darker "ground" colour so corners and the undersides of things fall into shade.
   const ambient = new HemisphericLight("ambient", new Vector3(0, 1, 0), scene);
-  ambient.intensity = 0.78;
-  const sun = new DirectionalLight("late afternoon", new Vector3(-0.4, -1, 0.5), scene);
+  // Daylight: a weak, cold dusk light through the clouds (there's no sharp sun in a London fog).
+  const sun = new DirectionalLight("dusk light", new Vector3(-0.4, -1, 0.5), scene);
   sun.position = new Vector3(8, 15, -10);
-  sun.intensity = 0.65;
-
-  // Light London fog: hides the far ends of the street and adds atmosphere.
+  sun.intensity = 0.32;
+  sun.diffuse = new Color3(0.72, 0.76, 0.86);
+  sun.specular = new Color3(0.1, 0.1, 0.12);
   scene.fogMode = Scene.FOGMODE_EXP2;
-  scene.fogDensity = 0.03;
-  scene.fogColor = new Color3(0.055, 0.075, 0.105);
 
-  return { engine, scene, materials: createMaterials(scene), lights: { ambient, sun } };
+  // Outdoors: an overcast dusk with a grey-brown fog that swallows the far end of the street,
+  // and the sky the same colour as the fog so the two blend.
+  // Indoors: no fog, and a warm light from above with dark floors and corners.
+  function setAtmosphere(outdoors: boolean) {
+    if (outdoors) {
+      ambient.diffuse = new Color3(0.6, 0.63, 0.7);
+      ambient.groundColor = new Color3(0.2, 0.18, 0.17);
+      scene.fogDensity = 0.048;
+      scene.fogColor = new Color3(0.2, 0.2, 0.21);
+    } else {
+      ambient.diffuse = new Color3(0.9, 0.76, 0.6);
+      ambient.groundColor = new Color3(0.12, 0.1, 0.09);
+      scene.fogDensity = 0;
+    }
+    scene.clearColor = new Color4(scene.fogColor.r, scene.fogColor.g, scene.fogColor.b, 1);
+  }
+  scene.fogColor = new Color3(0.2, 0.2, 0.21);
+  setAtmosphere(true);
+
+  return { engine, scene, materials: createMaterials(scene), lights: { ambient, sun }, setAtmosphere };
 }

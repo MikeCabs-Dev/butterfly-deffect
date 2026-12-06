@@ -11,7 +11,7 @@ export type Side = "north" | "south" | "east" | "west";
 export type RoomDoor = {
   side: Side;            // which wall it's on
   along?: number;        // position along that wall, from its middle (default 0)
-  material?: StandardMaterial; // the door's colour (default: muted brick, like the street doors)
+  material?: StandardMaterial; // the door's colour (default: green-painted wood, like the street doors)
   arriveDistance?: number;     // how far into the room you appear when you come through it (default 3 m)
 };
 
@@ -113,7 +113,7 @@ export function buildRoom(scene: Scene, materials: Materials, recipe: RoomRecipe
     const along = door.along ?? 0;
     const facing = WALL_FACING[door.side];
     const p = onWall(door.side, along, 0.01);
-    panel("door", p.x, 1.1, p.z, 1.1, 2.2, facing, door.material ?? materials.brick2);
+    panel("door", p.x, 1.1, p.z, 1.1, 2.2, facing, door.material ?? materials.door);
     // The frame: boxes are long along the wall and thin into the room, then turned to match the wall.
     const frame = (alongOffset: number, y: number, w: number, h: number) => {
       const f = onWall(door.side, along + alongOffset, 0.02);
@@ -138,10 +138,10 @@ export function buildRoom(scene: Scene, materials: Materials, recipe: RoomRecipe
     cord.position.set(l.x + ox, height - 0.35, l.z + oz); cord.material = materials.dark; meshes.push(cord);
     box("hanging lamp", l.x, height - 0.85, l.z, 0.36, 0.34, 0.36, materials.lamp);
     const light = new PointLight(`${recipe.name} lamp`, new Vector3(l.x + ox, height - 1.0, l.z + oz), scene);
-    light.diffuse = new Color3(1, 0.78, 0.5);
+    light.diffuse = new Color3(1, 0.7, 0.42); // warm gas or oil light
+    light.range = 7;                          // falls off before the far walls, leaving darker corners
     light.specular = new Color3(0.2, 0.15, 0.1);
     light.intensity = l.intensity ?? 1.1;
-    light.range = 10;
     light.setEnabled(false); // only on while you're inside (see Area.lights)
     return light;
   });

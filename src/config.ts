@@ -32,3 +32,6 @@ export const CAMERA_FOV = 0.82;
 // Phones have very sharp screens (2–3 screen pixels per CSS pixel). Drawing every one of them is slow and hot.
 // 1 = draw at normal (CSS) resolution: fast, slightly soft. Raise to 1.5 or 2 if phone FPS stays high.
 export const MAX_PIXEL_RATIO = 1;
+// The street's gas lamps cast real light on the road and walls. It looks better, but it's the most costly
+// part of the lighting. If the street is slow on a phone, set this to false: the lamps still glow, they just don't light things.
+export const STREET_LAMP_LIGHTS = true;

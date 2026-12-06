@@ -1,0 +1,552 @@
+// How people look and move: a stylised human figure built from many small shapes, with a simple skeleton.
+//
+// Look: shoes, legs in two parts, a smooth torso, arms in two parts with hands, a coat or dress, collar, lapels,
+// buttons; a sculpted head (one smooth surface with brow, eye sockets, cheekbones, nose, lips and chin), real eyes
+// set in the sockets with blinking lids, painted skin (rosy cheeks, lips, nostrils, soft shadows), ears, hair and a hat.
+//
+// Movement: every shape is fastened to a "bone" (hips, spine, head, upper arms, forearms, thighs, shins).
+// Turning a bone turns everything fastened to it, so legs stride, knees bend, arms swing and the head turns.
+// The whole person is still ONE mesh with one shared material: one draw call per person, and the graphics card
+// does the bending (cheap, also on phones).
+import { Scene, Mesh, MeshBuilder, Vector3, Color3, Quaternion, StandardMaterial, VertexBuffer, VertexData, Skeleton, Bone, Matrix, DynamicTexture, Ray } from "@babylonjs/core";
+
+export type HatKind = "top" | "bowler" | "cap" | "helmet" | false;
+export type FigureLook = {
+  name: string;
+  coat: Color3;                 // coat, jacket, waistcoat or bodice
+  sleeves?: Color3;             // default: same as the coat
+  coatLength?: "long" | "short" | "dress"; // long = to the knee, short = to the hips, dress = to the ground
+  trousers?: Color3;
+  shirt?: Color3;               // collar and shirt front (default: off-white)
+  skin?: Color3;
+  hair?: Color3;
+  hairStyle?: "short" | "bun" | "bald";
+  eyes?: Color3;                // iris colour (default: brown)
+  hat?: HatKind;
+  hatColour?: Color3;
+  moustache?: boolean;
+  beard?: boolean;
+  woman?: boolean;              // softer face, no lapels
+  shawl?: Color3;
+  apron?: Color3;
+  scarf?: Color3;
+  buttons?: Color3;
+  tray?: Color3;                // carries a tray in front (matches for sale)
+  old?: boolean;                // age lines on the face
+};
+
+// A pose for one moment. walk = where the legs are in their stride (an angle that keeps growing as you walk);
+// walkAmount: 0 = standing, 1 = full stride. bob = hips up/down (m). sway = lean side to side.
+// lean = forward lean. breathe = time, for breathing. headYaw = head turned left/right. armsBack: 0..1 for running.
+export type Pose = { walk: number; walkAmount: number; bob: number; sway: number; lean: number; breathe: number; headYaw: number; blink?: number };
+export type Rig = { pose(p: Pose): void };
+
+const OFF_WHITE = new Color3(0.82, 0.8, 0.74);
+const SHOE = new Color3(0.07, 0.06, 0.06);
+const DEFAULT_TROUSERS = new Color3(0.14, 0.13, 0.13);
+const DEFAULT_HAIR = new Color3(0.16, 0.11, 0.08);
+const DEFAULT_SKIN = new Color3(0.78, 0.58, 0.46);
+const DEFAULT_EYES = new Color3(0.3, 0.2, 0.12);
+const EYE_WHITE = new Color3(0.88, 0.86, 0.82);
+const PUPIL = new Color3(0.03, 0.03, 0.03);
+
+// Bones: their pivot points when standing (in metres, the person standing at the origin, facing +z).
+const H = 1.7; // head centre height
+const EYE_X = 0.04, EYE_Y = H + 0.016, EYE_Z = 0.098;
+const B = { hips: 0, spine: 1, head: 2, armL: 3, foreL: 4, armR: 5, foreR: 6, legL: 7, shinL: 8, legR: 9, shinR: 10, lidL: 11, lidR: 12 } as const;
+const PIVOT: Record<keyof typeof B, Vector3> = {
+  hips: new Vector3(0, 0.92, 0), spine: new Vector3(0, 1.02, 0), head: new Vector3(0, 1.55, 0),
+  armL: new Vector3(-0.215, 1.39, 0), foreL: new Vector3(-0.25, 1.11, -0.01),
+  armR: new Vector3(0.215, 1.39, 0), foreR: new Vector3(0.25, 1.11, -0.01),
+  legL: new Vector3(-0.1, 0.9, 0), shinL: new Vector3(-0.1, 0.49, 0),
+  legR: new Vector3(0.1, 0.9, 0), shinR: new Vector3(0.1, 0.49, 0),
+  lidL: new Vector3(-EYE_X, EYE_Y, EYE_Z), lidR: new Vector3(EYE_X, EYE_Y, EYE_Z) // eyelids pivot on the eye's centre
+};
+const PARENT: Record<keyof typeof B, keyof typeof B | null> = {
+  hips: null, spine: "hips", head: "spine", armL: "spine", foreL: "armL", armR: "spine", foreR: "armR",
+  legL: "hips", shinL: "legL", legR: "hips", shinR: "legR", lidL: "head", lidR: "head"
+};
+
+// A blink now and then: returns 0 (open) to 1 (shut). seed gives each person their own rhythm.
+export function blinkAt(time: number, seed: number) {
+  const period = 3.1 + (Math.abs(seed) % 3) * 0.8;
+  const phase = (time + seed * 1.37) % period;
+  return phase < 0.15 ? Math.sin((phase / 0.15) * Math.PI) : 0;
+}
+
+// A soft dark patch on the ground under a person, so they stand on the floor instead of floating above it.
+let shadowMaterial: StandardMaterial | null = null;
+export function makeContactShadow(scene: Scene, size = 0.95) {
+  if (!shadowMaterial || shadowMaterial.getScene() !== scene) {
+    const texture = new DynamicTexture("contact shadow", 64, scene, false);
+    const ctx = texture.getContext() as unknown as CanvasRenderingContext2D;
+    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(0,0,0,0.55)"); g.addColorStop(0.6, "rgba(0,0,0,0.25)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+    texture.update(); texture.hasAlpha = true;
+    shadowMaterial = new StandardMaterial("contact shadow", scene);
+    shadowMaterial.diffuseColor = new Color3(0, 0, 0);
+    shadowMaterial.specularColor = new Color3(0, 0, 0);
+    shadowMaterial.opacityTexture = texture;
+    shadowMaterial.disableLighting = true;
+    shadowMaterial.disableDepthWrite = true;
+  }
+  const plane = MeshBuilder.CreateGround("contact shadow", { width: size, height: size * 0.8 }, scene);
+  plane.position.y = 0.012;
+  plane.material = shadowMaterial;
+  plane.isPickable = false;
+  return plane;
+}
+
+// ---- The sculpted head ----
+const smooth = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+const bump = (dx: number, dy: number, sx: number, sy: number) => Math.exp(-((dx / sx) ** 2) - ((dy / sy) ** 2));
+
+// Takes a direction (u, v, w) from the head's centre and returns the point on the skin in that direction.
+// u = across (eyes at about ±0.41), v = up (eyes 0.12, nose tip -0.3, mouth -0.55, chin -0.86), w = forward.
+// The face is pushed and pulled from an egg shape: sockets, brow, cheekbones, nose, lips and chin.
+function headPoint(u: number, v: number, w: number, woman: boolean) {
+  // A squarer outline below the eyes (jaw and cheeks stay full instead of tapering to a point).
+  const hr = Math.hypot(u, w) || 1e-6, n = v < 0 ? (woman ? 2.5 : 2.7) : 2.1;
+  const r = Math.pow(Math.max(0, 1 - Math.abs(v) ** n), 1 / n);
+  u = (u / hr) * r; w = (w / hr) * r;
+  let x = u * 0.098, y = v * 0.128, z = w * 0.112;
+  const low = smooth(0, -1, v);
+  x *= 1 - (woman ? 0.2 : 0.17) * low;    // the jaw narrows a little towards the chin
+  z *= 1 - (w < 0 ? 0.35 : 0.08) * low;   // the back of the head curves in to the neck
+  const facing = w / (Math.hypot(u, w) || 1e-6);
+  const front = smooth(0.5, 0.92, facing) * (1 - smooth(0.88, 0.99, Math.abs(v)));
+  let dz = 0;
+  for (const s of [-1, 1]) {
+    dz -= 0.013 * bump(u - s * 0.41, v - 0.12, 0.17, 0.12);    // eye socket
+    dz += 0.006 * bump(u - s * 0.37, v - 0.3, 0.22, 0.07);     // brow ridge
+    dz += 0.004 * bump(u - s * 0.45, v + 0.3, 0.18, 0.16);     // fullness of the cheek
+    dz += 0.009 * bump(u - s * 0.17, v + 0.33, 0.07, 0.055);   // nostril wing
+    dz += 0.003 * bump(u - s * 0.28, v + 0.55, 0.08, 0.08);    // corner of the mouth
+  }
+  dz += 0.006 * bump(u, v - 0.24, 0.15, 0.1);                  // between the brows
+  const ridge = smooth(0.2, 0.0, v) * smooth(-0.4, -0.28, v);
+  dz += (0.006 + 0.016 * smooth(0.1, -0.28, v)) * ridge * Math.exp(-((u / 0.085) ** 2)); // nose ridge
+  dz += 0.012 * bump(u, v + 0.3, 0.1, 0.075);                  // nose tip
+  dz += 0.009 * bump(u, v + 0.53, 0.33, 0.22);                 // mouth area
+  dz += (woman ? 0.0055 : 0.0045) * bump(u, v + 0.5, 0.21, 0.045);   // upper lip
+  dz += (woman ? 0.0065 : 0.0055) * bump(u, v + 0.615, 0.19, 0.05);  // lower lip
+  dz -= 0.0035 * bump(u, v + 0.555, 0.24, 0.02);               // where the lips meet
+  dz -= 0.003 * bump(u, v + 0.7, 0.2, 0.05);                   // dip under the lower lip
+  dz += (woman ? 0.009 : 0.012) * bump(u, v + 0.86, woman ? 0.26 : 0.34, 0.12); // chin
+  z += dz * front;
+  y -= 0.01 * bump(u, v + 0.88, 0.3, 0.2) * front;             // the chin reaches down
+  for (const s of [-1, 1]) {
+    const cheekbone = 0.006 * bump(u - s * 0.62, v + 0.06, 0.2, 0.14) * smooth(0.2, 0.7, facing);
+    x += s * cheekbone * 0.6; z += cheekbone * 0.8;
+    x -= s * 0.004 * bump(u - s * 0.92, v - 0.35, 0.12, 0.2);  // temples
+  }
+  return new Vector3(x, y, z);
+}
+
+// A sphere reshaped into the head. Its points are packed closer together around the face (more detail there).
+function sculptHead(scene: Scene, woman: boolean) {
+  const m = MeshBuilder.CreateSphere("head", { diameter: 2, segments: 48 }, scene);
+  const pos = m.getVerticesData(VertexBuffer.PositionKind)!;
+  const faceLat = -0.25;
+  for (let i = 0; i < pos.length; i += 3) {
+    const d = new Vector3(pos[i], pos[i + 1], pos[i + 2]).normalize();
+    let lon = Math.atan2(d.x, d.z), lat = Math.asin(Math.max(-1, Math.min(1, d.y)));
+    lon = Math.sign(lon) * Math.PI * (Math.abs(lon) / Math.PI) ** 1.5;
+    const range = lat > faceLat ? Math.PI / 2 - faceLat : Math.PI / 2 + faceLat;
+    const t = (lat - faceLat) / range;
+    lat = faceLat + range * Math.sign(t) * Math.abs(t) ** 1.4;
+    const p = headPoint(Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon), woman);
+    pos[i] = p.x; pos[i + 1] = p.y + H; pos[i + 2] = p.z;
+  }
+  const indices = m.getIndices()!;
+  const normals = new Float32Array(pos.length);
+  VertexData.ComputeNormals(pos, indices, normals);
+  // Points on the sphere's seam are doubled: share their normals so no crease shows.
+  const groups = new Map<string, number[]>();
+  for (let i = 0; i < pos.length; i += 3) {
+    const key = `${pos[i].toFixed(4)},${pos[i + 1].toFixed(4)},${pos[i + 2].toFixed(4)}`;
+    (groups.get(key) ?? groups.set(key, []).get(key)!).push(i);
+  }
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    const n = new Vector3();
+    for (const i of list) n.addInPlaceFromFloats(normals[i], normals[i + 1], normals[i + 2]);
+    n.normalize();
+    for (const i of list) { normals[i] = n.x; normals[i + 1] = n.y; normals[i + 2] = n.z; }
+  }
+  m.setVerticesData(VertexBuffer.PositionKind, pos);
+  m.setVerticesData(VertexBuffer.NormalKind, normals);
+  return m;
+}
+
+// Where the hair stops, going round the head: [angle from the front (0) to the back (pi), height v of the hairline].
+// Men: a hairline a little higher at the temples, sideburns in front of the ears, short at the nape.
+// Women: a rounded hairline, hair brought down over the tops of the ears.
+const HAIRLINE_MAN: [number, number][] = [[0, 0.5], [0.4, 0.53], [0.8, 0.4], [1.1, 0.22], [1.22, -0.14], [1.4, -0.14], [1.48, 0.22], [1.9, 0.22], [2.2, -0.42], [Math.PI, -0.55]];
+const HAIRLINE_WOMAN: [number, number][] = [[0, 0.5], [0.45, 0.46], [0.85, 0.32], [1.15, 0.12], [1.4, -0.05], [1.9, -0.12], [2.3, -0.48], [Math.PI, -0.6]];
+function hairlineAt(lon: number, woman: boolean) {
+  const table = woman ? HAIRLINE_WOMAN : HAIRLINE_MAN, a = Math.abs(lon);
+  for (let i = 1; i < table.length; i++) {
+    if (a <= table[i][0]) {
+      const [a0, v0] = table[i - 1], [a1, v1] = table[i];
+      const t = smooth(0, 1, (a - a0) / (a1 - a0));
+      return v0 + (v1 - v0) * t;
+    }
+  }
+  return table[table.length - 1][1];
+}
+
+// The hair: the head's own surface lifted a little where there's hair, and sunk under the skin where there isn't,
+// so the edge of the hair follows the hairline exactly.
+function sculptHair(scene: Scene, woman: boolean) {
+  const m = MeshBuilder.CreateSphere("hair", { diameter: 2, segments: 44 }, scene);
+  const pos = m.getVerticesData(VertexBuffer.PositionKind)!;
+  for (let i = 0; i < pos.length; i += 3) {
+    const d = new Vector3(pos[i], pos[i + 1], pos[i + 2]).normalize();
+    const lon = Math.atan2(d.x, d.z);
+    const inside = smooth(-0.07, 0.06, d.y - hairlineAt(lon, woman)); // a tapered edge, thin at the hairline
+    const top = smooth(0.3, 0.9, d.y);
+    const sides = woman ? 0.005 * bump(Math.abs(lon) - 1.55, d.y - 0.15, 0.6, 0.35) : 0; // fuller over the ears
+    const thick = (woman ? 0.008 : 0.005) + (woman ? 0.006 : 0.005) * top + sides;
+    const offset = -0.006 + (thick + 0.006) * inside;
+    const p = headPoint(d.x, d.y, d.z, woman);
+    const out = p.clone().normalize();
+    pos[i] = p.x + out.x * offset; pos[i + 1] = p.y + out.y * offset + H; pos[i + 2] = p.z + out.z * offset;
+  }
+  const normals = new Float32Array(pos.length);
+  VertexData.ComputeNormals(pos, m.getIndices()!, normals);
+  m.setVerticesData(VertexBuffer.PositionKind, pos);
+  m.setVerticesData(VertexBuffer.NormalKind, normals);
+  return m;
+}
+
+// One shared material for every person: plain white, so the painted colours show as they are.
+const materialCache = new Map<number, StandardMaterial>();
+function peopleMaterial(scene: Scene) {
+  let m = materialCache.get(scene.uid as unknown as number);
+  if (!m) {
+    m = new StandardMaterial("people", scene);
+    m.diffuseColor = new Color3(1, 1, 1);
+    m.specularColor = new Color3(0.07, 0.07, 0.07);
+    m.specularPower = 24;
+    m.maxSimultaneousLights = 6;
+    materialCache.set(scene.uid as unknown as number, m);
+  }
+  return m;
+}
+
+export function buildFigure(scene: Scene, look: FigureLook) {
+  const parts: Mesh[] = [];
+  const skin = look.skin ?? DEFAULT_SKIN;
+  const hair = look.hair ?? DEFAULT_HAIR;
+  const sleeves = look.sleeves ?? look.coat;
+  const shirt = look.shirt ?? OFF_WHITE;
+  const darker = (c: Color3, f = 0.75) => c.scale(f);
+  type BoneName = keyof typeof B;
+
+  // ---- Shape helpers. Every shape gets a colour (or a colour per point) and the bone it's fastened to. ----
+  const finish = (mesh: Mesh, colour: Color3 | ((p: Vector3) => Color3), bone: BoneName) => {
+    mesh.computeWorldMatrix(true);
+    const n = mesh.getTotalVertices();
+    const colours = new Float32Array(n * 4), idx = new Float32Array(n * 4), w = new Float32Array(n * 4);
+    const pos = mesh.getVerticesData(VertexBuffer.PositionKind)!;
+    const world = mesh.getWorldMatrix();
+    for (let i = 0; i < n; i++) {
+      const p = Vector3.TransformCoordinates(new Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), world);
+      const c = typeof colour === "function" ? colour(p) : colour;
+      // Soft shade towards the ground (less light reaches the lower legs and feet), which also grounds the figure.
+      const ao = 0.68 + 0.32 * Math.min(1, Math.max(0, p.y / 1.15));
+      colours[i * 4] = c.r * ao; colours[i * 4 + 1] = c.g * ao; colours[i * 4 + 2] = c.b * ao; colours[i * 4 + 3] = 1;
+      idx[i * 4] = B[bone]; w[i * 4] = 1;
+    }
+    mesh.setVerticesData(VertexBuffer.ColorKind, colours);
+    mesh.setVerticesData(VertexBuffer.MatricesIndicesKind, idx);
+    mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, w);
+    parts.push(mesh);
+    return mesh;
+  };
+  const ball = (bone: BoneName, colour: Color3 | ((p: Vector3) => Color3), x: number, y: number, z: number, d: number, sx = 1, sy = 1, sz = 1, seg = 10, rx = 0) => {
+    const m = MeshBuilder.CreateSphere("part", { diameter: d, segments: seg }, scene);
+    m.position.set(x, y, z); m.scaling.set(sx, sy, sz); m.rotation.x = rx;
+    return finish(m, colour, bone);
+  };
+  const cap = (bone: BoneName, colour: Color3, x: number, y: number, z: number, d: number, slice: number, sx = 1, sy = 1, sz = 1, rx = 0, seg = 12) => {
+    const m = MeshBuilder.CreateSphere("part", { diameter: d, segments: seg, slice, sideOrientation: Mesh.DOUBLESIDE }, scene);
+    m.position.set(x, y, z); m.scaling.set(sx, sy, sz); m.rotation.x = rx;
+    return finish(m, colour, bone);
+  };
+  const block = (bone: BoneName, colour: Color3, x: number, y: number, z: number, w: number, h: number, d: number, rx = 0, ry = 0, rz = 0) => {
+    const m = MeshBuilder.CreateBox("part", { width: w, height: h, depth: d }, scene);
+    m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
+    return finish(m, colour, bone);
+  };
+  const disc = (bone: BoneName, colour: Color3, x: number, y: number, z: number, d: number, h: number, dTop = d, seg = 16) => {
+    const m = MeshBuilder.CreateCylinder("part", { diameterTop: dTop, diameterBottom: d, height: h, tessellation: seg }, scene);
+    m.position.set(x, y, z);
+    return finish(m, colour, bone);
+  };
+  const limb = (bone: BoneName, colour: Color3, a: Vector3, b: Vector3, dA: number, dB: number) => {
+    const dir = b.subtract(a);
+    const m = MeshBuilder.CreateCylinder("part", { height: dir.length(), diameterTop: dB, diameterBottom: dA, tessellation: 12 }, scene);
+    m.position = a.add(b).scale(0.5);
+    m.rotationQuaternion = new Quaternion();
+    Quaternion.FromUnitVectorsToRef(Vector3.Up(), dir.normalize(), m.rotationQuaternion);
+    return finish(m, colour, bone);
+  };
+  const turned = (bone: BoneName, colour: Color3, outline: [number, number][], depth = 1, seg = 20) => {
+    const m = MeshBuilder.CreateLathe("part", {
+      shape: outline.map(([r, y]) => new Vector3(r, y, 0)), tessellation: seg, sideOrientation: Mesh.DOUBLESIDE
+    }, scene);
+    m.scaling.z = depth;
+    return finish(m, colour, bone);
+  };
+
+  const dress = look.coatLength === "dress";
+  const long = look.coatLength === "long";
+  const trousers = look.trousers ?? DEFAULT_TROUSERS;
+
+  // ---- Legs: thigh and shin, a knee, and a shoe with a heel ----
+  for (const s of [-1, 1]) {
+    const leg = s < 0 ? "legL" : "legR", shin = s < 0 ? "shinL" : "shinR";
+    if (!dress) {
+      limb(leg, trousers, new Vector3(s * 0.1, 0.9, 0), new Vector3(s * 0.1, 0.49, 0.005), 0.165, 0.12);
+      ball(leg, trousers, s * 0.1, 0.49, 0.005, 0.12, 1, 1, 1, 8);                       // knee
+      limb(shin, trousers, new Vector3(s * 0.1, 0.49, 0.005), new Vector3(s * 0.1, 0.09, -0.005), 0.115, 0.095);
+      ball(shin, trousers, s * 0.1, 0.36, -0.012, 0.11, 1, 1.7, 1, 8);                    // calf
+      disc(shin, darker(trousers, 0.85), s * 0.1, 0.1, -0.003, 0.11, 0.035, 0.1);          // trouser hem
+    }
+    block(shin, SHOE, s * 0.1, 0.045, 0.035, 0.1, 0.075, 0.23);
+    ball(shin, SHOE, s * 0.1, 0.055, 0.14, 0.1, 1, 0.75, 0.65, 8);    // rounded toe
+    block(shin, darker(SHOE, 0.6), s * 0.1, 0.012, -0.05, 0.1, 0.024, 0.07); // heel
+  }
+  // Hips and seat, so the legs join the body smoothly.
+  if (!dress) turned("hips", trousers, [[0, 1.0], [0.16, 0.99], [0.18, 0.92], [0.165, 0.84], [0.1, 0.78], [0, 0.77]], 0.8);
+
+  // ---- Torso: sloping shoulders, chest, a fitted waist and hips in one smooth shape ----
+  turned("spine", look.coat, [
+    [0, 0.88], [0.17, 0.89], [0.18, 0.97], [0.16, 1.08], [0.175, 1.2], [0.197, 1.32], [0.205, 1.39], [0.17, 1.465], [0.09, 1.52], [0, 1.53]
+  ], 0.72);
+  // Coat tails, a jacket hem, or a dress, hanging from the hips (they don't swing with the legs).
+  if (dress) turned("hips", look.coat, [[0.16, 1.04], [0.2, 0.86], [0.27, 0.35], [0.31, 0.04], [0, 0.04]], 0.85);
+  else if (long) turned("hips", look.coat, [[0.175, 1.0], [0.205, 0.84], [0.25, 0.48], [0.23, 0.48]], 0.88);
+  else turned("hips", look.coat, [[0.165, 1.0], [0.19, 0.88], [0.198, 0.8], [0.185, 0.8]], 0.82); // jacket below the waist
+  // Pocket flaps
+  if (!dress) for (const s of [-1, 1]) block("hips", darker(look.coat, 0.82), s * 0.1, 0.9, 0.152, 0.1, 0.035, 0.012, 0, s * 0.35);
+  if (!dress && !look.woman) block("spine", darker(look.coat, 0.82), -0.1, 1.3, 0.125, 0.07, 0.02, 0.012, 0, -0.45); // breast pocket
+
+  // ---- Arms: shoulder, upper arm, forearm with cuff, and a hand with a thumb ----
+  for (const s of [-1, 1]) {
+    const arm = s < 0 ? "armL" : "armR", fore = s < 0 ? "foreL" : "foreR";
+    const shoulder = PIVOT[arm], elbow = PIVOT[fore], wrist = new Vector3(s * 0.245, 0.87, 0.0);
+    ball(arm, sleeves, s * 0.195, 1.39, 0, 0.13, 1.1, 0.9, 0.95);
+    limb(arm, sleeves, shoulder, elbow, 0.12, 0.1);
+    ball(fore, sleeves, elbow.x, elbow.y, elbow.z, 0.1, 1, 1, 1, 8);
+    limb(fore, sleeves, elbow, wrist, 0.1, 0.085);
+    disc(fore, darker(sleeves), wrist.x, wrist.y + 0.02, wrist.z, 0.09, 0.03);
+    ball(fore, skin, wrist.x, wrist.y - 0.05, wrist.z + 0.005, 0.085, 0.65, 1.2, 0.95, 8);  // hand
+    ball(fore, skin, wrist.x - s * 0.02, wrist.y - 0.035, wrist.z + 0.035, 0.035, 1, 1.4, 1, 6); // thumb
+  }
+
+  // ---- Neck, collar, and the front of the coat ----
+  disc("head", skin, 0, 1.575, 0.0, 0.098, 0.08, 0.09);
+  disc("spine", shirt, 0, 1.54, 0.005, 0.125, 0.06, 0.1);
+  if (look.woman) {
+    block("spine", darker(look.coat, 0.85), 0, 1.3, 0.143, 0.16, 0.24, 0.012);
+  } else {
+    block("spine", shirt, 0, 1.38, 0.142, 0.08, 0.16, 0.01);
+    disc("spine", darker(look.coat, 0.5), 0, 1.47, 0.148, 0.03, 0.02); // tie knot
+    for (const s of [-1, 1]) block("spine", darker(look.coat), s * 0.06, 1.35, 0.147, 0.045, 0.24, 0.012, 0, 0, -s * 0.3);
+  }
+  for (let i = 0; i < 3; i++) ball("spine", look.buttons ?? darker(look.coat, 0.4), 0, 1.22 - i * 0.09, 0.128 + i * 0.002, 0.022, 1, 1, 0.6, 6);
+  if (look.scarf) {
+    disc("spine", look.scarf, 0, 1.5, 0.005, 0.17, 0.07, 0.15);
+    block("spine", look.scarf, 0.04, 1.38, 0.15, 0.07, 0.2, 0.02, 0.1, 0, -0.08);
+  }
+  if (look.shawl) turned("spine", look.shawl, [[0.08, 1.53], [0.2, 1.46], [0.25, 1.36], [0.24, 1.18]], 0.8);
+  if (look.apron) block("hips", look.apron, 0, 0.72, 0.17, 0.34, 0.62, 0.012);
+  if (look.tray) {
+    block("spine", look.tray, 0, 0.88, 0.26, 0.44, 0.04, 0.24);
+    for (let i = 0; i < 6; i++) block("spine", OFF_WHITE, -0.15 + i * 0.06, 0.915, 0.26, 0.04, 0.03, 0.14);
+  }
+
+  // ---- Head: one smooth sculpted surface (see sculptHead), painted, with real eyes set into the sockets ----
+  const woman = !!look.woman;
+  const lipColour = woman ? new Color3(0.66, 0.33, 0.31) : skin.multiply(new Color3(0.86, 0.66, 0.62));
+  const stubble = !woman && !look.beard ? 0.1 : 0; // a shaved man's jaw is a touch darker
+  const paint = (p: Vector3) => {
+    const x = p.x, y = p.y - H, z = p.z;
+    const front = smooth(0.02, 0.07, z);
+    let c = skin.clone();
+    // Rosy cheeks, a warmer nose tip and ears.
+    const rosy = (woman ? 0.55 : 0.4) * (bump(Math.abs(x) - 0.055, y + 0.028, 0.026, 0.024) + 0.6 * bump(x, y + 0.035, 0.012, 0.012)) * front;
+    c = new Color3(c.r * (1 + 0.05 * rosy), c.g * (1 - 0.13 * rosy), c.b * (1 - 0.11 * rosy));
+    // Lips: a soft-edged shape (upper lip thinner than the lower one), and the dark line where they meet.
+    const lipY = y + 0.071;
+    const lipShape = Math.exp(-(((x / (woman ? 0.022 : 0.024)) ** 2 + (lipY / (lipY > 0 ? 0.0075 : 0.0105)) ** 2) ** 2.2)) * front;
+    c = Color3.Lerp(c, lipColour, 0.85 * lipShape);
+    c = c.scale(1 - 0.45 * bump(x, lipY + 0.0005, 0.02, 0.0018) * front);
+    // Shadows: eye sockets and the lid crease, nostrils, under the nose, beside the nose, under the lower lip and jaw.
+    let dark = 0;
+    dark += 0.2 * bump(Math.abs(x) - EYE_X, y - 0.02, 0.022, 0.016) * front;
+    dark += 0.5 * bump(Math.abs(x) - 0.011, y + 0.043, 0.005, 0.0035) * front;
+    dark += 0.12 * bump(x, y + 0.05, 0.012, 0.005) * front;
+    dark += 0.1 * bump(Math.abs(x) - 0.024, y + 0.052, 0.006, 0.016) * front;
+    dark += 0.12 * bump(x, y + 0.087, 0.018, 0.006) * front;
+    dark += 0.28 * smooth(-0.095, -0.13, y) * smooth(0.06, -0.02, z + 0.02);
+    // Stubble shadow on the jaw, upper lip and chin.
+    const beardZone = smooth(-0.04, -0.07, y) * smooth(0.0, 0.04, z) * (1 - lipShape);
+    c = Color3.Lerp(c, new Color3(0.32, 0.3, 0.32), stubble * beardZone);
+    // Age lines for older people: forehead creases, folds from the nose to the mouth, crow's feet, bags under the eyes.
+    if (look.old) {
+      const ax = Math.abs(x);
+      for (const ly of [0.066, 0.084]) dark += 0.17 * bump(0, y - ly - 0.004 * Math.cos(x * 30), 1, 0.0045) * smooth(0.05, 0.025, ax) * front;
+      const foldX = 0.021 + 0.011 * smooth(-0.04, -0.075, y); // the fold runs down and out from the nose
+      dark += 0.24 * bump(ax - foldX, 0, 0.0045, 1) * smooth(-0.033, -0.045, y) * smooth(-0.088, -0.076, y) * front;
+      dark += 0.08 * bump(ax - 0.066, y - 0.014, 0.006, 0.01) * front;  // crow's feet
+      dark += 0.12 * bump(ax - EYE_X, y + 0.004, 0.016, 0.006) * front; // bags under the eyes
+    }
+    return c.scale(1 - dark);
+  };
+  const head = finish(sculptHead(scene, woman), paint, "head");
+  // Where the skin is, seen from the front at (x, y): used to set the eyes, brows and moustache onto the face.
+  head.refreshBoundingInfo();
+  const skinZ = (x: number, y: number) => {
+    const hit = new Ray(new Vector3(x, y, 0.5), new Vector3(0, 0, -1), 1).intersectsMesh(head, false);
+    return hit.hit && hit.pickedPoint ? hit.pickedPoint.z : 0.1;
+  };
+  const eyeCentres: Vector3[] = [];
+  for (const s of [-1, 1]) {
+    ball("head", darker(skin, 0.9), s * 0.097, H - 0.004, -0.008, 0.06, 0.38, 1, 0.68, 10); // ears
+    ball("head", darker(skin, 0.8), s * 0.1, H - 0.006, -0.002, 0.026, 0.3, 1, 0.5, 6);     // inside of the ear
+    // Eye: a round eyeball sunk in its socket (the skin around it shapes the opening), iris, pupil, a glint,
+    // an upper lid that blinks, and a thin lower lid.
+    const ex = s * EYE_X, ey = EYE_Y, ez = skinZ(ex, ey) - 0.0085;
+    eyeCentres.push(new Vector3(ex, ey, ez));
+    // The white of the eye is shaded: brightest in front, greyer and a little pink towards the corners.
+    const eyeWhite = (p: Vector3) => {
+      const f = Math.max(0, (p.z - ez) / 0.015);
+      return Color3.Lerp(new Color3(0.62, 0.5, 0.48), EYE_WHITE, smooth(0.2, 0.95, f));
+    };
+    ball("head", eyeWhite, ex, ey, ez, 0.03, 1, 1, 1, 14);
+    ball("head", look.eyes ?? DEFAULT_EYES, ex, ey - 0.001, ez + 0.0132, 0.0158, 1, 1, 0.32, 10);
+    ball("head", PUPIL, ex, ey - 0.001, ez + 0.0148, 0.0064, 1, 1, 0.3, 8);
+    ball("head", new Color3(1, 1, 1), ex + 0.003, ey + 0.003, ez + 0.0153, 0.0028, 1, 1, 0.4, 4); // glint
+    cap(s < 0 ? "lidL" : "lidR", darker(skin, 0.94), ex, ey, ez, 0.0335, 0.5, 1, 1, 1, -0.22, 14); // upper lid
+    cap("head", darker(skin, 0.92), ex, ey, ez, 0.0325, 0.5, 1, 1, 1, Math.PI + 0.6, 12);         // lower lid
+    // Brow: one tapered stroke lying on the brow ridge, arched, thinning towards the outer end.
+    const thick = woman ? 0.0022 : 0.0034;
+    const path: Vector3[] = [];
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8, bx = 0.017 + 0.044 * t, by = 0.032 + 0.007 * Math.sin(Math.PI * t * 0.85) - 0.004 * t;
+      path.push(new Vector3(s * bx, H + by, skinZ(s * bx, H + by) - 0.0012));
+    }
+    const brow = MeshBuilder.CreateTube("part", {
+      path, tessellation: 6, cap: Mesh.CAP_ALL, radiusFunction: (i: number) => thick * (1.1 - 0.6 * (i / 8)) * (i === 0 ? 0.7 : 1)
+    }, scene);
+    finish(brow, hair, "head");
+  }
+  // Lips: two soft rolls lying on the mouth, fuller in the middle and thin at the corners.
+  const lip = (y: number, half: number, r: number, colour: Color3) => {
+    const path: Vector3[] = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10 * 2 - 1, x = t * half, yy = H + y + (y > -0.071 ? 0.0012 : -0.0008) * (1 - t * t) - 0.0015 * t * t;
+      path.push(new Vector3(x, yy, skinZ(x, yy) - r * 0.55));
+    }
+    finish(MeshBuilder.CreateTube("part", {
+      path, tessellation: 8, cap: Mesh.CAP_ALL, radiusFunction: (i: number) => r * (0.35 + 0.65 * Math.sin((i / 10) * Math.PI))
+    }, scene), colour, "head");
+  };
+  lip(-0.0675, woman ? 0.021 : 0.022, woman ? 0.0034 : 0.0028, lipColour);
+  lip(-0.0752, woman ? 0.019 : 0.02, woman ? 0.0042 : 0.0036, lipColour.scale(1.06));
+  // Moustache: two tapered sweeps from under the nose, thick in the middle, turning down at the ends.
+  if (look.moustache) for (const s of [-1, 1]) {
+    const path: Vector3[] = [];
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8, x = s * (0.002 + 0.027 * t), y = H - 0.056 - 0.002 * t - 0.009 * t * t * t;
+      path.push(new Vector3(x, y, skinZ(x, y) - 0.0015));
+    }
+    finish(MeshBuilder.CreateTube("part", {
+      path, tessellation: 8, cap: Mesh.CAP_ALL, radiusFunction: (i: number) => 0.0012 + 0.0042 * Math.sin(Math.PI * (0.25 + 0.75 * (1 - i / 8)) * 0.85)
+    }, scene), (p: Vector3) => hair.scale(0.85 + 0.15 * Math.sin(p.x * 900)), "head");
+  }
+  if (look.beard) ball("head", hair, 0, H - 0.088, skinZ(0, H - 0.088) - 0.05, 0.16, 0.85, 0.7, 0.75, 14);
+
+  // Hair: a layer lying over the skull with a real hairline (sideburns for men, swept over the ears for women),
+  // combed back in fine streaks; women have a middle parting.
+  if (look.hairStyle !== "bald") {
+    const hairPaint = (p: Vector3) => {
+      const x = p.x, y = p.y - H, z = p.z;
+      const lon = Math.atan2(x, z);
+      const streak = 0.86 + 0.14 * Math.sin(lon * 52 + Math.sin(y * 60) * 1.5) * Math.sin(lon * 17 + 1);
+      const parting = woman ? 1 - 0.5 * bump(x, 0, 0.0035, 1) * smooth(0.06, 0.09, y) * smooth(-0.02, 0.02, z) : 1;
+      const shine = 1 + 0.15 * bump(y - 0.1, z - 0.02, 0.03, 0.05); // a soft sheen on top
+      // Thin hair at the hairline lets the skin show through, so the edge is soft.
+      const d = new Vector3(x / 0.098, y / 0.128, z / 0.112).normalize();
+      const edge = smooth(-0.03, 0.09, d.y - hairlineAt(Math.atan2(d.x, d.z), woman));
+      return Color3.Lerp(skin.scale(0.85), hair.scale(streak * parting * shine), 0.3 + 0.7 * edge);
+    };
+    finish(sculptHair(scene, woman), hairPaint, "head");
+    if (look.hairStyle === "bun") {
+      ball("head", hair, 0, H + 0.05, -0.115, 0.085, 1, 0.9, 0.85, 12);
+      ball("head", hair.scale(0.8), 0, H + 0.05, -0.098, 0.07, 1.25, 0.25, 0.6, 8); // where the bun is pinned
+    }
+  }
+  // Hat
+  const hc = look.hatColour ?? new Color3(0.1, 0.1, 0.11);
+  if (look.hat === "top") {
+    disc("head", hc, 0, H + 0.11, 0, 0.34, 0.015);
+    disc("head", hc, 0, H + 0.21, 0, 0.215, 0.2, 0.225);
+    disc("head", darker(hc, 1.6), 0, H + 0.135, 0, 0.218, 0.03);
+  } else if (look.hat === "bowler") {
+    disc("head", hc, 0, H + 0.1, 0, 0.32, 0.015);
+    cap("head", hc, 0, H + 0.1, 0, 0.25, 0.5, 1, 0.95, 1);
+  } else if (look.hat === "cap") {
+    ball("head", hc, 0, H + 0.1, 0.01, 0.285, 1, 0.38, 1.06, 12);
+    block("head", darker(hc, 0.85), 0, H + 0.085, 0.14, 0.19, 0.014, 0.1, 0.15);
+  } else if (look.hat === "helmet") {
+    disc("head", hc, 0, H + 0.085, 0, 0.29, 0.012);
+    turned("head", hc, [[0.13, H + 0.085], [0.137, H + 0.15], [0.12, H + 0.23], [0.08, H + 0.3], [0.03, H + 0.33], [0, H + 0.335]], 1.08, 16);
+    ball("head", new Color3(0.75, 0.75, 0.78), 0, H + 0.2, 0.135, 0.05, 1, 1.2, 0.4, 8);
+  }
+
+  // ---- Join everything into one mesh, and build the skeleton ----
+  const mesh = Mesh.MergeMeshes(parts, true, true)!;
+  mesh.name = `${look.name}`;
+  mesh.material = peopleMaterial(scene);
+  const skeleton = new Skeleton(`${look.name} skeleton`, `${look.name} skeleton`, scene);
+  const bones = {} as Record<BoneName, Bone>;
+  const pivot = { ...PIVOT, lidL: eyeCentres[0], lidR: eyeCentres[1] }; // the lids turn on this face's own eyes
+  for (const name of Object.keys(B) as BoneName[]) { // in order: parents come before their children
+    const parent = PARENT[name];
+    const local = pivot[name].subtract(parent ? pivot[parent] : Vector3.Zero());
+    bones[name] = new Bone(name, skeleton, parent ? bones[parent] : null, Matrix.Translation(local.x, local.y, local.z));
+  }
+  mesh.skeleton = skeleton;
+  mesh.numBoneInfluencers = 1;
+
+  const rot = (bone: BoneName, x: number, y = 0, z = 0) => bones[bone].setRotation(new Vector3(x, y, z));
+  const rig: Rig = {
+    pose(p) {
+      const s = Math.sin(p.walk), c = Math.cos(p.walk), a = p.walkAmount;
+      const stride = 0.42 * a;
+      // Legs swing opposite each other; each knee bends while that leg swings forward.
+      rot("legL", -s * stride); rot("shinL", (0.05 + 0.75 * Math.max(0, c)) * a);
+      rot("legR", s * stride);  rot("shinR", (0.05 + 0.75 * Math.max(0, -c)) * a);
+      // Arms swing against the legs, elbows a little bent (more when walking).
+      rot("armL", s * 0.32 * a, 0, -0.04); rot("foreL", -(0.12 + 0.25 * a));
+      rot("armR", -s * 0.32 * a, 0, 0.04); rot("foreR", -(0.12 + 0.25 * a));
+      // Hips: up and down with each step, a small twist, and the side-to-side sway.
+      bones.hips.setPosition(new Vector3(PIVOT.hips.x, PIVOT.hips.y + p.bob, PIVOT.hips.z));
+      rot("hips", 0, s * 0.07 * a, p.sway);
+      // Spine: forward lean, and breathing.
+      rot("spine", p.lean + Math.sin(p.breathe * 1.9) * 0.012 * Math.max(0, 1 - a), -s * 0.05 * a, -p.sway * 0.6);
+      rot("head", -p.lean * 0.6, p.headYaw, 0);
+      // Eyelids: 0 = open, 1 = shut.
+      const b = (p.blink ?? 0) * 2.4;
+      rot("lidL", b); rot("lidR", b);
+    }
+  };
+  rig.pose({ walk: 0, walkAmount: 0, bob: 0, sway: 0, lean: 0, breathe: 0, headYaw: 0 });
+  return { mesh, rig };
+}

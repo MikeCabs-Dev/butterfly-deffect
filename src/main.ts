@@ -48,7 +48,7 @@ import {
 } from "./ui";
 
 const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement;
-const { engine, scene, materials, lights } = createScene(canvas);
+const { engine, scene, materials, lights, setAtmosphere } = createScene(canvas);
 const sound = createSound();
 const street = buildStreet(scene, materials);
 const office = buildGazetteOffice(scene, materials);
@@ -56,7 +56,7 @@ const lodging = buildLodgingHouse(scene, materials);
 const redLion = buildRedLion(scene, materials);
 const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area];
 const player = createPlayer(scene, materials);
-const animatePlayer = createPlayerAnimator(player.visual, player.body);
+const animatePlayer = createPlayerAnimator(player.rig);
 
 // The resident looks across the street until you come near.
 const resident = createResident(scene, materials, -3.2, 5, Math.PI / 2);
@@ -88,6 +88,8 @@ const constable = createConstable(scene, materials, 6.3, 0, 0);
 const constableObstacle: Obstacle = { x: 6.3, z: 0, r: 0.4 };
 street.area.obstacles.push(constableObstacle);
 const constableRounds = createPatrol(constable, { x: 6.3, z: 0 }, { x: 6.3, z: 10 }, constableObstacle);
+// Stand street people on the ground under them (the pavements are a step up from the road).
+for (const p of [resident, costermonger, sailor, nell, constable]) p.root.position.y = street.area.floorHeight(p.root.position.x, p.root.position.z);
 const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable];
 // Each person belongs to a place and is only drawn while you're there. (Hale is handled by refreshStoryWorld.)
 street.area.nodes.push(resident.root, costermonger.root, sailor.root, nell.root, constable.root);
@@ -112,6 +114,7 @@ function applyArea(area: Area) {
   sound.setOutdoors(area.sun); // the street murmur is muffled indoors
   lights.ambient.intensity = area.ambient;
   lights.sun.setEnabled(area.sun);
+  setAtmosphere(area.sun); // fog and cold sky outdoors, warm light and no fog indoors
   setLocation(area.location);
 }
 // Fade to black, move the player to the other side of the door, fade back in.

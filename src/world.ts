@@ -1,8 +1,33 @@
 // The Whitechapel street: buildings, pavements, cobbles, barricades, lamps and the brass plaque.
-import { Scene, Vector3, Mesh, MeshBuilder, StandardMaterial, DynamicTexture, VertexBuffer, Color3 } from "@babylonjs/core";
+import { Scene, Vector3, Mesh, MeshBuilder, StandardMaterial, DynamicTexture, VertexBuffer, Color3, PointLight, Engine, TransformNode, Light } from "@babylonjs/core";
 import type { Materials } from "./scene";
+import { worldUVs } from "./textures";
 import type { Area, Obstacle, Rect } from "./areas";
-import { ROAD_HALF, FRONT_X, STREET_END, PAVEMENT_HEIGHT, GROUND_LENGTH } from "./config";
+import { ROAD_HALF, FRONT_X, STREET_END, PAVEMENT_HEIGHT, GROUND_LENGTH, STREET_LAMP_LIGHTS } from "./config";
+
+// A soft round glow drawn around each gas lamp: a flat picture that always faces the camera and
+// adds light to what's behind it. Much cheaper than real glow effects.
+function makeHaloMaterial(scene: Scene) {
+  const size = 128;
+  const texture = new DynamicTexture("lamp halo", size, scene, false);
+  const ctx = texture.getContext() as unknown as CanvasRenderingContext2D;
+  const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  gradient.addColorStop(0, "rgba(255,214,150,1)");
+  gradient.addColorStop(0.25, "rgba(255,190,110,0.45)");
+  gradient.addColorStop(1, "rgba(255,170,90,0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, size, size);
+  texture.update();
+  texture.hasAlpha = true;
+  const material = new StandardMaterial("lamp halo", scene);
+  material.emissiveTexture = texture;
+  material.opacityTexture = texture;
+  material.disableLighting = true;
+  material.alphaMode = Engine.ALPHA_ADD;
+  material.disableDepthWrite = true;
+  material.backFaceCulling = false;
+  return material;
+}
 
 export function buildStreet(scene: Scene, materials: Materials) {
   const obstacles: Obstacle[] = [];
@@ -41,7 +66,7 @@ export function buildStreet(scene: Scene, materials: Materials) {
       }
     }
     onFacade(`${label} door frame`, 0, 1.05, 0.06, 1.15, 2.1, 0.12, materials.dark);
-    onFacade(`${label} door`, 0, 1.05, 0.13, 0.88, 1.85, 0.08, materials.brick2);
+    onFacade(`${label} door`, 0, 1.05, 0.13, 0.88, 1.85, 0.08, materials.door);
     onFacade(`${label} sign`, 0, 2.75, 0.12, Math.min(frontWidth * 0.5, 3.2), 0.42, 0.12, materials.dark);
   }
   // Left side (x < 0)
@@ -60,14 +85,6 @@ export function buildStreet(scene: Scene, materials: Materials) {
   box("left curb", -ROAD_HALF, 0.09, 0, 0.18, 0.18, GROUND_LENGTH, materials.plaster);
   box("right curb", ROAD_HALF, 0.09, 0, 0.18, 0.18, GROUND_LENGTH, materials.plaster);
 
-  // Cobblestone accents (road only).
-  for (let z = -STREET_END; z <= STREET_END; z += 2.4) {
-    for (const x of [-4, -2, 0, 2, 4]) {
-      const stone = box("cobble", x, 0.025, z, 0.72, 0.035, 0.16, materials.pavement);
-      stone.rotation.y = Math.random() * 0.08;
-    }
-  }
-
   // Barricades (road works) close both ends of the street.
   function makeBarricade(z: number) {
     box("barricade top plank", 0, 0.95, z, 2 * FRONT_X, 0.22, 0.1, materials.dark);
@@ -77,7 +94,10 @@ export function buildStreet(scene: Scene, materials: Materials) {
   makeBarricade(-STREET_END);
   makeBarricade(STREET_END);
 
-  // Street lamps (on the pavements, arm pointing over the road).
+  // Street lamps (on the pavements, arm pointing over the road). Each glows, and casts a warm pool of light.
+  const lampLights: Light[] = [];
+  const halos: TransformNode[] = [];
+  const haloMaterial = makeHaloMaterial(scene);
   function makeLamp(x: number, z: number) {
     obstacles.push({ x, z, r: 0.12 });
     const pole = MeshBuilder.CreateCylinder("lamp post", { height: 3.6, diameter: 0.12 }, scene);
@@ -86,6 +106,20 @@ export function buildStreet(scene: Scene, materials: Materials) {
     const lantern = box("lantern", x + (x < 0 ? 0.55 : -0.55), 3.08, z, 0.42, 0.58, 0.42, materials.lamp);
     const cap = MeshBuilder.CreateCylinder("lantern cap", { height: 0.12, diameter: 0.5 }, scene);
     cap.position.set(lantern.position.x, 3.42, z); addStatic(cap, materials.dark);
+    const halo = MeshBuilder.CreatePlane("lamp glow", { size: 1.9 }, scene);
+    halo.position.set(lantern.position.x, 3.08, z);
+    halo.billboardMode = Mesh.BILLBOARDMODE_ALL;
+    halo.material = haloMaterial;
+    halo.isPickable = false;
+    halos.push(halo);
+    if (STREET_LAMP_LIGHTS) {
+      const light = new PointLight("gas lamp", new Vector3(lantern.position.x, 2.8, z), scene);
+      light.diffuse = new Color3(1, 0.7, 0.4);
+      light.specular = new Color3(0.25, 0.18, 0.1);
+      light.intensity = 1.3;
+      light.range = 10;
+      lampLights.push(light);
+    }
   }
   makeLamp(-5.6, -14); makeLamp(5.6, -2); makeLamp(-5.6, 10);
 
@@ -117,10 +151,10 @@ export function buildStreet(scene: Scene, materials: Materials) {
     blocks,
     floorHeight: (x) => (Math.abs(x) > ROAD_HALF ? PAVEMENT_HEIGHT : 0), // step up onto the pavement
     camera: { minX: -(FRONT_X - 0.3), maxX: FRONT_X - 0.3, minZ: -(STREET_END - 0.3), maxZ: STREET_END - 0.3, maxY: Infinity },
-    ambient: 0.78,
+    ambient: 0.52, // dusk: dim enough for the gas lamps to show
     sun: true,
-    lights: [],
-    nodes: merged
+    lights: lampLights,
+    nodes: [...merged, ...halos]
   };
   // Doors you can go through (the middle of each building's front).
   const gazetteDoor = new Vector3(FRONT_X, 0, 13);     // newspaper office, right side
@@ -188,6 +222,7 @@ export function mergeByMaterial(meshes: Mesh[], prefix: string): Mesh[] {
     const merged = Mesh.MergeMeshes(group, true, true);
     if (!merged) continue;
     merged.name = `${prefix}: ${material.name}`;
+    if (material.metadata?.tile) worldUVs(merged, material.metadata.tile); // lay brick, cobbles… out by real size
     merged.isPickable = false;
     merged.freezeWorldMatrix(); // it never moves, so skip recalculating its position each frame
     result.push(merged);

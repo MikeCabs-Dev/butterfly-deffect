@@ -1,147 +1,123 @@
-// Other people (NPCs).
-import { Scene, MeshBuilder, TransformNode, StandardMaterial } from "@babylonjs/core";
+// Other people (NPCs). How a person is built is in figure.ts; this file says who looks like what,
+// and how they stand, breathe, glance around and walk.
+import { Scene, TransformNode, Color3 } from "@babylonjs/core";
 import type { Materials } from "./scene";
+import { buildFigure, makeContactShadow, blinkAt, type FigureLook } from "./figure";
 
-export type PersonLook = {
-  name: string;               // used for the mesh names, e.g. "resident"
-  coat: StandardMaterial;     // body colour
-  hat: boolean | "cap" | "helmet"; // true = a hat, "cap" = a flat cap, "helmet" = a constable's helmet, false = bare-headed
-  hatColour?: StandardMaterial;    // default: dark
-  sleeves?: StandardMaterial; // shirt sleeves (arms) in a different colour, e.g. a clerk in a waistcoat
-  size?: number;              // 1 = normal height; 1.06 = a bit taller, 0.94 = a bit shorter
-  build?: number;             // 1 = normal; 1.15 = stout, 0.85 = slight
-  beard?: StandardMaterial;   // a beard in this colour
-  tray?: StandardMaterial;    // carries a tray in front (e.g. matches for sale)
+export type PersonLook = FigureLook & {
+  size?: number;   // 1 = normal height; 1.06 = a bit taller, 0.94 = a bit shorter
+  build?: number;  // 1 = normal; 1.15 = stout, 0.85 = slight
 };
 
 // A person standing still. facing = the angle they look at until you come near.
-export function createPerson(scene: Scene, materials: Materials, look: PersonLook, x: number, z: number, facing: number) {
+export function createPerson(scene: Scene, look: PersonLook, x: number, z: number, facing: number) {
   const npc = new TransformNode(look.name, scene);
-  const body = MeshBuilder.CreateCapsule(`${look.name} body`, { height: 1.5, radius: 0.37 }, scene);
-  body.parent = npc; body.position.y = 0.9; body.material = look.coat;
-  body.scaling.x = body.scaling.z = look.build ?? 1;
-  if (look.tray) {
-    const tray = MeshBuilder.CreateBox(`${look.name} tray`, { width: 0.5, height: 0.06, depth: 0.3 }, scene);
-    tray.parent = npc; tray.position.set(0, 1.0, 0.45); tray.material = look.tray;
-  }
-  if (look.sleeves) {
-    // Two arms hanging down the sides.
-    for (const side of [-1, 1]) {
-      const arm = MeshBuilder.CreateCapsule(`${look.name} arm`, { height: 0.75, radius: 0.09 }, scene);
-      arm.parent = body; arm.position.set(side * 0.4, 0.05, 0); arm.material = look.sleeves;
-    }
-  }
-  // The head (with hat and nose) turns on its own, so the person can look around.
-  const headGroup = new TransformNode(`${look.name} head group`, scene);
-  headGroup.parent = npc;
-  const head = MeshBuilder.CreateSphere(`${look.name} head`, { diameter: 0.5, segments: 12 }, scene);
-  head.parent = headGroup; head.position.y = 1.8; head.material = materials.skin;
-  const hatColour = look.hatColour ?? materials.dark;
-  if (look.hat === "helmet") {
-    // A tall rounded helmet, narrower at the top.
-    const helmet = MeshBuilder.CreateCylinder(`${look.name} helmet`, { height: 0.42, diameterTop: 0.3, diameterBottom: 0.54, tessellation: 12 }, scene);
-    helmet.parent = headGroup; helmet.position.y = 2.12; helmet.material = hatColour;
-  } else if (look.hat === "cap") {
-    // A flat cap, pulled a little forward.
-    const cap = MeshBuilder.CreateCylinder(`${look.name} cap`, { height: 0.1, diameter: 0.56, tessellation: 12 }, scene);
-    cap.parent = headGroup; cap.position.set(0, 2.02, 0.05); cap.rotation.x = 0.12; cap.material = hatColour;
-  } else if (look.hat) {
-    const hat = MeshBuilder.CreateCylinder(`${look.name} hat`, { height: 0.18, diameter: 0.65, tessellation: 12 }, scene);
-    hat.parent = headGroup; hat.position.y = 2.08; hat.material = hatColour;
-  } else {
-    const hair = MeshBuilder.CreateSphere(`${look.name} hair`, { diameter: 0.52, segments: 10, slice: 0.5 }, scene);
-    hair.parent = headGroup; hair.position.set(0, 1.84, -0.02); hair.material = materials.dark;
-  }
-  const nose = MeshBuilder.CreateSphere(`${look.name} nose`, { diameter: 0.1, segments: 6 }, scene);
-  nose.parent = headGroup; nose.position.set(0, 1.78, 0.25); nose.material = materials.skin;
-  if (look.beard) {
-    const beard = MeshBuilder.CreateSphere(`${look.name} beard`, { diameter: 0.34, segments: 8 }, scene);
-    beard.parent = headGroup; beard.position.set(0, 1.62, 0.13); beard.scaling.y = 0.8; beard.material = look.beard;
-  }
+  const { mesh, rig } = buildFigure(scene, look);
+  mesh.parent = npc;
+  mesh.scaling.x = mesh.scaling.z = look.build ?? 1;
+  makeContactShadow(scene, 0.9 * (look.build ?? 1)).parent = npc;
   npc.position.set(x, 0, z);
   npc.rotation.y = facing;
   npc.scaling.setAll(look.size ?? 1);
-  return { root: npc, body, headGroup };
+  // walk/walkAmount are set by createPatrol for people who walk about; headYaw eases towards where they look.
+  return { root: npc, rig, walk: 0, walkAmount: 0, headYaw: 0 };
 }
 export type Person = ReturnType<typeof createPerson>;
 
-// The local resident in the street.
-export const createResident = (scene: Scene, materials: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, materials, { name: "resident", coat: materials.npc, hat: true }, x, z, facing);
+// Colours taken from the shared materials, so people match the rest of the palette.
+const c = (m: { diffuseColor: Color3 }) => m.diffuseColor;
+const GREY_HAIR = new Color3(0.6, 0.58, 0.55);
+const GINGER = new Color3(0.42, 0.2, 0.09);
+const BLACK_HAIR = new Color3(0.07, 0.06, 0.06);
+const FAIR_SKIN = new Color3(0.85, 0.66, 0.55);
+const RUDDY_SKIN = new Color3(0.8, 0.54, 0.43);
+const BRASS = new Color3(0.7, 0.52, 0.22);
+
+// The local resident in the street: a long brown coat and a bowler.
+export const createResident = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "resident", coat: c(m.npc), coatLength: "long", hat: "bowler", moustache: true, hair: GREY_HAIR, old: true }, x, z, facing);
 
 // Thomas Pike, the Gazette's clerk: waistcoat, shirt sleeves, no hat.
-export const createClerk = (scene: Scene, materials: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, materials, { name: "clerk", coat: materials.waistcoat, sleeves: materials.shirt, hat: false }, x, z, facing);
+export const createClerk = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "clerk", coat: c(m.waistcoat), sleeves: c(m.shirt), coatLength: "short", buttons: BRASS, skin: FAIR_SKIN }, x, z, facing);
 
-// Mrs. Dorcas Pell, the landlady: a plum dress, a little shorter.
-export const createLandlady = (scene: Scene, materials: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, materials, { name: "landlady", coat: materials.dress, sleeves: materials.dress, hat: false, size: 0.94 }, x, z, facing);
+// Mrs. Dorcas Pell, the landlady: a plum dress and an apron, hair in a bun, a little shorter.
+export const createLandlady = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "landlady", coat: c(m.dress), coatLength: "dress", woman: true, hairStyle: "bun", hair: GREY_HAIR, apron: c(m.paper), old: true, size: 0.94 }, x, z, facing);
 
 // Edmund Hale: a worn overcoat, tall.
-export const createHale = (scene: Scene, materials: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, materials, { name: "hale", coat: materials.overcoat, sleeves: materials.overcoat, hat: false, size: 1.06 }, x, z, facing);
+export const createHale = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "hale", coat: c(m.overcoat), coatLength: "long", hair: BLACK_HAIR, size: 1.06 }, x, z, facing);
 
-// Sam Oakley, the Red Lion's barman: a long apron over shirt sleeves, big.
-export const createBarman = (scene: Scene, materials: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, materials, { name: "barman", coat: materials.apron, sleeves: materials.shirt, hat: false, size: 1.08 }, x, z, facing);
+// Sam Oakley, the Red Lion's barman: waistcoat, shirt sleeves and a long apron, big.
+export const createBarman = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "barman", coat: c(m.waistcoat), sleeves: c(m.shirt), coatLength: "short", apron: c(m.apron), moustache: true, hair: GINGER, skin: RUDDY_SKIN, size: 1.08, build: 1.1 }, x, z, facing);
 
-// A docker drinking at a table: a brown jacket, his cap still on.
-export const createDocker = (scene: Scene, materials: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, materials, { name: "docker", coat: materials.jacket, sleeves: materials.jacket, hat: true, size: 1.02 }, x, z, facing);
+// A docker drinking at a table: a brown jacket and a flat cap.
+export const createDocker = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "docker", coat: c(m.jacket), coatLength: "short", hat: "cap", hatColour: c(m.overcoat), size: 1.02 }, x, z, facing);
 
 // A woman at the bar in a green shawl, small.
-export const createGossip = (scene: Scene, materials: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, materials, { name: "gossip", coat: materials.shawl, hat: false, size: 0.9 }, x, z, facing);
+export const createGossip = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "gossip", coat: c(m.npc), coatLength: "dress", woman: true, shawl: c(m.shawl), hairStyle: "bun", hair: GINGER, size: 0.9 }, x, z, facing);
 
 // ---- Street people ----
 // A costermonger (fruit seller): a mustard jacket, flat cap, stout.
-export const createCostermonger = (scene: Scene, materials: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, materials, { name: "costermonger", coat: materials.costerJacket, sleeves: materials.costerJacket, hat: "cap", size: 0.97, build: 1.15 }, x, z, facing);
+export const createCostermonger = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "costermonger", coat: c(m.costerJacket), coatLength: "short", hat: "cap", moustache: true, skin: RUDDY_SKIN, size: 0.97, build: 1.15 }, x, z, facing);
 
-// A constable on his rounds: dark blue uniform and helmet, tall.
-export const createConstable = (scene: Scene, materials: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, materials, { name: "constable", coat: materials.uniform, sleeves: materials.uniform, hat: "helmet", hatColour: materials.uniform, size: 1.1 }, x, z, facing);
+// A constable on his rounds: dark blue tunic with brass buttons, and the tall helmet.
+export const createConstable = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "constable", coat: c(m.uniform), coatLength: "long", trousers: c(m.uniform), buttons: BRASS, hat: "helmet", hatColour: c(m.uniform), moustache: true, size: 1.1 }, x, z, facing);
 
-// Nell, a match girl: a brown shawl, small and slight, with a tray of matches.
-export const createMatchGirl = (scene: Scene, materials: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, materials, { name: "nell", coat: materials.brownShawl, hat: false, size: 0.8, build: 0.85, tray: materials.wood }, x, z, facing);
+// Nell, a match girl: a brown dress and shawl, small and slight, with a tray of matches.
+export const createMatchGirl = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "nell", coat: c(m.brownShawl).scale(0.8), coatLength: "dress", woman: true, shawl: c(m.brownShawl), hairStyle: "bun", tray: c(m.wood), skin: FAIR_SKIN, size: 0.8, build: 0.85 }, x, z, facing);
 
 // An old sailor: a navy pea coat, cap and a grey beard.
-export const createSailor = (scene: Scene, materials: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, materials, { name: "sailor", coat: materials.peaCoat, sleeves: materials.peaCoat, hat: "cap", hatColour: materials.peaCoat, size: 0.95, build: 1.05, beard: materials.greyHair }, x, z, facing);
+export const createSailor = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "sailor", coat: c(m.peaCoat), coatLength: "short", buttons: BRASS, hat: "cap", hatColour: c(m.peaCoat), beard: true, moustache: true, hair: GREY_HAIR, old: true, size: 0.95, build: 1.05 }, x, z, facing);
 
 // Someone walking slowly back and forth between two points (e.g. a constable on his rounds).
 // They stop and turn to you when you're close, and walk on when you leave.
 // obstacle = their collision circle, kept in step with them.
 export function createPatrol(person: Person, from: { x: number; z: number }, to: { x: number; z: number }, obstacle: { x: number; z: number }) {
   const SPEED = 1.0; // metres per second: an unhurried walk
+  const STRIDE = 1.2; // metres per pair of steps
   let target = to;
-  let walked = 0;
   return function update(dt: number, playerNear: boolean) {
     const pos = person.root.position;
+    let moving = false;
     if (!playerNear) {
       const dx = target.x - pos.x, dz = target.z - pos.z, d = Math.hypot(dx, dz);
       if (d < 0.05) target = target === to ? from : to; // turn round at each end
       else {
         const step = Math.min(d, SPEED * dt);
         pos.x += (dx / d) * step; pos.z += (dz / d) * step;
-        walked += step;
+        person.walk += (step / STRIDE) * Math.PI * 2;
         person.root.rotation.y = Math.atan2(dx, dz);
+        moving = true;
       }
     }
-    // A slight bob while walking.
-    person.body.position.y = 0.9 + (playerNear ? 0 : Math.abs(Math.sin(walked * 3.2)) * 0.035);
+    // The legs ease into and out of their stride.
+    person.walkAmount += ((moving ? 1 : 0) - person.walkAmount) * Math.min(1, dt * 6);
     obstacle.x = pos.x; obstacle.z = pos.z;
   };
 }
 
-// Idle life for a person standing still: breathing, and glancing around.
+// Life for a person, every frame: breathing, a slow sway, glancing around, and their stride if they're walking.
 // attentive = the player is close, so they look straight at them instead.
 // seed = shifts the timing, so two people don't move in step.
-export function animateIdlePerson(person: { body: TransformNode; headGroup: TransformNode }, dt: number, time: number, attentive: boolean, seed = 0) {
+export function animateIdlePerson(person: Person, dt: number, time: number, attentive: boolean, seed = 0) {
   const t = time + seed;
-  person.body.scaling.y = 1 + Math.sin(t * 1.9) * 0.016;
   // Two slow waves mixed together, so the glances don't look mechanical.
   const glance = attentive ? 0 : Math.sin(t * 0.45) * Math.sin(t * 0.17 + 1) * 0.9;
-  person.headGroup.rotation.y += (glance - person.headGroup.rotation.y) * Math.min(1, dt * 3);
+  person.headYaw += (glance - person.headYaw) * Math.min(1, dt * 3);
+  const a = person.walkAmount;
+  person.rig.pose({
+    walk: person.walk, walkAmount: a,
+    bob: Math.abs(Math.sin(person.walk)) * 0.03 * a,   // up on each step
+    sway: Math.sin(t * 0.55) * 0.02 * (1 - a),         // a slow sway from foot to foot when standing
+    lean: 0.03 * a, breathe: t, headYaw: person.headYaw, blink: blinkAt(time, seed)
+  });
 }
