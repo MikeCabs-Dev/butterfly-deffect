@@ -790,4 +790,14 @@ The owner found the picture squashed after turning the phone. That was fixed and
   - **Checked on PC:** close-ups of Nell (hairline, parting) and the resident (grey hair, sideburns, moustache, age lines). 60 FPS, no errors, about 23,000 points per person.
   - **Not checked:** phone speed.
 - **2026-12-06 (uploaded):** 0.5 tasks 1 to 3 (light and fog, textures, rebuilt people and faces) uploaded to GitHub at the owner's request: `src/scene.ts`, `src/world.ts`, `src/rooms.ts`, `src/main.ts`, `src/config.ts`, `src/textures.ts` (new), `src/figure.ts` (new), `src/people.ts`, `src/player.ts` and this file. Next: the owner tries it on the iPhone (looks and speed).
+- **2026-12-06 (0.5, task 3, seventh pass: natural eyes and refined hats, local only):** The owner found the eyes creepy and wanted more refined hats.
+  - **Eyes:** the iris and pupil are now painted onto the round eyeball, so they curve with the eye like real ones (before, they were flat discs stuck on the front). The iris has a darker rim and fine rays. The white is warmer and softer. The upper lid sits a little lower (a relaxed look) and has a dark lash line along its edge, with a softer line on the lower lid. The eyes sit slightly deeper, the sockets are less dark, and the glint is smaller.
+  - **Hats:** all rebuilt as turned shapes that fit the head (oval, longer front to back), with brims that roll up at the sides:
+    - **top hat:** a slightly waisted crown that flares at the top, a band with a bow, and a soft silk sheen;
+    - **bowler:** a round dome with a narrow rolled brim, a band and a felt sheen;
+    - **cloth cap:** a soft crown pulled forward over a short peak, with a button on top and a tweed pattern. The costermonger's cap is brown tweed;
+    - **constable's helmet:** a tall dome with a band, a rim that dips at front and back, a top knob, and an eight-pointed star badge with a crown.
+  - **Checked on PC:** close-ups of Nell's eyes, the resident's bowler, the constable's helmet and badge, the traveller's top hat and the costermonger's cap. No errors.
+  - **Not checked:** phone speed.
+- **2026-12-06 (uploaded):** the seventh pass (natural eyes, refined hats) uploaded at the owner's request: `src/figure.ts`, `src/people.ts` and this file. Next: the owner tries it on the iPhone (looks and speed).
 - **Files changed since the last upload:** none.
