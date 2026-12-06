@@ -31,12 +31,14 @@ export function createJournal(missionTitle: string, objectives: Objective[], sav
     }
   }
 
-  // Called when you finish a conversation or examination for the first time.
-  function recordFinished(id: string, clue?: string) {
+  // Called when you finish a conversation or examination for the first time (with the clues found, if any).
+  function recordFinished(id: string, newClues: string[] = []) {
     progress.finished.add(id);
-    if (clue) {
-      clues.push(clue);
-      ui.showJournalNote(clues.length, clue);
+    if (newClues.length > 0) {
+      clues.push(...newClues);
+      const first = clues.length - newClues.length + 1;
+      ui.showNotice(newClues.length === 1 ? `JOURNAL UPDATED · CLUE ${first}` : `JOURNAL UPDATED · CLUES ${first}–${clues.length}`,
+        newClues.join("\n"));
     }
     refreshObjective();
     onChange();
@@ -71,6 +73,7 @@ export function createJournal(missionTitle: string, objectives: Objective[], sav
     recordChoice,
     choiceOf: (id: string) => progress.choices.get(id),
     hasFinished: (id: string) => progress.finished.has(id),
+    refreshObjective,
     state,
     open: openJournal,
     close: closeJournal,

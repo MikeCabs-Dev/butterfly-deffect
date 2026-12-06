@@ -62,16 +62,13 @@ export function onChoice(callback: (number: number) => void) { choiceCallback = 
 
 // A short note at the top of the screen when a clue is added to the journal (hides after 5 seconds).
 let journalTimer = 0;
-export function showJournalNote(clueNumber: number, text: string) {
-  showNotice(`JOURNAL UPDATED · CLUE ${clueNumber}`, text);
-}
-// The same note box, for other short messages (e.g. "welcome back").
+// Also used for other short messages (e.g. "welcome back"). Line breaks in text are kept.
 export function showNotice(kicker: string, text: string) {
   journalKicker.textContent = kicker;
   journalText.textContent = text;
   journalToast.classList.remove("hidden");
   window.clearTimeout(journalTimer);
-  journalTimer = window.setTimeout(() => journalToast.classList.add("hidden"), 5000);
+  journalTimer = window.setTimeout(() => journalToast.classList.add("hidden"), text.includes("\n") ? 8000 : 5000);
 }
 
 export function hideLoading() { loading.classList.add("hidden"); }
@@ -150,6 +147,20 @@ export function onNewGame(callback: () => void) {
   });
 }
 export function onJournalClose(callback: () => void) { el("close-journal").addEventListener("click", callback); }
+
+// The card shown at the end of a chapter.
+const chapterCard = el("chapter-card");
+export function showChapterCard(title: string, text: string) {
+  el("chapter-title").textContent = title;
+  el("chapter-text").textContent = text;
+  chapterCard.classList.remove("hidden");
+  document.body.classList.add("card-open"); // hides the hint and phone buttons behind it (see style.css)
+}
+export function hideChapterCard() {
+  chapterCard.classList.add("hidden");
+  document.body.classList.remove("card-open");
+}
+export function onChapterCardClose(callback: () => void) { el("chapter-continue").addEventListener("click", callback); }
 
 // The performance counter (see stats.ts). null hides it.
 const stats = el("stats");

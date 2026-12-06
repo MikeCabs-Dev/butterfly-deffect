@@ -15,6 +15,12 @@ export type ChoiceOption = {
 export type ChoicePage = { question: string; options: ChoiceOption[] };
 export type Page = string | ChoicePage;
 
+// What the story knows so far, for lines and people that depend on it.
+export type StoryView = {
+  choice: (id: string) => string | undefined; // the answer picked when talking to id (e.g. "clerk" → "honest")
+  has: (id: string) => boolean;                // true once id has been read to the end
+};
+
 export type Interactable = {
   id: string;                  // short name used by objectives and saving, e.g. "resident"
   speaker: string;             // shown at the top of the dialogue box
@@ -22,10 +28,14 @@ export type Interactable = {
   position: Vector3;           // point on the ground used to measure distance
   range: number;               // how close you must be, in metres
   markerHeight: number;        // height of the floating marker
-  pages: Page[];               // dialogue, one box per page (can be empty, e.g. for a door)
-  repeatPages?: (choice: string | undefined) => string[]; // what they say if you talk again afterwards
+  // Dialogue, one box per page (can be empty, e.g. for a door). Can depend on the story so far.
+  pages: Page[] | ((s: StoryView) => Page[]);
+  repeatPages?: (s: StoryView) => string[]; // what they say if you talk again afterwards
+  available?: (s: StoryView) => boolean;    // false = not there at all (no marker, can't interact)
+  ready?: (s: StoryView) => boolean;        // false = not yet: notReadyPages are shown and nothing is recorded
+  notReadyPages?: string[];
   action?: () => void;         // done every time after the last page (e.g. go through a door)
-  clue?: string;               // written in the journal the first time
+  clue?: string | ((s: StoryView) => string | undefined); // written in the journal the first time (can depend on the story)
   turnToFace?: TransformNode;  // people turn towards you when you are close
   done: boolean;               // true once you have read it to the end
   marker?: Mesh;
@@ -33,9 +43,9 @@ export type Interactable = {
 
 // What the journal needs to hear about.
 export type InteractionEvents = {
-  finished: (item: Interactable, clue: string | undefined) => void;  // first time read to the end
-  chose: (item: Interactable, option: ChoiceOption) => void;          // an answer was picked
-  choiceOf: (id: string) => string | undefined;                       // the answer picked earlier, if any
+  finished: (item: Interactable, clues: string[]) => void;  // first time read to the end, with the clues found
+  chose: (item: Interactable, option: ChoiceOption) => void; // an answer was picked
+  view: StoryView;
 };
 
 export function createInteractions(scene: Scene, player: TransformNode, interactables: Interactable[], events: InteractionEvents) {
@@ -56,9 +66,11 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
   let active: Interactable | null = null;   // what the dialogue box is showing
   let queue: Page[] = [];                   // the pages of the current conversation
   let page = 0;
-  let pickedClue: string | undefined;       // clue from the answer picked in this conversation
+  let pickedClues: string[] = [];           // clues from the answers picked in this conversation
+  let notYet = false;                       // this conversation is a "not yet" one: record nothing
 
   const isChoice = (p: Page | undefined): p is ChoicePage => typeof p === "object";
+  const isAvailable = (item: Interactable) => !item.available || item.available(events.view);
 
   function showPage() {
     if (!active) return;
@@ -67,13 +79,17 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
     else ui.showDialogue(active.speaker, current, page >= queue.length - 1);
   }
   function openDialogue(item: Interactable) {
+    const s = events.view;
+    pickedClues = []; // a fresh conversation (also for doors, which finish straight away)
+    notYet = !!item.ready && !item.ready(s);
     // Talking again to someone you've already finished with gives their shorter "repeat" lines.
-    const pages = item.done && item.repeatPages ? item.repeatPages(events.choiceOf(item.id)) : item.pages;
-    if (pages.length === 0) { finish(item); return; } // nothing to read: act straight away
+    const pages = notYet ? item.notReadyPages ?? []
+      : item.done && item.repeatPages ? item.repeatPages(s)
+      : typeof item.pages === "function" ? item.pages(s) : item.pages;
+    if (pages.length === 0) { if (!notYet) finish(item); return; } // nothing to read: act straight away
     active = item;
     queue = [...pages];
     page = 0;
-    pickedClue = undefined;
     showPage();
   }
   function advanceDialogue() {
@@ -83,7 +99,7 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
     const finished = active;
     active = null;
     ui.hideDialogue();
-    finish(finished);
+    if (!notYet) finish(finished);
   }
   // number = which answer (0 = first).
   function choose(number: number) {
@@ -92,7 +108,7 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
     const option = current.options[number];
     if (!option) return;
     events.chose(active, option);
-    if (option.clue) pickedClue = option.clue;
+    if (option.clue) pickedClues.push(option.clue);
     queue.splice(page + 1, 0, ...option.replies); // the chosen answer's replies come next
     page++;
     if (page < queue.length) showPage();
@@ -101,7 +117,9 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
   function finish(item: Interactable) {
     if (!item.done) {
       item.done = true;
-      events.finished(item, pickedClue ?? item.clue);
+      // The item's own clue first, then any from the answers picked.
+      const ownClue = typeof item.clue === "function" ? item.clue(events.view) : item.clue;
+      events.finished(item, [...(ownClue ? [ownClue] : []), ...pickedClues]);
     }
     item.action?.();
   }
@@ -119,6 +137,7 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
     nearby = null;
     let best = Infinity;
     for (const item of interactables) {
+      if (!isAvailable(item)) continue;
       const distance = Math.hypot(player.position.x - item.position.x, player.position.z - item.position.z);
       if (distance < item.range && distance < best) { best = distance; nearby = item; }
     }
@@ -131,13 +150,15 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
     for (const item of interactables) {
       // Markers bob and spin; they grow when you are close and fade once you have read them.
       if (item.marker) {
-        item.marker.position.y = item.markerHeight + Math.sin(time * 2.5) * 0.08;
+        item.marker.position.set(item.position.x, item.markerHeight + Math.sin(time * 2.5) * 0.08, item.position.z); // follows people who walk
         item.marker.rotation.y += dt * 1.5;
         item.marker.scaling.setAll(item === nearby ? 1.5 : 1);
         item.marker.visibility = item.done && !item.action ? 0.35 : 1; // doors stay bright: you can always use them
         // Hide a marker that is right in front of the camera lens (it would fill the screen).
         const cam = scene.activeCamera;
-        item.marker.isVisible = !cam || Vector3.Distance(cam.position, item.marker.position) > 1.2;
+        // Markers more than 25 m away (other rooms, the far end of the street) aren't drawn at all.
+        const far = Math.hypot(player.position.x - item.position.x, player.position.z - item.position.z) > 25;
+        item.marker.isVisible = !far && isAvailable(item) && (!cam || Vector3.Distance(cam.position, item.marker.position) > 1.2);
       }
       // People turn smoothly to face you while you are close or talking to them.
       const person = item.turnToFace;

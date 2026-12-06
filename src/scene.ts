@@ -26,13 +26,31 @@ function createMaterials(scene: Scene) {
     npc: mat("resident coat", new Color3(0.35, 0.19, 0.17)),
     waistcoat: mat("clerk waistcoat", new Color3(0.36, 0.33, 0.24)),
     shirt: mat("white shirt", new Color3(0.8, 0.78, 0.72)),
+    dress: mat("landlady dress", new Color3(0.3, 0.2, 0.28)),
+    overcoat: mat("worn overcoat", new Color3(0.24, 0.23, 0.17)),
     lamp: mat("lamp glass", new Color3(0.95, 0.68, 0.31)),
     // Interiors
     floorboards: mat("floorboards", new Color3(0.33, 0.22, 0.14)),
     wallpaper: mat("green wallpaper", new Color3(0.27, 0.32, 0.27)),
     ceiling: mat("smoky ceiling", new Color3(0.42, 0.39, 0.33)),
     wood: mat("polished wood", new Color3(0.4, 0.25, 0.14), 0.7),
-    paper: mat("paper", new Color3(0.86, 0.82, 0.7))
+    paper: mat("paper", new Color3(0.86, 0.82, 0.7)),
+    rosePaper: mat("faded rose wallpaper", new Color3(0.42, 0.3, 0.29)),
+    quilt: mat("patchwork quilt", new Color3(0.38, 0.27, 0.2)),
+    soot: mat("sooty hearth", new Color3(0.08, 0.07, 0.07)),
+    // The Red Lion
+    pubWalls: mat("oxblood panelling", new Color3(0.32, 0.14, 0.12)),
+    bottle: mat("bottle glass", new Color3(0.16, 0.3, 0.2), 0.4),
+    apron: mat("barman apron", new Color3(0.72, 0.68, 0.58)),
+    jacket: mat("docker jacket", new Color3(0.3, 0.27, 0.22)),
+    shawl: mat("green shawl", new Color3(0.2, 0.28, 0.24)),
+    // Street people
+    costerJacket: mat("mustard jacket", new Color3(0.5, 0.4, 0.17)),
+    uniform: mat("constable blue", new Color3(0.09, 0.11, 0.19)),
+    brownShawl: mat("brown shawl", new Color3(0.36, 0.27, 0.2)),
+    peaCoat: mat("navy pea coat", new Color3(0.13, 0.16, 0.24)),
+    greyHair: mat("grey hair", new Color3(0.62, 0.6, 0.56)),
+    apple: mat("apples", new Color3(0.55, 0.12, 0.08))
   };
 }
 export type Materials = ReturnType<typeof createMaterials>;

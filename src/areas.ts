@@ -1,7 +1,7 @@
 // "Areas" are the places the player can be in: the street, the newspaper office, and later more.
 // Each area says where you can walk, what you bump into, how high the floor is, where the camera may go,
 // and how it is lit.
-import { Light } from "@babylonjs/core";
+import { Light, TransformNode } from "@babylonjs/core";
 
 // A rectangle on the ground (x/z), in metres.
 export type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -20,4 +20,5 @@ export type Area = {
   ambient: number;                        // general light level
   sun: boolean;                           // daylight from outside on/off
   lights: Light[];                        // extra lights that are only on in this area
+  nodes: TransformNode[];                 // its scenery and people: only drawn while you're in this area
 };

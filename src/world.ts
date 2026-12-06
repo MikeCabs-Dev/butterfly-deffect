@@ -1,11 +1,12 @@
 // The Whitechapel street: buildings, pavements, cobbles, barricades, lamps and the brass plaque.
-import { Scene, Vector3, Mesh, MeshBuilder, StandardMaterial } from "@babylonjs/core";
+import { Scene, Vector3, Mesh, MeshBuilder, StandardMaterial, DynamicTexture, VertexBuffer, Color3 } from "@babylonjs/core";
 import type { Materials } from "./scene";
-import type { Area, Obstacle } from "./areas";
+import type { Area, Obstacle, Rect } from "./areas";
 import { ROAD_HALF, FRONT_X, STREET_END, PAVEMENT_HEIGHT, GROUND_LENGTH } from "./config";
 
 export function buildStreet(scene: Scene, materials: Materials) {
   const obstacles: Obstacle[] = [];
+  const blocks: Rect[] = [];
   // Everything in the street that never moves. At the end these are merged into one mesh per material,
   // so the graphics card draws the whole street in about 10 steps instead of ~180 (much faster on phones).
   const staticMeshes: Mesh[] = [];
@@ -88,32 +89,95 @@ export function buildStreet(scene: Scene, materials: Materials) {
   }
   makeLamp(-5.6, -14); makeLamp(5.6, -2); makeLamp(-5.6, 10);
 
+  // The costermonger's barrow of apples, on the left pavement.
+  box("barrow", -6.0, 0.62, -5.4, 0.8, 0.3, 1.3, materials.wood);
+  box("barrow apples", -6.0, 0.82, -5.4, 0.66, 0.12, 1.1, materials.apple);
+  box("barrow handles", -6.0, 0.62, -4.5, 0.6, 0.06, 0.6, materials.dark);
+  for (const dx of [-0.45, 0.45]) {
+    const wheel = MeshBuilder.CreateCylinder("barrow wheel", { height: 0.06, diameter: 0.6, tessellation: 12 }, scene);
+    wheel.rotation.z = Math.PI / 2; wheel.position.set(-6.0 + dx, 0.45, -5.6); addStatic(wheel, materials.dark);
+  }
+  blocks.push({ minX: -6.45, maxX: -5.55, minZ: -6.1, maxZ: -4.2 });
+
+  // Painted signs over the doors, so you can tell the buildings apart.
+  addSigns(scene, staticMeshes);
+
   // The clue: a brass plaque on the newspaper office front, next to the door.
   const plaquePosition = new Vector3(FRONT_X - 0.04, 1.4, 13 + 1.05);
   box("door plaque", plaquePosition.x, plaquePosition.y, plaquePosition.z, 0.08, 0.45, 0.7, materials.gold);
   box("plaque detail", plaquePosition.x - 0.05, plaquePosition.y, plaquePosition.z, 0.03, 0.06, 0.45, materials.dark);
 
-  mergeByMaterial(staticMeshes, "street");
+  const merged = mergeByMaterial(staticMeshes, "street");
 
   const area: Area = {
     name: "street",
     location: "WHITECHAPEL · LONDON · 1888",
     walls: { minX: -FRONT_X, maxX: FRONT_X, minZ: -(STREET_END - 0.1), maxZ: STREET_END - 0.1 },
     obstacles,
-    blocks: [],
+    blocks,
     floorHeight: (x) => (Math.abs(x) > ROAD_HALF ? PAVEMENT_HEIGHT : 0), // step up onto the pavement
     camera: { minX: -(FRONT_X - 0.3), maxX: FRONT_X - 0.3, minZ: -(STREET_END - 0.3), maxZ: STREET_END - 0.3, maxY: Infinity },
     ambient: 0.78,
     sun: true,
-    lights: []
+    lights: [],
+    nodes: merged
   };
-  // The newspaper office door (middle of its front, on the right side of the street).
-  const gazetteDoor = new Vector3(FRONT_X, 0, 13);
-  return { area, plaquePosition, gazetteDoor };
+  // Doors you can go through (the middle of each building's front).
+  const gazetteDoor = new Vector3(FRONT_X, 0, 13);     // newspaper office, right side
+  const lodgingDoor = new Vector3(-FRONT_X, 0, 0);     // lodging house, left side
+  const redLionDoor = new Vector3(-FRONT_X, 0, -13);   // the Red Lion, left side
+  return { area, plaquePosition, gazetteDoor, lodgingDoor, redLionDoor };
+}
+
+// The painted shop signs. All six are drawn on one picture (one row each), so together they cost
+// a single draw call. Each sign is a flat panel just in front of the dark sign board over the door.
+const SIGNS: { side: -1 | 1; z: number; text: string; paint: string; letters: string }[] = [
+  { side: -1, z: -13, text: "THE RED LION",            paint: "#5c1a14", letters: "#e3b65c" },
+  { side: -1, z: 0,   text: "LODGINGS · MRS. D. PELL", paint: "#23382c", letters: "#efe3c4" },
+  { side: -1, z: 13,  text: "J. MOSS · CHANDLER",      paint: "#2b2622", letters: "#d8c9a6" },
+  { side: 1,  z: -13, text: "TAILOR & DRAPER",         paint: "#2a2d3a", letters: "#d8c9a6" },
+  { side: 1,  z: 0,   text: "PAWNBROKER",              paint: "#3a2a12", letters: "#e3b65c" },
+  { side: 1,  z: 13,  text: "THE EAST LONDON GAZETTE", paint: "#121417", letters: "#e3b65c" }
+];
+function addSigns(scene: Scene, staticMeshes: Mesh[]) {
+  const ROW = 128;
+  const texture = new DynamicTexture("shop signs", { width: 1024, height: ROW * 8 }, scene, true); // 8 rows: a power-of-two size
+  const ctx = texture.getContext() as unknown as CanvasRenderingContext2D; // a normal browser canvas
+  SIGNS.forEach((sign, i) => {
+    const top = i * ROW;
+    ctx.fillStyle = sign.paint; ctx.fillRect(0, top, 1024, ROW);
+    ctx.strokeStyle = sign.letters; ctx.lineWidth = 4; ctx.strokeRect(10, top + 10, 1004, ROW - 20); // a painted border
+    ctx.fillStyle = sign.letters;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    let size = 70;
+    do { ctx.font = `bold ${size}px Georgia, "Times New Roman", serif`; size -= 4; } while (ctx.measureText(sign.text).width > 940);
+    ctx.fillText(sign.text, 512, top + ROW / 2 + 4);
+  });
+  texture.update();
+  const material = new StandardMaterial("shop signs", scene);
+  material.diffuseTexture = texture;
+  material.emissiveColor = new Color3(0.25, 0.25, 0.25); // readable in the evening light
+  material.specularColor = new Color3(0, 0, 0);
+
+  SIGNS.forEach((sign, i) => {
+    const panel = MeshBuilder.CreatePlane("shop sign", { width: 3.1, height: 0.38 }, scene);
+    // Show only this sign's row of the picture. (Row 0 is at the top of the picture, where v = 1.)
+    const uvs = panel.getVerticesData(VertexBuffer.UVKind)!;
+    const vTop = 1 - i / 8, vBottom = 1 - (i + 1) / 8;
+    for (let k = 1; k < uvs.length; k += 2) uvs[k] = uvs[k] > 0.5 ? vTop : vBottom;
+    panel.setVerticesData(VertexBuffer.UVKind, uvs);
+    // A plane faces -z; turn it to face the road (+x on the left side, -x on the right).
+    panel.rotation.y = sign.side === -1 ? -Math.PI / 2 : Math.PI / 2;
+    panel.position.set(sign.side * (FRONT_X - 0.19), 2.75, sign.z);
+    panel.material = material;
+    staticMeshes.push(panel);
+  });
 }
 
 // Joins meshes that share a material into a single mesh. They look exactly the same, but draw much faster.
-export function mergeByMaterial(meshes: Mesh[], prefix: string) {
+// Returns the merged meshes.
+export function mergeByMaterial(meshes: Mesh[], prefix: string): Mesh[] {
+  const result: Mesh[] = [];
   const groups = new Map<StandardMaterial, Mesh[]>();
   for (const mesh of meshes) {
     const material = mesh.material as StandardMaterial;
@@ -126,5 +190,7 @@ export function mergeByMaterial(meshes: Mesh[], prefix: string) {
     merged.name = `${prefix}: ${material.name}`;
     merged.isPickable = false;
     merged.freezeWorldMatrix(); // it never moves, so skip recalculating its position each frame
+    result.push(merged);
   }
+  return result;
 }
