@@ -1,0 +1,48 @@
+// The 3D engine, the scene, its materials (colours), lights and fog.
+import { Engine, Scene, Vector3, Color3, Color4, HemisphericLight, DirectionalLight, StandardMaterial } from "@babylonjs/core";
+
+function createMaterials(scene: Scene) {
+  const mat = (name: string, color: Color3, roughness = 1) => {
+    const m = new StandardMaterial(name, scene);
+    m.diffuseColor = color;
+    m.specularColor = new Color3(0.08, 0.08, 0.08);
+    m.roughness = roughness;
+    return m;
+  };
+  return {
+    road: mat("wet cobblestone", new Color3(0.22, 0.25, 0.29)),
+    pavement: mat("pavement", new Color3(0.38, 0.37, 0.34)),
+    brick: mat("warm brick", new Color3(0.43, 0.24, 0.19)),
+    brick2: mat("muted brick", new Color3(0.34, 0.25, 0.23)),
+    plaster: mat("aged plaster", new Color3(0.63, 0.55, 0.43)),
+    dark: mat("dark timber", new Color3(0.16, 0.13, 0.12)),
+    roof: mat("slate roof", new Color3(0.19, 0.23, 0.27)),
+    window: mat("window glass", new Color3(0.12, 0.19, 0.22)),
+    gold: mat("brass", new Color3(0.62, 0.43, 0.18), 0.65),
+    coat: mat("traveller coat", new Color3(0.16, 0.22, 0.28)),
+    skin: mat("skin", new Color3(0.72, 0.51, 0.39)),
+    hat: mat("dark hat", new Color3(0.11, 0.12, 0.14)),
+    npc: mat("resident coat", new Color3(0.35, 0.19, 0.17)),
+    lamp: mat("lamp glass", new Color3(0.95, 0.68, 0.31))
+  };
+}
+export type Materials = ReturnType<typeof createMaterials>;
+
+export function createScene(canvas: HTMLCanvasElement) {
+  const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, antialias: true });
+  const scene = new Scene(engine);
+  scene.clearColor = new Color4(0.055, 0.075, 0.105, 1);
+  scene.collisionsEnabled = false;
+
+  new HemisphericLight("ambient", new Vector3(0, 1, 0), scene).intensity = 0.78;
+  const sun = new DirectionalLight("late afternoon", new Vector3(-0.4, -1, 0.5), scene);
+  sun.position = new Vector3(8, 15, -10);
+  sun.intensity = 0.65;
+
+  // Light London fog: hides the far ends of the street and adds atmosphere.
+  scene.fogMode = Scene.FOGMODE_EXP2;
+  scene.fogDensity = 0.03;
+  scene.fogColor = new Color3(0.055, 0.075, 0.105);
+
+  return { engine, scene, materials: createMaterials(scene) };
+}
