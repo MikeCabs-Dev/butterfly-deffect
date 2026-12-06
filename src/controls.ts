@@ -3,23 +3,32 @@
 // What the player wants to do this frame. x = left/right, y = forward/back (each about -1..1).
 export type MoveInput = { x: number; y: number; run: boolean };
 
-export function createControls(onInteract: () => void) {
-  let moveX = 0, moveY = 0, running = false;
+// What the game does when a button is pressed.
+export type ControlActions = {
+  interact: () => void;  // E or the INTERACT button
+  journal: () => void;   // J (on a phone: tap the objective panel)
+  back: () => void;      // Escape
+};
+
+export function createControls(actions: ControlActions) {
+  let moveX = 0, moveY = 0;
   const keys = new Set<string>();
 
   window.addEventListener("keydown", (e) => {
     keys.add(e.key.toLowerCase());
-    if (e.key.toLowerCase() === "e" && !e.repeat) onInteract();
+    if (!e.repeat) {
+      const key = e.key.toLowerCase();
+      if (key === "e") actions.interact();
+      if (key === "j") actions.journal();
+      if (key === "escape") actions.back();
+    }
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
   });
   window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
 
-  // Phone buttons.
+  // Phone INTERACT button. (There's no RUN button: pushing the joystick to its edge runs.)
   const interactButton = document.getElementById("interact-button")!;
-  const runButton = document.getElementById("run-button")!;
-  interactButton.addEventListener("pointerdown", (e) => { e.preventDefault(); onInteract(); });
-  runButton.addEventListener("pointerdown", () => running = true);
-  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => runButton.addEventListener(ev, () => running = false));
+  interactButton.addEventListener("pointerdown", (e) => { e.preventDefault(); actions.interact(); });
 
   // Touch joystick.
   const joystick = document.getElementById("joystick")!;
@@ -41,14 +50,16 @@ export function createControls(onInteract: () => void) {
     joystickPointer = null; moveX = 0; moveY = 0; stick.style.transform = "translate(0,0)";
   }
   joystick.addEventListener("pointerdown", (e) => {
-    joystickPointer = e.pointerId; joystick.setPointerCapture(e.pointerId); updateStick(e);
+    joystickPointer = e.pointerId;
+    try { joystick.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
+    updateStick(e);
   });
   joystick.addEventListener("pointermove", (e) => { if (e.pointerId === joystickPointer) updateStick(e); });
   joystick.addEventListener("pointerup", resetStick);
   joystick.addEventListener("pointercancel", resetStick);
 
   // If the window loses focus (e.g. Alt+Tab) forget held keys, so the character doesn't keep walking.
-  window.addEventListener("blur", () => { keys.clear(); running = false; resetStick(); });
+  window.addEventListener("blur", () => { keys.clear(); resetStick(); });
 
   function read(): MoveInput {
     let x = moveX, y = moveY;
@@ -58,7 +69,7 @@ export function createControls(onInteract: () => void) {
     if (keys.has("s") || keys.has("arrowdown")) y -= 1;
     // Pushing the joystick to its edge runs.
     const joystickPush = Math.hypot(moveX, moveY);
-    return { x, y, run: running || keys.has("shift") || joystickPush > 0.92 };
+    return { x, y, run: keys.has("shift") || joystickPush > 0.92 };
   }
 
   return { read };

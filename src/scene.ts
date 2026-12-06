@@ -1,5 +1,6 @@
 // The 3D engine, the scene, its materials (colours), lights and fog.
 import { Engine, Scene, Vector3, Color3, Color4, HemisphericLight, DirectionalLight, StandardMaterial } from "@babylonjs/core";
+import { MAX_PIXEL_RATIO } from "./config";
 
 function createMaterials(scene: Scene) {
   const mat = (name: string, color: Color3, roughness = 1) => {
@@ -30,6 +31,8 @@ export type Materials = ReturnType<typeof createMaterials>;
 
 export function createScene(canvas: HTMLCanvasElement) {
   const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true, antialias: true });
+  // Resolution limit for sharp phone screens (see MAX_PIXEL_RATIO in config.ts).
+  engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
   const scene = new Scene(engine);
   scene.clearColor = new Color4(0.055, 0.075, 0.105, 1);
   scene.collisionsEnabled = false;

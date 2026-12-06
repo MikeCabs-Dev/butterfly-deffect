@@ -23,31 +23,60 @@ export function createThirdPersonCamera(scene: Scene, canvas: HTMLCanvasElement,
   const forward = () => new Vector3(Math.sin(yaw), 0, Math.cos(yaw));
   const right = () => new Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
 
-  // Drag to rotate the camera. Touches on the joystick or buttons never reach the canvas,
-  // so on a phone any free finger on the screen turns the camera.
-  let dragPointer: number | null = null;
+  // One finger (or the mouse) dragging on the screen turns the camera. Two fingers pinch to zoom.
+  // Touches on the joystick or buttons never reach the canvas, so they don't count here.
+  const pointers = new Map<number, { x: number; y: number }>(); // every finger/mouse currently down on the canvas
+  let dragPointer: number | null = null;   // the one that turns the camera
   let dragX = 0, dragY = 0;
+  let pinchStartGap = 0, pinchStartDistance = 0;
+  const fingerGap = () => {
+    const [a, b] = [...pointers.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  const startDrag = (id: number) => {
+    const p = pointers.get(id)!;
+    dragPointer = id; dragX = p.x; dragY = p.y;
+  };
+
   canvas.addEventListener("pointerdown", (e) => {
-    if (dragPointer !== null) return;
-    dragPointer = e.pointerId; dragX = e.clientX; dragY = e.clientY;
-    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
+    if (pointers.size === 1) startDrag(e.pointerId);
+    else if (pointers.size === 2) {
+      // Second finger down: stop turning, start pinching.
+      dragPointer = null;
+      pinchStartGap = Math.max(1, fingerGap());
+      pinchStartDistance = distance;
+    }
   });
   canvas.addEventListener("pointermove", (e) => {
-    if (e.pointerId !== dragPointer) return;
-    const sensitivity = e.pointerType === "touch" ? 0.008 : 0.005;
-    yaw += (e.clientX - dragX) * sensitivity;
-    pitch = clamp(pitch + (e.clientY - dragY) * sensitivity, 0.05, 1.2);
-    dragX = e.clientX; dragY = e.clientY;
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pointers.size >= 2) {
+      // Fingers apart = zoom in (camera closer), fingers together = zoom out.
+      distance = clamp(pinchStartDistance * pinchStartGap / Math.max(1, fingerGap()), CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX);
+    } else if (e.pointerId === dragPointer) {
+      const sensitivity = e.pointerType === "touch" ? 0.008 : 0.005;
+      yaw += (e.clientX - dragX) * sensitivity;
+      pitch = clamp(pitch + (e.clientY - dragY) * sensitivity, 0.05, 1.2);
+      dragX = e.clientX; dragY = e.clientY;
+    }
   });
-  const endDrag = (e: PointerEvent) => { if (e.pointerId === dragPointer) dragPointer = null; };
-  canvas.addEventListener("pointerup", endDrag);
-  canvas.addEventListener("pointercancel", endDrag);
+  const endPointer = (e: PointerEvent) => {
+    pointers.delete(e.pointerId);
+    if (e.pointerId === dragPointer) dragPointer = null;
+    // After a pinch, the finger left on the screen carries on turning the camera from where it is (no jump).
+    if (pointers.size === 1 && dragPointer === null) startDrag([...pointers.keys()][0]);
+  };
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
   canvas.addEventListener("wheel", (e) => {
     distance = clamp(distance + e.deltaY * 0.005, CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX);
     e.preventDefault();
   }, { passive: false });
-  // If the window loses focus, stop dragging.
-  window.addEventListener("blur", () => { dragPointer = null; });
+  // If the window loses focus, forget all fingers.
+  window.addEventListener("blur", () => { pointers.clear(); dragPointer = null; });
 
   function update(dt: number) {
     // The look-at point glides after the player; rotation follows your drag instantly.

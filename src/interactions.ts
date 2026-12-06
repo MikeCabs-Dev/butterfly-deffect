@@ -1,11 +1,12 @@
-// How talking to people and examining things works: markers, the "press E" hint, dialogue pages and the journal.
+// How talking to people and examining things works: markers, the "press E" hint and dialogue pages.
 // What each person says lives in story.ts.
 import { Scene, Vector3, Color3, MeshBuilder, StandardMaterial, Mesh, TransformNode } from "@babylonjs/core";
 import { turnTowards } from "./utils";
 import * as ui from "./ui";
 
 export type Interactable = {
-  speaker: string;             // shown at the top of the dialogue box
+  id: string;                  // short name used by objectives and saving, e.g. "resident"
+  speaker: string;            // shown at the top of the dialogue box
   prompt: string;              // shown in the hint when you are close
   position: Vector3;           // point on the ground used to measure distance
   range: number;               // how close you must be, in metres
@@ -17,7 +18,8 @@ export type Interactable = {
   marker?: Mesh;
 };
 
-export function createInteractions(scene: Scene, player: TransformNode, interactables: Interactable[]) {
+// onFinished is called the first time you read something to the end (the journal uses it).
+export function createInteractions(scene: Scene, player: TransformNode, interactables: Interactable[], onFinished: (item: Interactable) => void) {
   // Floating gold markers show where you can interact. They glow and ignore the fog.
   const markerMaterial = new StandardMaterial("interaction marker", scene);
   markerMaterial.diffuseColor = new Color3(0, 0, 0);
@@ -34,13 +36,6 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
   let nearby: Interactable | null = null;   // the closest thing in range
   let active: Interactable | null = null;   // what the dialogue box is showing
   let page = 0;
-
-  // The journal: for now it just collects clues and shows a short note when one is added.
-  const journal: string[] = [];
-  function addJournalEntry(text: string) {
-    journal.push(text);
-    ui.showJournalNote(journal.length, text);
-  }
 
   function showPage() {
     if (!active) return;
@@ -60,7 +55,7 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
     ui.hideDialogue();
     if (!finished.done) {
       finished.done = true;
-      if (finished.clue) addJournalEntry(finished.clue);
+      onFinished(finished);
     }
   }
   ui.onDialogueButton(advanceDialogue);
@@ -105,5 +100,5 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
   // True while a dialogue is open (the player can't walk then).
   const isBusy = () => active !== null;
 
-  return { interact, update, isBusy, journal };
+  return { interact, update, isBusy };
 }

@@ -27,3 +27,8 @@ export const CAMERA_ZOOM_MAX = 12;
 export const CAMERA_HEIGHT = 1.4;           // the camera looks at the player's shoulders
 export const CAMERA_MIN_DISTANCE = 1.2;     // closest the camera gets when a wall is behind the player
 export const CAMERA_FOV = 0.82;
+
+// ---- Graphics ----
+// Phones have very sharp screens (2–3 screen pixels per CSS pixel). Drawing every one of them is slow and hot.
+// 1 = draw at normal (CSS) resolution: fast, slightly soft. Raise to 1.5 or 2 if phone FPS stays high.
+export const MAX_PIXEL_RATIO = 1;
