@@ -18,6 +18,7 @@
 //   ui.ts            on-screen panels
 //   stats.ts         optional FPS counter (F key or ?fps)
 //   fullscreen.ts    FULL SCREEN button
+//   sound.ts         street murmur, door and journal sounds, SOUND button (made in code, no files)
 import "./style.css";
 import { Vector3 } from "@babylonjs/core";
 import { createScene } from "./scene";
@@ -41,12 +42,14 @@ import { createJournal } from "./journal";
 import { createStatsDisplay } from "./stats";
 import { setupFullscreenButton } from "./fullscreen";
 import { loadSave, writeSave, clearSave } from "./save";
+import { createSound } from "./sound";
 import {
   hideLoading, onObjectiveClick, fadeScreen, setLocation, showNotice, onNewGame, showChapterCard, hideChapterCard, onChapterCardClose
 } from "./ui";
 
 const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement;
 const { engine, scene, materials, lights } = createScene(canvas);
+const sound = createSound();
 const street = buildStreet(scene, materials);
 const office = buildGazetteOffice(scene, materials);
 const lodging = buildLodgingHouse(scene, materials);
@@ -106,6 +109,7 @@ function applyArea(area: Area) {
   for (const a of allAreas) for (const node of a.nodes) node.setEnabled(a === area);
   currentArea = area;
   refreshStoryWorld();
+  sound.setOutdoors(area.sun); // the street murmur is muffled indoors
   lights.ambient.intensity = area.ambient;
   lights.sun.setEnabled(area.sun);
   setLocation(area.location);
@@ -114,6 +118,7 @@ function applyArea(area: Area) {
 async function travel(area: Area, position: Vector3, facing: number) {
   if (travelling) return;
   travelling = true;
+  sound.door();
   await fadeScreen(true);
   applyArea(area);
   player.root.position.set(position.x, area.floorHeight(position.x, position.z), position.z);
@@ -217,7 +222,11 @@ const interactables = createWhitechapelInteractables({
 // Things already read in an earlier visit are marked done (dimmed markers, "repeat" lines, no second clue).
 for (const item of interactables) item.done = journal.hasFinished(item.id);
 const interactions = createInteractions(scene, player.root, interactables, {
-  finished: (item, clues) => { journal.recordFinished(item.id, clues); checkChapterEnd(); },
+  finished: (item, clues) => {
+    if (clues.length > 0) sound.journal();
+    journal.recordFinished(item.id, clues);
+    checkChapterEnd();
+  },
   chose: (item, option) => { journal.recordChoice(item.id, option.id, option.decision); refreshStoryWorld(); },
   view: { choice: journal.choiceOf, has: journal.hasFinished }
 });
@@ -274,6 +283,7 @@ engine.runRenderLoop(() => {
   constableRounds(dt, currentArea === street.area && constableDistance < 3);
   camera.update(dt, currentArea.camera);
   interactions.update(dt, time);
+  sound.update();
   scene.render();
   stats.update(dt);
 });
