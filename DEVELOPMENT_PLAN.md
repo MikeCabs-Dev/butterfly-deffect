@@ -347,7 +347,7 @@ The owner found the picture squashed after turning the phone. That was fixed and
 
 ---
 
-## 11. Prototype 0.5 plan: "Look and feel" (approved 2026-12-06; tasks 1–3 done locally)
+## 11. Prototype 0.5 plan: "Look and feel" (approved 2026-12-06; all 6 tasks done, see section 12)
 
 **Goal:** make the street, the rooms and the people feel like 1888 Whitechapel without adding new places or story. Everything stays light for phones: textures are drawn in code (no image files to download or license), and the draw-call budget stays under about 70 on the street.
 
@@ -360,7 +360,92 @@ The owner found the picture squashed after turning the phone. That was fixed and
 | 5 | **A clearer first objective** | "Ask the locals…" counts everyone you talk to on the street, not only the resident, and the objective says what you're looking for. | A new game: the objective moves on after talking to any 2 locals. |
 | 6 | **0.5 test pass** | PC check, your phone check, and the FPS number at the top of the street. A short evaluation. | Decide: more of Whitechapel next, or more polish. |
 
-**Not included in 0.5 (on purpose):** new streets or story, skeletal animation, image or 3D model files, music, time travel.
+**Not included in 0.5 (on purpose):** new streets or story, skeletal animation, image or 3D model files, music, time travel. (Skeletal animation was added after all, in task 3, at the owner's request: the legs had to move.)
+
+---
+
+## 12. Prototype 0.5 test pass and evaluation (task 6, 2026-12-06)
+
+### PC checklist: checked by Claude (local test page)
+- [x] **Honest path, start to finish, from a new game:** the objective runs "Ask the locals… (0 of 2)" → "(1 of 2)" after the resident → "Look around the newspaper office." after the sailor → the note → Pike (truth) → the lodging house → Hale (share the note) → "Find Ada Finch before THE LEGACY does." No errors.
+- [x] **The new first objective:** any 2 street people count (also checked with the fruit seller plus Nell's first chat). An old save that had already spoken to the resident shows "1 of 2".
+- [x] **Performance:** 60 FPS everywhere on the dev PC. Draw calls: street about 30 at the top of the street (0.4: 52–55), Red Lion 22, office 18, Hale's room 15, lodging hall 13. People cost about 23,000 points each but only 1 draw call.
+- [x] **Sound:** footsteps and the pub's voices and glasses fire (measured). The owner listened on PC: "they are ok".
+- [x] **Labels:** the corner label and the browser tab now say Prototype 0.5.
+- [ ] **Type check:** not run locally since tasks 4–5 and the legs pass. The online build checks it on the next upload.
+
+### Phone: on the owner's word
+- [x] The owner counted the iPhone check of the new look as passed ("let's consider it's ok").
+- [ ] **Not yet on the phone:** the new legs and shoes, footsteps and pub sounds, and the new objective (not uploaded yet). The FPS figure on the phone is still not recorded.
+
+### Evaluation
+**What works:**
+- **The look has a standard now.** Fog and gas light, code-drawn brick, cobbles, wood and plaster, and people with sculpted faces, real eyes that blink, hair with a hairline, proper hats, tapered trousers, shoes, and a walk with bending knees. All of it is reusable: a new person is a short description, and a new street uses the same textures and light.
+- **It got cheaper, not dearer:** the street went from 52–55 draw calls to about 30.
+- **Sound feels alive:** footsteps on stone and wood, a murmuring pub, the street, doors and the journal chime, all made in code.
+- **The opening is clearer:** the first objective says what you're looking for, counts, and every street person points you to the Gazette.
+
+**What's weak:**
+- **Phone speed with the new people is unmeasured.** Each person is about 23,000 points, and the street shows up to 6 people plus you. If a phone struggles, the head and hair detail can be lowered.
+- **Faces are still stiff:** the eyes don't look at you, and nobody's mouth moves when they talk.
+- **Hands are simple mittens,** and coats don't move with the legs.
+- **The world is still one street and four rooms.**
+
+**Recommended next step: grow the world (Prototype 0.6, "Where the river men go").**
+- The look and sound are now good enough to build on, and everything new will reuse them.
+- Chapter one already points to the next beat: Ada Finch is hiding "where the river men go", and Nell knows her.
+- A 0.6 would add one new place by the river (for example a wharf and a waterside pub), Ada's chapter with a choice that matters, and one or two small polish items along the way (eyes that turn to look at you, for example).
+- The alternative is another polish round first (hands, talking mouths, coats).
+- **Your call.** → **Owner's decision (2026-12-06): more polish first** (section 13).
+
+---
+
+## 13. Prototype 0.6 plan: "Polish, part two" (started 2026-12-06 at the owner's request)
+
+**Goal:** make people feel alive up close, before growing the world. Same rules as 0.5: everything made in code, still one draw call per person, and it has to stay light for phones.
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 ✅ | **Eyes that move** | Eyes on their own bones. People glance about with small, quick eye movements when idle, and look you in the eye when you're close or talking to them. | A close-up while walking past someone: their eyes follow. |
+| 2 ✅ | **Talking mouths** | While someone's lines are on screen, their mouth opens and closes in syllables. It stops when the line is finished. | A close-up during a conversation. |
+| 3 ✅ | **Hands** | Hands with four fingers and a thumb, gently curled, instead of mittens. | A close-up of a hand. Points per person checked. |
+| 4 ✅ | **Coats that move** | Coat tails and skirts swing with the legs when walking, instead of staying rigid. | The constable and the traveller frozen mid-stride. |
+| 5 ✅ (PC) | **0.6 test pass** | PC check, phone check (with an FPS figure this time), a short evaluation. | Decide: grow the world (the river), or more polish. |
+
+---
+
+## 14. Prototype 0.6 test pass and evaluation (task 5, 2026-12-06)
+
+### PC checklist: checked by Claude (local test page)
+- [x] **Honest path, start to finish, from a new game:** "Ask the locals… (0 of 2)" → "(1 of 2)" after the resident → "Look around the newspaper office." after the sailor → the editor's note → Pike (truth) → the lodging house → the landlady → Hale (share the note) → "Find Ada Finch before THE LEGACY does." No errors. (The test page's earlier progress was put back afterwards.)
+- [x] **Eyes:** glance about when idle, look you in the eye within 3 m, lead the body's turn (task 1).
+- [x] **Mouths:** move in syllables for the length of the line, then close, only for the person speaking (task 2).
+- [x] **Hands:** four curled fingers and a thumb (task 3).
+- [x] **Coats:** long coats, dresses and jacket hems swing with the legs (task 4).
+- [x] **Performance:** 60 FPS everywhere on the dev PC. Draw calls: street 20–30 depending on where you look, Red Lion 22, office 18, Hale's room 15, lodging hall 13, the same as 0.5. All four polish items together added no draw calls. People now cost about 26,700–29,900 points each (about 2% more for the hands); the mouths and coats use two-bone sharing, a little extra work for the graphics chip.
+- [x] **Labels:** the corner label and the browser tab now say Prototype 0.6.
+- [x] **Type check:** passed in the online build when 0.6 was uploaded.
+
+### Phone: needs the owner (0.6 is uploaded)
+- [ ] **FPS figure on the iPhone.** Open `https://mikecabs-dev.github.io/butterfly-deffect/?fps` in Safari (the `?fps` shows the counter; the home-screen app can't take it). Read the number in three places: the top of the street, by the Red Lion's bar, and in the Gazette office. Above 30 is fine; below 25 means we lower some detail on phones.
+- [ ] A look at the new eyes, mouths, hands and coats on the phone.
+
+### Evaluation
+**What works:**
+- **People feel alive up close.** They look at you, talk with moving mouths, have real hands, and their coats move as they walk. Together with the faces and the look from 0.5, a close-up now holds up.
+- **It cost almost nothing.** No new draw calls, about 2% more points, and every person gets it automatically because it's all in the shared figure recipe.
+- **Everything is still reusable.** A new person in a new chapter gets eyes, mouth, hands and moving coat for free.
+
+**What's weak:**
+- **Phone speed is still unmeasured,** and it's the most important open question: people now do a little more work per frame (eyes, jaw, two-bone cloth).
+- **Mouths open and close but don't shape words,** and the voices are text only. That's normal for this style of game.
+- **Hands don't hold or point at anything,** and arms only swing. Gestures while talking would be the next step if wanted.
+- **The world is still one street and four rooms.**
+
+**Recommended next step: measure the phone, then grow the world (Prototype 0.7, "Where the river men go").**
+- Upload 0.6 and read the phone FPS first. If it's low, a short fix (simpler people further away) comes before anything else.
+- Then the river: Ada Finch is hiding "where the river men go", and Nell knows her. A new waterside place, Ada's chapter and a choice that matters.
+- **Your call.**
 
 ---
 
@@ -800,4 +885,52 @@ The owner found the picture squashed after turning the phone. That was fixed and
   - **Checked on PC:** close-ups of Nell's eyes, the resident's bowler, the constable's helmet and badge, the traveller's top hat and the costermonger's cap. No errors.
   - **Not checked:** phone speed.
 - **2026-12-06 (uploaded):** the seventh pass (natural eyes, refined hats) uploaded at the owner's request: `src/figure.ts`, `src/people.ts` and this file. Next: the owner tries it on the iPhone (looks and speed).
+- **2026-12-06 (0.5, task 3, eighth pass: legs and shoes, local only):** The owner said the legs and shoes looked like bricks.
+  - **Shoes:** each shoe is now one sculpted shape (`sculptShoe`): a flat sole, a rounded toe, low at the toe and rising to the ankle, widest at the ball of the foot. It has a darker sole edge, a heel and a polished shine on the toe cap. Before, it was a box with a ball on the front.
+  - **Trousers:** smooth tapered tubes, full at the top of the thigh and narrowing to the knee. The calf fills the back of the leg, and the hem sits over the shoe. They have a pressed crease down the front, softer shade at the sides, and folds where they break over the shoe. The knee is a smoother joint, so bent legs stay round.
+  - **Checked on PC:** the resident's legs and shoes (standing, and close up from the side), and the costermonger's legs posed mid-stride (bent knee). No errors.
+  - **Not checked:** phone speed.
+- **2026-12-06 (owner decision):** the iPhone check of the new people is counted as passed for now ("let's consider it's ok"). Task 3 is closed. Moving on to task 4 (sound).
+- **2026-12-06 (0.5, task 4, sound, first part, local only):** two new sounds, still made in code (no sound files):
+  - **Footsteps:** the traveller's steps land with the feet (the same stride as the legs). Outdoors you hear a sharp heel click on the cobbles followed by the sole. Indoors, a hollow knock on wooden boards. Running is a little louder, and every step varies slightly.
+  - **The Red Lion:** a murmur of voices from three "talkers" (a lower, a middle and a higher voice) that rise and fall like syllables, with pauses, plus two glasses clinking every few seconds. The street murmur is quieter in there.
+  - **Checked on PC (by measuring, not by ear):** walking on the street makes steps; in the Red Lion the voices change all the time and the glasses clinked twice in 12 seconds. No errors.
+  - **Still to do for task 4:** the owner listens (best on the phone) and says what to change: volumes, the murmur, the cart, the doors, and the new sounds.
+- **2026-12-06 (owner decision):** the sounds are OK as they are ("they are ok, move on"). Task 4 is closed.
+- **2026-12-06 (0.5, task 5, a clearer first objective, local only):**
+  - **The objective** now says what you're looking for and counts: "Ask the locals about the stranger asking after the disappeared (0 of 2)". Talking to **any 2** of the five street people moves it on: the resident, the fruit seller, the old sailor, the constable, or Nell. Going straight to the Gazette also moves it on, so nobody gets stuck.
+  - **Every street person now points to the Gazette**, each with a different detail, so whichever two you pick you learn where to go:
+    - the fruit seller: the man wears a shabby brown overcoat and keeps going to the Gazette (new clue);
+    - the old sailor: he walks like a policeman and spends his evenings at the newspaper office (new clue);
+    - the constable: an old man keeps pestering the Gazette about missing persons (new clue);
+    - Nell: in her first chat, a man asks everyone about the missing and goes in and out of the Gazette (no clue; her real clue still comes later, once you know Ada's name).
+  - **How:** `story.ts` (`STREET_LOCALS`, a counting objective, the new lines). A new option in `interactions.ts`, `notReadyRecords`, lets a "not yet" chat like Nell's first one count as having talked.
+  - **Checked on PC:** with NEW GAME, the objective showed "0 of 2", then "1 of 2" after the fruit seller, then "Look around the newspaper office." after Nell. No errors. (The local test page's earlier progress was put back afterwards.)
+- **2026-12-06 (0.5, task 6, test pass):** PC checks passed (honest path from a new game, the new objective, 60 FPS everywhere, street about 30 draw calls). The labels now say Prototype 0.5. The evaluation and the recommended next step are in section 12.
+- **2026-12-06 (owner decision):** "More polish first". Prototype 0.6 planned (section 13).
+- **2026-12-06 (0.6, task 1, eyes that move, local only):**
+  - **Each eye has its own bone**, so the eyeball (iris, pupil and glint) turns inside the lids.
+  - **When idle**, people's eyes glance about in small, quick jumps and then hold, a little ahead of where the head turns next.
+  - **When you're close (under 3 m)**, they look you in the eye, with tiny movements around it. They allow for their own height and yours, so a tall man looks slightly down at you. Their eyes move to you first, then the body turns after, as people really do.
+  - **How:** `figure.ts` (eye bones, `createGaze`, `eyeYaw`/`eyePitch` in the pose), `people.ts` (each person has a gaze and works out where your eyes are), `main.ts` (passes your eye position).
+  - **Checked on PC (by measuring):** with the barman, the eyes jumped about and held while far, and settled on the player when near, leading the body by about half a second. No errors. Not yet seen in a close-up on the phone.
+- **2026-12-06 (0.6, task 2, talking mouths, local only):**
+  - **A jaw that opens:** the chin, the skin below the mouth and the lower lip go with a new jaw bone. The skin between is shared between the head and the jaw, so it stretches instead of tearing. A beard goes with the jaw too.
+  - **The inside of the mouth:** a thin dark shape behind the lips, with a hint of teeth along the top. It's hidden when the mouth is shut, so the shut face looks the same as before. As the jaw drops, it stretches down to match.
+  - **Speech rhythm:** while a person's line is in the dialogue box, their mouth opens and closes about five times a second. Some syllables are bigger than others, with a short pause between words now and then. The length of the speech follows the length of the line (about 14 letters a second, at most 7 seconds), then the mouth closes, even if the box is still open. Only the person you're talking to moves their mouth.
+  - **How:** `figure.ts` (jaw and mouth bones, skin shared between two bones, `talkAt`, `talk` in the pose), `interactions.ts` (who is speaking and since when), `people.ts` and `main.ts` (pass it on).
+  - **Checked on PC:** a close-up of the barman shut, half open and wide open; a real conversation with him: the mouth moved through his 65-letter line (about 4.6 s, with a pause mid-line) and stayed shut afterwards with the box still open. No errors.
+- **2026-12-06 (0.6, task 3, hands, local only):**
+  - **Hands instead of mittens:** a flat, squarish palm facing the body, four fingers gently curled towards it (the little finger the most, the middle finger the longest), with a darker crease at each finger joint, and a thumb lying forward against the palm. Women's hands are a little smaller.
+  - **No extra bones:** the hands are fixed to the forearm in a relaxed pose, so they cost very little when the game is running.
+  - **Points:** about 340 more per hand (about 680 per person, roughly 2% more). The docker now has about 29,900 points, the barman 28,400 and the woman gossiping in the Red Lion 26,700.
+  - **How:** `figure.ts` (a new `hand()` recipe: palm, `finger()` tubes curled at three joints, thumb).
+  - **Checked on PC:** close-ups of the docker's hand from the side and at three-quarters. The first try had fingers that were too long and straight, a palm shaped like an egg, and a thumb sticking out; all three fixed. No errors.
+- **2026-12-06 (0.6, task 4, coats that move, local only):**
+  - **Long coats, dresses and jacket hems swing with the legs** instead of staying rigid. Each side of the cloth follows its own leg, more towards the hem and not at all down the middle, so the cloth parts and folds between the legs. The hem follows only part of the way (half for a dress, 60% for a long coat, 30% for a short jacket hem), so it trails a little behind the leg.
+  - **A walking leg now pushes the front of a long coat or dress forward**, instead of poking through it.
+  - **How:** `figure.ts` (`swingWithLegs`: the cloth's points are shared between the hips and a leg, using the same two-bone sharing as the jaw; a little more detail round the hems).
+  - **Checked on PC:** the constable (long coat) frozen mid-stride while walking his beat, from the side and at three-quarters; the woman in the Red Lion (dress) and the docker (jacket) from the side. The cloth swings, nothing tears or pokes through. No errors.
+- **2026-12-06 (0.6, task 5, test pass):** PC checks passed (honest path from a new game, 60 FPS everywhere, no new draw calls). The labels now say Prototype 0.6. The phone FPS figure needs an upload first. The evaluation is in section 14.
+- **2026-12-06 (upload, at the owner's request):** Prototype 0.6 uploaded to GitHub: `src/figure.ts`, `src/sound.ts`, `src/main.ts`, `src/story.ts`, `src/interactions.ts`, `src/people.ts`, then this file and `index.html`. The online build (with its type check) passed. This also brings online the 0.5 work not uploaded before: the new legs and shoes, footsteps and pub sounds, and the clearer first objective. Next: the owner reads the phone FPS (section 14).
 - **Files changed since the last upload:** none.
