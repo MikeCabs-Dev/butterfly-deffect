@@ -10,14 +10,15 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | Prototype 0.1 (received, not yet run) |
+| Version | Prototype 0.1 + fix B1 |
+| **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
 | GitHub repository | https://github.com/MikeCabs-Dev/butterfly-deffect (public) — Prototype 0.1 baseline uploaded |
 | Project brief | `docs/MASTER_PROMPT.md` |
-| Runs in browser | **Untested** |
-| Production build (`npm run build`) | **Will fail** (see bug B1) |
-| Tested on phone | No |
+| Runs in browser | **Yes.** It loads with no console errors (checked in Claude's built-in browser, 2026-12-06) |
+| Production build (`npm run build`) | **Passes** on GitHub Actions (B1 fixed) |
+| Tested on phone | Not yet |
 
 ---
 
@@ -27,9 +28,9 @@ Done by reading the code, not by playing it. Each item says where it is in `src/
 
 ### Critical bugs (must be fixed before anything else)
 
-**B1. The game can't be packaged for the web.** `main.ts:135` uses `await import(...)` at the top level of the file. That works on the developer's machine, but `npm run build` (which makes the version you put on a website) fails with Vite's default settings. That means no shareable link. *Fix: import `FreeCamera` normally, like everything else (one line).*
+**B1. ✅ FIXED (2026-12-06). The game can't be packaged for the web.** `main.ts:135` uses `await import(...)` at the top level of the file. That works on the developer's machine, but `npm run build` (which makes the version you put on a website) fails with Vite's default settings. That means no shareable link. *Fix: import `FreeCamera` normally, like everything else (one line).*
 
-**B2. The camera and controls work against each other.**
+**B2. The camera and controls work against each other.** _Confirmed in the live build: at the start the camera looks at the empty end of the street, and pressing W walks the character toward the camera._
 - Pressing **W** moves the character away from the camera's starting position, but the code also rotates the character to face the **opposite** direction (`main.ts:257`: `atan2(x, y)` should be `atan2(x, -y)`). The camera always sits "behind" the facing direction, so with W/S **the character walks toward the camera** and the camera backs away in front of them.
 - Movement is fixed to the map (W = always "north"), but the camera turns with the character. After you press A or D the view turns 90°, and W no longer means "forward on screen".
 - Result: controls that will feel confusing and make people dizzy. This is the most important thing to fix for "comfortable third-person movement".
@@ -125,3 +126,4 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
 
 - **2026-12-06:** Reviewed Prototype 0.1 by reading the code. Found 4 critical bugs (B1–B4), 9 shortcomings and 2 setup risks. Wrote the Prototype 0.2 plan. Nothing in the game code has changed yet.
 - **2026-12-06:** Created the public GitHub repository `MikeCabs-Dev/butterfly-deffect`. Uploaded the unchanged Prototype 0.1 files, this plan, and the original brief (`docs/MASTER_PROMPT.md`).
+- **2026-12-06:** Fixed B1 (`FreeCamera` is now imported normally). Added `vite.config.ts` (`base: "./"`) and `.github/workflows/deploy.yml`, so GitHub builds the game and publishes it to Pages. The first build passed and the game is live at the play link. A quick check confirmed B2. This replaces the "run it locally" part of task 0 for now: no Node.js is needed on the PC to test.
