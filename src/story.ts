@@ -12,8 +12,16 @@ export type Progress = { finished: Set<string>; choices: Map<string, string> };
 // The mission's objectives, in order. The one shown is the first that isn't complete yet.
 // The text can depend on your choices.
 export type Objective = { text: string | ((p: Progress) => string); isComplete: (p: Progress) => boolean };
+// The first objective: talk to any 2 of the people on the street. Each of them points you to the Gazette.
+// (Going straight to the Gazette also moves it on, so nobody gets stuck.)
+const STREET_LOCALS = ["resident", "costermonger", "sailor", "constable", "nell-chat"];
+const LOCALS_NEEDED = 2;
+const localsTalkedTo = (p: Progress) => STREET_LOCALS.filter(id => p.finished.has(id)).length;
 export const OBJECTIVES: Objective[] = [
-  { text: "Ask the locals what has been happening on this street.", isComplete: (p) => p.finished.has("resident") },
+  {
+    text: (p) => `Ask the locals about the stranger asking after the disappeared (${Math.min(localsTalkedTo(p), LOCALS_NEEDED)} of ${LOCALS_NEEDED}).`,
+    isComplete: (p) => localsTalkedTo(p) >= LOCALS_NEEDED || p.finished.has("plaque") || p.finished.has("editor-note") || p.finished.has("clerk")
+  },
   { text: "Look around the newspaper office.", isComplete: (p) => p.finished.has("plaque") || p.finished.has("editor-note") },
   { text: "Find out what the symbol on the plaque means.", isComplete: (p) => p.finished.has("editor-note") },
   { text: "Find out where Mr. Hale is. Someone at the Gazette may know him.", isComplete: (p) => p.finished.has("clerk") },
@@ -112,8 +120,11 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       turnToFace: places.costermonger,
       pages: [
         "Apples! Sweet English apples, penny a pound!",
-        "You've a hungry look about you. I don't give credit, mind. Not since the last gentleman with a hungry look."
+        "You've a hungry look about you. I don't give credit, mind. Not since the last gentleman with a hungry look.",
+        "Him in the shabby brown overcoat? Bought nothing, asked about folk gone missing, then off he went to the Gazette. Same as yesterday."
       ],
+      clue: "The fruit seller: the man asking about the missing wears a shabby brown overcoat, and keeps going to the Gazette.",
+      repeatPages: () => ["Apples! ...Oh, it's you. Him in the brown coat went to the Gazette, I told you."],
       done: false
     },
     {
@@ -126,8 +137,11 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       turnToFace: places.sailor,
       pages: [
         "Forty years before the mast, and I end up watching carts go by.",
-        "Mind the fog, young 'un. It comes up off the river thick as soup, and all sorts come up with it."
+        "Mind the fog, young 'un. It comes up off the river thick as soup, and all sorts come up with it.",
+        "You're the second stranger this week asking questions. The other walks like a copper. Spends his evenings at that newspaper office."
       ],
+      clue: "The old sailor: the other stranger asking questions walks like a policeman, and spends his evenings at the newspaper office.",
+      repeatPages: () => ["Walks like a copper, that one. Try the newspaper office."],
       done: false
     },
     {
@@ -140,8 +154,10 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       turnToFace: places.constable,
       pages: [
         "Evening. Keep to the lit side of the street, if you've any sense.",
-        "Folk round here are jumpy enough without strangers asking questions. Mind how you go."
+        "Folk round here are jumpy enough without strangers asking questions. Mind how you go.",
+        "And if you see the old fellow who keeps pestering the Gazette about missing persons, tell him missing persons are police business."
       ],
+      clue: "The constable: an old man keeps pestering the Gazette about missing persons.",
       repeatPages: () => ["Still here? Mind how you go."],
       done: false
     },
@@ -157,8 +173,10 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       ready: (s) => s.has("hale") || s.has("hale-letter"),
       notReadyPages: [
         "Matches! Penny a box! Best Bryant & May!",
-        "Fourteen hours a day dipping these, and they fine you if you talk. Buy a box, mister?"
+        "Fourteen hours a day dipping these, and they fine you if you talk. Buy a box, mister?",
+        "There's a man been asking everyone about the ones who went missing. He goes in and out of the Gazette. I never said nothing to him."
       ],
+      notReadyRecords: "nell-chat", // this first chat counts as asking the locals
       pages: [
         "Ada? You know Ada Finch? ...She hasn't been home in four nights. Her mum's beside herself.",
         "She told me once the men with the ring paid her foreman. Paid him to look the other way, she said.",

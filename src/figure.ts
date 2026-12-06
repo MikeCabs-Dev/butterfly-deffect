@@ -38,7 +38,9 @@ export type FigureLook = {
 // A pose for one moment. walk = where the legs are in their stride (an angle that keeps growing as you walk);
 // walkAmount: 0 = standing, 1 = full stride. bob = hips up/down (m). sway = lean side to side.
 // lean = forward lean. breathe = time, for breathing. headYaw = head turned left/right. armsBack: 0..1 for running.
-export type Pose = { walk: number; walkAmount: number; bob: number; sway: number; lean: number; breathe: number; headYaw: number; blink?: number };
+// eyeYaw / eyePitch: where the eyes point, relative to the head (radians; + yaw = to their left, + pitch = down).
+// talk: how open the mouth is, 0 (shut) to 1 (wide, for a strong syllable).
+export type Pose = { walk: number; walkAmount: number; bob: number; sway: number; lean: number; breathe: number; headYaw: number; blink?: number; eyeYaw?: number; eyePitch?: number; talk?: number };
 export type Rig = { pose(p: Pose): void };
 
 const OFF_WHITE = new Color3(0.82, 0.8, 0.74);
@@ -53,19 +55,62 @@ const PUPIL = new Color3(0.03, 0.03, 0.03);
 // Bones: their pivot points when standing (in metres, the person standing at the origin, facing +z).
 const H = 1.7; // head centre height
 const EYE_X = 0.04, EYE_Y = H + 0.016, EYE_Z = 0.098;
-const B = { hips: 0, spine: 1, head: 2, armL: 3, foreL: 4, armR: 5, foreR: 6, legL: 7, shinL: 8, legR: 9, shinR: 10, lidL: 11, lidR: 12 } as const;
+const B = { hips: 0, spine: 1, head: 2, armL: 3, foreL: 4, armR: 5, foreR: 6, legL: 7, shinL: 8, legR: 9, shinR: 10, lidL: 11, lidR: 12, eyeL: 13, eyeR: 14, jaw: 15, mouth: 16 } as const;
+const MOUTH_TOP = H - 0.0692; // the top edge of the mouth opening (just under the upper lip)
 const PIVOT: Record<keyof typeof B, Vector3> = {
   hips: new Vector3(0, 0.92, 0), spine: new Vector3(0, 1.02, 0), head: new Vector3(0, 1.55, 0),
   armL: new Vector3(-0.215, 1.39, 0), foreL: new Vector3(-0.25, 1.11, -0.01),
   armR: new Vector3(0.215, 1.39, 0), foreR: new Vector3(0.25, 1.11, -0.01),
   legL: new Vector3(-0.1, 0.9, 0), shinL: new Vector3(-0.1, 0.49, 0),
   legR: new Vector3(0.1, 0.9, 0), shinR: new Vector3(0.1, 0.49, 0),
-  lidL: new Vector3(-EYE_X, EYE_Y, EYE_Z), lidR: new Vector3(EYE_X, EYE_Y, EYE_Z) // eyelids pivot on the eye's centre
+  lidL: new Vector3(-EYE_X, EYE_Y, EYE_Z), lidR: new Vector3(EYE_X, EYE_Y, EYE_Z), // eyelids pivot on the eye's centre
+  eyeL: new Vector3(-EYE_X, EYE_Y, EYE_Z), eyeR: new Vector3(EYE_X, EYE_Y, EYE_Z), // and so do the eyeballs
+  jaw: new Vector3(0, H - 0.035, -0.005),  // the jaw hinges in front of the ears
+  mouth: new Vector3(0, MOUTH_TOP, 0.09)   // the dark of the open mouth grows downwards from here
 };
 const PARENT: Record<keyof typeof B, keyof typeof B | null> = {
   hips: null, spine: "hips", head: "spine", armL: "spine", foreL: "armL", armR: "spine", foreR: "armR",
-  legL: "hips", shinL: "legL", legR: "hips", shinR: "legR", lidL: "head", lidR: "head"
+  legL: "hips", shinL: "legL", legR: "hips", shinR: "legR", lidL: "head", lidR: "head", eyeL: "head", eyeR: "head",
+  jaw: "head", mouth: "head"
 };
+
+// Where someone's eyes go, every frame. Eyes don't glide: they jump in quick little moves (saccades), then rest.
+// look = a point to look at (their yaw/pitch relative to the head), or null to glance about; glance = which way the
+// head is about to turn, so the eyes lead it. Returns the eyes' yaw and pitch for the pose.
+export function createGaze(seed = 0) {
+  let yaw = 0, pitch = 0, goalYaw = 0, goalPitch = 0, next = 0, t = seed * 0.37;
+  return function update(dt: number, look: { yaw: number; pitch: number } | null, glance = 0) {
+    t += dt;
+    if (t >= next) {
+      if (look) { // small moves around the other person's eyes
+        goalYaw = look.yaw + (Math.random() - 0.5) * 0.06; goalPitch = look.pitch + (Math.random() - 0.5) * 0.04;
+        next = t + 0.5 + Math.random() * 1.3;
+      } else {    // looking about
+        goalYaw = glance + (Math.random() - 0.5) * 0.5; goalPitch = -0.02 + Math.random() * 0.14;
+        next = t + 0.7 + Math.random() * 2.2;
+      }
+    }
+    if (look) { // keep up with someone walking past
+      goalYaw += (look.yaw - goalYaw) * Math.min(1, dt * 4); goalPitch += (look.pitch - goalPitch) * Math.min(1, dt * 4);
+    }
+    const k = Math.min(1, dt * 22);
+    yaw += (Math.max(-0.5, Math.min(0.5, goalYaw)) - yaw) * k;
+    pitch += (Math.max(-0.3, Math.min(0.3, goalPitch)) - pitch) * k;
+    return { yaw, pitch };
+  };
+}
+export const EYE_HEIGHT = EYE_Y; // eye level of a standard-size person, for working out where to look
+
+// How open the mouth is while talking, s seconds into a line that lasts `length` seconds: syllables of uneven
+// strength (about five a second), a short pause now and then between words, closing as the line ends.
+export function talkAt(s: number, length: number) {
+  if (s < 0 || s > length) return 0;
+  const syllable = Math.max(0, Math.sin(s * 30 + 2.2 * Math.sin(s * 3.7)));                // open, close, open...
+  const strength = 0.45 + 0.35 * Math.sin(s * 5.3 + 1) + 0.2 * Math.sin(s * 11.9);        // some syllables are bigger
+  const words = Math.sin(s * 2.3 + 0.6 * Math.sin(s * 0.9)) > -0.82 ? 1 : 0;               // a breath between words
+  const ends = Math.min(1, s / 0.08, (length - s) / 0.25);                                 // starts and stops gently
+  return syllable * Math.max(0.15, strength) * words * ends;
+}
 
 // A blink now and then: returns 0 (open) to 1 (shut). seed gives each person their own rhythm.
 export function blinkAt(time: number, seed: number) {
@@ -221,6 +266,27 @@ function sculptHair(scene: Scene, woman: boolean) {
   return m;
 }
 
+// A shoe, shaped from a sphere: a flat sole, a rounded toe, low at the toe and rising to the ankle, widest at the
+// ball of the foot. Origin on the floor under the ankle; the toe points forward (+z).
+function sculptShoe(scene: Scene) {
+  const m = MeshBuilder.CreateSphere("shoe", { diameter: 2, segments: 20 }, scene);
+  const pos = m.getVerticesData(VertexBuffer.PositionKind)!;
+  for (let i = 0; i < pos.length; i += 3) {
+    const dx = pos[i], dy = pos[i + 1], dz = pos[i + 2];
+    const t = (dz + 1) / 2;                                              // 0 = heel, 1 = toe
+    const width = 0.05 * (0.82 + 0.22 * Math.sin(Math.PI * Math.min(1, t * 1.1)));
+    const top = 0.028 + 0.062 * smooth(0.72, 0.25, t);                   // low toe, high instep
+    pos[i] = dx * width / Math.max(0.35, Math.sqrt(1 - dz * dz)) * Math.sqrt(1 - dz * dz) ** 0.6;
+    pos[i + 1] = 0.012 + (dy > 0 ? dy * top : dy * 0.012);
+    pos[i + 2] = -0.075 + t * 0.255;
+  }
+  const normals = new Float32Array(pos.length);
+  VertexData.ComputeNormals(pos, m.getIndices()!, normals);
+  m.setVerticesData(VertexBuffer.PositionKind, pos);
+  m.setVerticesData(VertexBuffer.NormalKind, normals);
+  return m;
+}
+
 // One shared material for every person: plain white, so the painted colours show as they are.
 const materialCache = new Map<number, StandardMaterial>();
 function peopleMaterial(scene: Scene) {
@@ -246,7 +312,9 @@ export function buildFigure(scene: Scene, look: FigureLook) {
   type BoneName = keyof typeof B;
 
   // ---- Shape helpers. Every shape gets a colour (or a colour per point) and the bone it's fastened to. ----
-  const finish = (mesh: Mesh, colour: Color3 | ((p: Vector3) => Color3), bone: BoneName) => {
+  // blend (optional) = for each point, a second bone and how much of the point follows it (0..1), for skin or
+  // cloth that stretches between two bones.
+  const finish = (mesh: Mesh, colour: Color3 | ((p: Vector3) => Color3), bone: BoneName, blend?: (p: Vector3) => [BoneName, number]) => {
     mesh.computeWorldMatrix(true);
     const n = mesh.getTotalVertices();
     const colours = new Float32Array(n * 4), idx = new Float32Array(n * 4), w = new Float32Array(n * 4);
@@ -258,7 +326,10 @@ export function buildFigure(scene: Scene, look: FigureLook) {
       // Soft shade towards the ground (less light reaches the lower legs and feet), which also grounds the figure.
       const ao = 0.68 + 0.32 * Math.min(1, Math.max(0, p.y / 1.15));
       colours[i * 4] = c.r * ao; colours[i * 4 + 1] = c.g * ao; colours[i * 4 + 2] = c.b * ao; colours[i * 4 + 3] = 1;
-      idx[i * 4] = B[bone]; w[i * 4] = 1;
+      const [other, share] = blend ? blend(p) : [bone, 0];
+      const k = Math.max(0, Math.min(1, share));
+      idx[i * 4] = B[bone]; w[i * 4] = 1 - k;
+      idx[i * 4 + 1] = B[other]; w[i * 4 + 1] = k;
     }
     mesh.setVerticesData(VertexBuffer.ColorKind, colours);
     mesh.setVerticesData(VertexBuffer.MatricesIndicesKind, idx);
@@ -294,12 +365,81 @@ export function buildFigure(scene: Scene, look: FigureLook) {
     Quaternion.FromUnitVectorsToRef(Vector3.Up(), dir.normalize(), m.rotationQuaternion);
     return finish(m, colour, bone);
   };
-  const turned = (bone: BoneName, colour: Color3, outline: [number, number][], depth = 1, seg = 20) => {
+  const turned = (bone: BoneName, colour: Color3, outline: [number, number][], depth = 1, seg = 20, blend?: (p: Vector3) => [BoneName, number]) => {
     const m = MeshBuilder.CreateLathe("part", {
       shape: outline.map(([r, y]) => new Vector3(r, y, 0)), tessellation: seg, sideOrientation: Mesh.DOUBLESIDE
     }, scene);
     m.scaling.z = depth;
-    return finish(m, colour, bone);
+    return finish(m, colour, bone, blend);
+  };
+  // Cloth hanging from the hips that swings with the legs: each side follows its own leg, more towards the hem,
+  // not at all down the middle (where the cloth folds between the legs). top/bottom = heights where it starts and
+  // where it follows most; most = how much the hem follows the leg (less than fully, so the cloth trails a little).
+  const swingWithLegs = (top: number, bottom: number, most: number) => (p: Vector3): [BoneName, number] => {
+    const share = most * smooth(top, bottom, p.y) * smooth(0.01, 0.12, Math.abs(p.x));
+    return [p.x < 0 ? "legL" : "legR", share];
+  };
+
+  // A hand hanging relaxed at the side: a palm facing the body, four fingers gently curled towards it (the little
+  // finger most), and a thumb resting forward. s = which side (-1 left, +1 right). All of it moves with the forearm.
+  const hand = (bone: BoneName, s: number, wrist: Vector3) => {
+    const k = look.woman ? 0.9 : 1; // women's hands a little smaller
+    const palmY = wrist.y - 0.048 * k;
+    // Darker in the creases at the joints and between the fingers, so the fingers read from a distance.
+    const knuckleY = palmY - 0.034 * k;
+    // Palm: a squarish, flat pad (a sphere pushed out towards a rounded box), thinner towards the knuckles.
+    {
+      const m = MeshBuilder.CreateSphere("part", { diameter: 2, segments: 10 }, scene);
+      const pos = m.getVerticesData(VertexBuffer.PositionKind)!;
+      const sq = (v: number) => Math.sign(v) * Math.abs(v) ** 0.55;
+      for (let i = 0; i < pos.length; i += 3) {
+        const x = pos[i], y = pos[i + 1], z = pos[i + 2];
+        const taper = 1 - 0.25 * smooth(0, -1, y);
+        pos[i] = wrist.x - s * 0.002 + x * 0.016 * k * taper;
+        pos[i + 1] = palmY + sq(y) * 0.04 * k;
+        pos[i + 2] = wrist.z + 0.004 + sq(z) * 0.037 * k;
+      }
+      const nrm = new Float32Array(pos.length);
+      VertexData.ComputeNormals(pos, m.getIndices()!, nrm);
+      m.setVerticesData(VertexBuffer.PositionKind, pos);
+      m.setVerticesData(VertexBuffer.NormalKind, nrm);
+      finish(m, skin, bone);
+    }
+    const inward = (a: number) => new Vector3(-s * Math.sin(a), -Math.cos(a), 0); // a = how far curled (0 = straight down)
+    const finger = (z: number, lengthScale: number, raise: number, curl: number, r: number) => {
+      const lengths = [0.036, 0.022, 0.018].map(l => l * lengthScale * k);
+      const bends = [0.35, 0.7, 0.5].map(b => b * curl);
+      const path: Vector3[] = [];
+      let p = new Vector3(wrist.x - s * 0.003, knuckleY + raise * k, wrist.z + 0.004 + z * k), a = 0;
+      path.push(p.clone());
+      lengths.forEach((l, j) => {
+        a += bends[j];
+        for (let q = 1; q <= 2; q++) path.push(p.add(inward(a).scale((l * q) / 2)));
+        p = path[path.length - 1].clone();
+      });
+      const n = path.length - 1;
+      const tube = MeshBuilder.CreateTube("part", {
+        path, tessellation: 7, cap: Mesh.CAP_ALL, radiusFunction: (i: number) => r * k * (1 - 0.22 * (i / n)) * (i === n ? 0.75 : 1)
+      }, scene);
+      const ends = path.slice(1, -1).filter((_, j) => j % 2 === 1); // the joints
+      finish(tube, (v: Vector3) => {
+        let d = 0;
+        for (const e of ends) d += 0.12 * Math.exp(-Vector3.DistanceSquared(v, e) / 0.00002);
+        return skin.scale(0.97 - d);
+      }, bone);
+    };
+    finger(0.026, 0.92, 0.002, 1, 0.0088);    // index
+    finger(0.008, 1, -0.002, 1.1, 0.009);     // middle
+    finger(-0.01, 0.95, 0, 1.2, 0.0086);      // ring
+    finger(-0.026, 0.76, 0.007, 1.4, 0.0076); // little
+    // Thumb: from the base of the palm, forward and down, tip curling in a little.
+    const t0 = new Vector3(wrist.x - s * 0.006, palmY + 0.004 * k, wrist.z + 0.026 * k);
+    const t1 = t0.add(new Vector3(-s * 0.01, -0.024, 0.01).scale(k));
+    const t2 = t1.add(new Vector3(-s * 0.008, -0.018, 0.003).scale(k));
+    const t3 = t2.add(new Vector3(-s * 0.006, -0.012, -0.003).scale(k));
+    finish(MeshBuilder.CreateTube("part", {
+      path: [t0, t1, t2, t3], tessellation: 7, cap: Mesh.CAP_ALL, radiusFunction: (i: number) => [0.011, 0.0095, 0.0085, 0.0065][i] * k
+    }, scene), skin.scale(0.97), bone);
   };
 
   const dress = look.coatLength === "dress";
@@ -309,16 +449,36 @@ export function buildFigure(scene: Scene, look: FigureLook) {
   // ---- Legs: thigh and shin, a knee, and a shoe with a heel ----
   for (const s of [-1, 1]) {
     const leg = s < 0 ? "legL" : "legR", shin = s < 0 ? "shinL" : "shinR";
+    const cx = s * 0.1;
     if (!dress) {
-      limb(leg, trousers, new Vector3(s * 0.1, 0.9, 0), new Vector3(s * 0.1, 0.49, 0.005), 0.165, 0.12);
-      ball(leg, trousers, s * 0.1, 0.49, 0.005, 0.12, 1, 1, 1, 8);                       // knee
-      limb(shin, trousers, new Vector3(s * 0.1, 0.49, 0.005), new Vector3(s * 0.1, 0.09, -0.005), 0.115, 0.095);
-      ball(shin, trousers, s * 0.1, 0.36, -0.012, 0.11, 1, 1.7, 1, 8);                    // calf
-      disc(shin, darker(trousers, 0.85), s * 0.1, 0.1, -0.003, 0.11, 0.035, 0.1);          // trouser hem
+      // Cloth: a pressed crease down the front, softer shade at the sides, and folds where the trousers break over the shoe.
+      const cloth = (p: Vector3) => {
+        const dx = p.x - cx;
+        const crease = 0.1 * bump(dx, 0, 0.006, 1) * smooth(0.0, 0.03, p.z);
+        const side = 0.12 * smooth(0.02, 0.06, Math.abs(dx));
+        const folds = 0.07 * Math.sin(p.y * 140 + dx * 60) * smooth(0.24, 0.12, p.y);
+        return trousers.scale(1 + crease - side + folds);
+      };
+      // Thigh: full at the top, narrowing to the knee, leaning slightly forward.
+      const thigh = [0.92, 0.84, 0.74, 0.64, 0.55, 0.49].map((y, i) => new Vector3(cx, y, 0.004 * Math.sin(i * 0.6)));
+      finish(MeshBuilder.CreateTube("part", { path: thigh, tessellation: 18, cap: Mesh.CAP_ALL,
+        radiusFunction: (i: number) => [0.086, 0.08, 0.072, 0.066, 0.061, 0.058][i] }, scene), cloth, leg);
+      ball(leg, cloth, cx, 0.49, 0.004, 0.116, 1, 1, 1, 14);                                  // knee
+      // Shin: the calf filling the back of the leg, then falling straight to a hem that sits over the shoe.
+      const shinPath = [0.49, 0.42, 0.34, 0.26, 0.18, 0.12, 0.085].map((y, i) => new Vector3(cx, y, -0.004 - 0.003 * Math.sin(i * 0.7)));
+      finish(MeshBuilder.CreateTube("part", { path: shinPath, tessellation: 18, cap: Mesh.CAP_ALL,
+        radiusFunction: (i: number) => [0.057, 0.06, 0.059, 0.055, 0.053, 0.055, 0.058][i] }, scene), cloth, shin);
     }
-    block(shin, SHOE, s * 0.1, 0.045, 0.035, 0.1, 0.075, 0.23);
-    ball(shin, SHOE, s * 0.1, 0.055, 0.14, 0.1, 1, 0.75, 0.65, 8);    // rounded toe
-    block(shin, darker(SHOE, 0.6), s * 0.1, 0.012, -0.05, 0.1, 0.024, 0.07); // heel
+    // Shoe: a sculpted leather shoe with a flat sole, a heel and a polished toe cap.
+    const leather = (p: Vector3) => {
+      const shine = 0.35 * bump(p.x - cx, p.z - 0.13, 0.025, 0.035) * smooth(0.02, 0.05, p.y);
+      const sole = smooth(0.016, 0.01, p.y);
+      return Color3.Lerp(Color3.Lerp(SHOE, new Color3(0.32, 0.29, 0.27), shine), darker(SHOE, 0.55), sole);
+    };
+    const shoe = sculptShoe(scene);
+    shoe.position.x = cx;
+    finish(shoe, leather, shin);
+    block(shin, darker(SHOE, 0.55), cx, 0.014, -0.045, 0.072, 0.028, 0.06); // heel
   }
   // Hips and seat, so the legs join the body smoothly.
   if (!dress) turned("hips", trousers, [[0, 1.0], [0.16, 0.99], [0.18, 0.92], [0.165, 0.84], [0.1, 0.78], [0, 0.77]], 0.8);
@@ -327,10 +487,10 @@ export function buildFigure(scene: Scene, look: FigureLook) {
   turned("spine", look.coat, [
     [0, 0.88], [0.17, 0.89], [0.18, 0.97], [0.16, 1.08], [0.175, 1.2], [0.197, 1.32], [0.205, 1.39], [0.17, 1.465], [0.09, 1.52], [0, 1.53]
   ], 0.72);
-  // Coat tails, a jacket hem, or a dress, hanging from the hips (they don't swing with the legs).
-  if (dress) turned("hips", look.coat, [[0.16, 1.04], [0.2, 0.86], [0.27, 0.35], [0.31, 0.04], [0, 0.04]], 0.85);
-  else if (long) turned("hips", look.coat, [[0.175, 1.0], [0.205, 0.84], [0.25, 0.48], [0.23, 0.48]], 0.88);
-  else turned("hips", look.coat, [[0.165, 1.0], [0.19, 0.88], [0.198, 0.8], [0.185, 0.8]], 0.82); // jacket below the waist
+  // Coat tails, a jacket hem, or a dress, hanging from the hips and swinging with the legs when walking.
+  if (dress) turned("hips", look.coat, [[0.16, 1.04], [0.2, 0.86], [0.27, 0.35], [0.31, 0.04], [0, 0.04]], 0.85, 28, swingWithLegs(0.9, 0.1, 0.5));
+  else if (long) turned("hips", look.coat, [[0.175, 1.0], [0.205, 0.84], [0.25, 0.48], [0.23, 0.48]], 0.88, 28, swingWithLegs(0.92, 0.5, 0.6));
+  else turned("hips", look.coat, [[0.165, 1.0], [0.19, 0.88], [0.198, 0.8], [0.185, 0.8]], 0.82, 20, swingWithLegs(0.95, 0.8, 0.3)); // jacket below the waist
   // Pocket flaps
   if (!dress) for (const s of [-1, 1]) block("hips", darker(look.coat, 0.82), s * 0.1, 0.9, 0.152, 0.1, 0.035, 0.012, 0, s * 0.35);
   if (!dress && !look.woman) block("spine", darker(look.coat, 0.82), -0.1, 1.3, 0.125, 0.07, 0.02, 0.012, 0, -0.45); // breast pocket
@@ -344,8 +504,7 @@ export function buildFigure(scene: Scene, look: FigureLook) {
     ball(fore, sleeves, elbow.x, elbow.y, elbow.z, 0.1, 1, 1, 1, 8);
     limb(fore, sleeves, elbow, wrist, 0.1, 0.085);
     disc(fore, darker(sleeves), wrist.x, wrist.y + 0.02, wrist.z, 0.09, 0.03);
-    ball(fore, skin, wrist.x, wrist.y - 0.05, wrist.z + 0.005, 0.085, 0.65, 1.2, 0.95, 8);  // hand
-    ball(fore, skin, wrist.x - s * 0.02, wrist.y - 0.035, wrist.z + 0.035, 0.035, 1, 1.4, 1, 6); // thumb
+    hand(fore, s, wrist);
   }
 
   // ---- Neck, collar, and the front of the coat ----
@@ -408,7 +567,10 @@ export function buildFigure(scene: Scene, look: FigureLook) {
     }
     return c.scale(1 - dark);
   };
-  const head = finish(sculptHead(scene, woman), paint, "head");
+  // The chin and the skin below the mouth go with the jaw, fading out up to the lips and towards the back,
+  // so the skin stretches when the mouth opens.
+  const jawShare = (p: Vector3) => smooth(-0.066, -0.08, p.y - H) * smooth(-0.01, 0.045, p.z);
+  const head = finish(sculptHead(scene, woman), paint, "head", p => ["jaw", jawShare(p)]);
   // Where the skin is, seen from the front at (x, y): used to set the eyes, brows and moustache onto the face.
   head.refreshBoundingInfo();
   const skinZ = (x: number, y: number) => {
@@ -435,7 +597,7 @@ export function buildFigure(scene: Scene, look: FigureLook) {
       iris = Color3.Lerp(PUPIL, iris, smooth(0.2, 0.27, a));                    // the pupil
       return Color3.Lerp(iris, white, smooth(0.66, 0.73, a));
     };
-    ball("head", eyeball, ex, ey, ez, 0.03, 1, 1, 1, 24);
+    ball(s < 0 ? "eyeL" : "eyeR", eyeball, ex, ey, ez, 0.03, 1, 1, 1, 24); // turns on its own bone
     ball("head", new Color3(0.95, 0.95, 0.92), ex + 0.0028, ey + 0.0028, ez + 0.0146, 0.0022, 1, 1, 0.4, 4); // glint
     // Lids, with a dark lash line along the edge of the upper lid (and a softer one below).
     const lid = (rx: number, lash: number) => (p: Vector3) => {
@@ -457,7 +619,24 @@ export function buildFigure(scene: Scene, look: FigureLook) {
     finish(brow, hair, "head");
   }
   // Lips: two soft rolls lying on the mouth, fuller in the middle and thin at the corners.
-  const lip = (y: number, half: number, r: number, colour: Color3) => {
+  // The inside of the mouth: a thin dark shape just behind the lips (hidden when the mouth is shut), with a hint of
+  // teeth along the top. It follows the curve of the face and stretches downwards as the jaw opens.
+  {
+    const m = MeshBuilder.CreateSphere("part", { diameter: 1, segments: 12 }, scene);
+    const pos = m.getVerticesData(VertexBuffer.PositionKind)!;
+    const cy = MOUTH_TOP - 0.002, front = skinZ(0, cy);
+    for (let i = 0; i < pos.length; i += 3) {
+      const x = pos[i] * 0.036;
+      pos[i] = x; pos[i + 1] = cy + pos[i + 1] * 0.004;
+      pos[i + 2] = Math.min(front, skinZ(x, cy)) - 0.0008 + pos[i + 2] * 0.0035;
+    }
+    const nrm = new Float32Array(pos.length);
+    VertexData.ComputeNormals(pos, m.getIndices()!, nrm);
+    m.setVerticesData(VertexBuffer.PositionKind, pos);
+    m.setVerticesData(VertexBuffer.NormalKind, nrm);
+    finish(m, (p: Vector3) => p.y > MOUTH_TOP - 0.0006 ? new Color3(0.6, 0.55, 0.48) : new Color3(0.13, 0.05, 0.05), "mouth");
+  }
+  const lip = (y: number, half: number, r: number, colour: Color3, bone: BoneName = "head") => {
     const path: Vector3[] = [];
     for (let i = 0; i <= 10; i++) {
       const t = i / 10 * 2 - 1, x = t * half, yy = H + y + (y > -0.071 ? 0.0012 : -0.0008) * (1 - t * t) - 0.0015 * t * t;
@@ -465,10 +644,10 @@ export function buildFigure(scene: Scene, look: FigureLook) {
     }
     finish(MeshBuilder.CreateTube("part", {
       path, tessellation: 8, cap: Mesh.CAP_ALL, radiusFunction: (i: number) => r * (0.35 + 0.65 * Math.sin((i / 10) * Math.PI))
-    }, scene), colour, "head");
+    }, scene), colour, bone);
   };
   lip(-0.0675, woman ? 0.021 : 0.022, woman ? 0.0034 : 0.0028, lipColour);
-  lip(-0.0752, woman ? 0.019 : 0.02, woman ? 0.0042 : 0.0036, lipColour.scale(1.06));
+  lip(-0.0752, woman ? 0.019 : 0.02, woman ? 0.0042 : 0.0036, lipColour.scale(1.06), "jaw"); // the lower lip goes with the jaw
   // Moustache: two tapered sweeps from under the nose, thick in the middle, turning down at the ends.
   if (look.moustache) for (const s of [-1, 1]) {
     const path: Vector3[] = [];
@@ -480,7 +659,7 @@ export function buildFigure(scene: Scene, look: FigureLook) {
       path, tessellation: 8, cap: Mesh.CAP_ALL, radiusFunction: (i: number) => 0.0012 + 0.0042 * Math.sin(Math.PI * (0.25 + 0.75 * (1 - i / 8)) * 0.85)
     }, scene), (p: Vector3) => hair.scale(0.85 + 0.15 * Math.sin(p.x * 900)), "head");
   }
-  if (look.beard) ball("head", hair, 0, H - 0.088, skinZ(0, H - 0.088) - 0.05, 0.16, 0.85, 0.7, 0.75, 14);
+  if (look.beard) ball("jaw", hair, 0, H - 0.088, skinZ(0, H - 0.088) - 0.05, 0.16, 0.85, 0.7, 0.75, 14);
 
   // Hair: a layer lying over the skull with a real hairline (sideburns for men, swept over the ears for women),
   // combed back in fine streaks; women have a middle parting.
@@ -569,14 +748,15 @@ export function buildFigure(scene: Scene, look: FigureLook) {
   mesh.material = peopleMaterial(scene);
   const skeleton = new Skeleton(`${look.name} skeleton`, `${look.name} skeleton`, scene);
   const bones = {} as Record<BoneName, Bone>;
-  const pivot = { ...PIVOT, lidL: eyeCentres[0], lidR: eyeCentres[1] }; // the lids turn on this face's own eyes
+  // The lids and eyeballs turn on this face's own eye centres.
+  const pivot = { ...PIVOT, lidL: eyeCentres[0], lidR: eyeCentres[1], eyeL: eyeCentres[0], eyeR: eyeCentres[1] };
   for (const name of Object.keys(B) as BoneName[]) { // in order: parents come before their children
     const parent = PARENT[name];
     const local = pivot[name].subtract(parent ? pivot[parent] : Vector3.Zero());
     bones[name] = new Bone(name, skeleton, parent ? bones[parent] : null, Matrix.Translation(local.x, local.y, local.z));
   }
   mesh.skeleton = skeleton;
-  mesh.numBoneInfluencers = 1;
+  mesh.numBoneInfluencers = 2; // the skin round the mouth is shared between the head and the jaw
 
   const rot = (bone: BoneName, x: number, y = 0, z = 0) => bones[bone].setRotation(new Vector3(x, y, z));
   const rig: Rig = {
@@ -598,6 +778,12 @@ export function buildFigure(scene: Scene, look: FigureLook) {
       // Eyelids: 0 = open, 1 = shut.
       const b = (p.blink ?? 0) * 2.4;
       rot("lidL", b); rot("lidR", b);
+      const ey = p.eyeYaw ?? 0, ep = p.eyePitch ?? 0;
+      rot("eyeL", ep, ey); rot("eyeR", ep, ey);
+      // Mouth: the jaw drops (just over a centimetre at the lips when wide) and the dark inside stretches to match.
+      const jaw = Math.max(0, Math.min(1, p.talk ?? 0)) * 0.11;
+      rot("jaw", jaw);
+      bones.mouth.setScale(new Vector3(1, 1 + 26 * jaw, 1));
     }
   };
   rig.pose({ walk: 0, walkAmount: 0, bob: 0, sway: 0, lean: 0, breathe: 0, headYaw: 0 });

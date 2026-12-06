@@ -1,8 +1,8 @@
 // Other people (NPCs). How a person is built is in figure.ts; this file says who looks like what,
 // and how they stand, breathe, glance around and walk.
-import { Scene, TransformNode, Color3 } from "@babylonjs/core";
+import { Scene, TransformNode, Color3, Vector3 } from "@babylonjs/core";
 import type { Materials } from "./scene";
-import { buildFigure, makeContactShadow, blinkAt, type FigureLook } from "./figure";
+import { buildFigure, makeContactShadow, blinkAt, talkAt, createGaze, EYE_HEIGHT, type FigureLook } from "./figure";
 
 export type PersonLook = FigureLook & {
   size?: number;   // 1 = normal height; 1.06 = a bit taller, 0.94 = a bit shorter
@@ -19,8 +19,9 @@ export function createPerson(scene: Scene, look: PersonLook, x: number, z: numbe
   npc.position.set(x, 0, z);
   npc.rotation.y = facing;
   npc.scaling.setAll(look.size ?? 1);
-  // walk/walkAmount are set by createPatrol for people who walk about; headYaw eases towards where they look.
-  return { root: npc, rig, walk: 0, walkAmount: 0, headYaw: 0 };
+  // walk/walkAmount are set by createPatrol for people who walk about; headYaw eases towards where they look;
+  // gaze moves the eyes.
+  return { root: npc, rig, walk: 0, walkAmount: 0, headYaw: 0, gaze: createGaze(x * 3.1 + z) };
 }
 export type Person = ReturnType<typeof createPerson>;
 
@@ -108,16 +109,31 @@ export function createPatrol(person: Person, from: { x: number; z: number }, to:
 // Life for a person, every frame: breathing, a slow sway, glancing around, and their stride if they're walking.
 // attentive = the player is close, so they look straight at them instead.
 // seed = shifts the timing, so two people don't move in step.
-export function animateIdlePerson(person: Person, dt: number, time: number, attentive: boolean, seed = 0) {
+// eyesOf = where the player's eyes are (world position): when attentive, they look you in the eye.
+// speech = while they're saying a line: how far into it and how long it is (seconds); null when quiet.
+export function animateIdlePerson(person: Person, dt: number, time: number, attentive: boolean, seed = 0, eyesOf?: Vector3,
+  speech: { into: number; length: number } | null = null) {
   const t = time + seed;
   // Two slow waves mixed together, so the glances don't look mechanical.
   const glance = attentive ? 0 : Math.sin(t * 0.45) * Math.sin(t * 0.17 + 1) * 0.9;
   person.headYaw += (glance - person.headYaw) * Math.min(1, dt * 3);
+  // The eyes: towards the player's eyes (in this person's own frame, minus where the head is turned), or glancing
+  // ahead of the head's next turn.
+  let look: { yaw: number; pitch: number } | null = null;
+  if (attentive && eyesOf) {
+    const root = person.root, r = root.rotation.y, size = root.scaling.y;
+    const dx = eyesOf.x - root.position.x, dz = eyesOf.z - root.position.z;
+    const lx = dx * Math.cos(r) - dz * Math.sin(r), lz = dx * Math.sin(r) + dz * Math.cos(r);
+    const dy = eyesOf.y - (root.position.y + EYE_HEIGHT * size);
+    look = { yaw: Math.atan2(lx, lz) - person.headYaw, pitch: -Math.atan2(dy, Math.hypot(lx, lz)) };
+  }
+  const eyes = person.gaze(dt, look, (glance - person.headYaw) * 1.2);
   const a = person.walkAmount;
   person.rig.pose({
     walk: person.walk, walkAmount: a,
     bob: Math.abs(Math.sin(person.walk)) * 0.03 * a,   // up on each step
     sway: Math.sin(t * 0.55) * 0.02 * (1 - a),         // a slow sway from foot to foot when standing
-    lean: 0.03 * a, breathe: t, headYaw: person.headYaw, blink: blinkAt(time, seed)
+    lean: 0.03 * a, breathe: t, headYaw: person.headYaw, blink: blinkAt(time, seed), eyeYaw: eyes.yaw, eyePitch: eyes.pitch,
+    talk: speech ? talkAt(speech.into, speech.length) : 0
   });
 }

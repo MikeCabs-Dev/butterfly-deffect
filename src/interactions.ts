@@ -34,6 +34,7 @@ export type Interactable = {
   available?: (s: StoryView) => boolean;    // false = not there at all (no marker, can't interact)
   ready?: (s: StoryView) => boolean;        // false = not yet: notReadyPages are shown and nothing is recorded
   notReadyPages?: string[];
+  notReadyRecords?: string;    // reading the "not yet" pages to the end records this id (e.g. a first chat that counts as talking)
   action?: () => void;         // done every time after the last page (e.g. go through a door)
   clue?: string | ((s: StoryView) => string | undefined); // written in the journal the first time (can depend on the story)
   turnToFace?: TransformNode;  // people turn towards you when you are close
@@ -72,9 +73,16 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
   const isChoice = (p: Page | undefined): p is ChoicePage => typeof p === "object";
   const isAvailable = (item: Interactable) => !item.available || item.available(events.view);
 
+  // Who is talking (the person's node) and when their current line started and ends, in seconds (performance clock).
+  let talker: TransformNode | null = null, talkStart = 0, talkLength = 0;
   function showPage() {
     if (!active) return;
     const current = queue[page];
+    // About 14 letters a second, like someone speaking at an easy pace; at least half a second, at most 7.
+    const words = isChoice(current) ? current.question : current;
+    talker = active.turnToFace ?? null;
+    talkStart = performance.now() / 1000;
+    talkLength = Math.max(0.5, Math.min(7, words.length / 14));
     if (isChoice(current)) ui.showChoices(active.speaker, current.question, current.options.map(o => o.label));
     else ui.showDialogue(active.speaker, current, page >= queue.length - 1);
   }
@@ -100,6 +108,9 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
     active = null;
     ui.hideDialogue();
     if (!notYet) finish(finished);
+    else if (finished.notReadyRecords && !events.view.has(finished.notReadyRecords)) {
+      events.finished({ ...finished, id: finished.notReadyRecords }, []); // counts as having talked, no clue
+    }
   }
   // number = which answer (0 = first).
   function choose(number: number) {
@@ -171,6 +182,9 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
 
   // True while a dialogue is open (the player can't walk then).
   const isBusy = () => active !== null;
+  // For the mouths: if `node` is saying a line now, how far into it (seconds) and how long it is; otherwise null.
+  const speaking = (node: TransformNode, time: number) =>
+    active && talker === node ? { into: time - talkStart, length: talkLength } : null;
 
-  return { interact, choose, update, isBusy };
+  return { interact, choose, update, isBusy, speaking };
 }

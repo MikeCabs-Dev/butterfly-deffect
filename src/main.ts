@@ -18,10 +18,11 @@
 //   ui.ts            on-screen panels
 //   stats.ts         optional FPS counter (F key or ?fps)
 //   fullscreen.ts    FULL SCREEN button
-//   sound.ts         street murmur, door and journal sounds, SOUND button (made in code, no files)
+//   sound.ts         street murmur, footsteps, pub voices, door and journal sounds, SOUND button (made in code, no files)
 import "./style.css";
 import { Vector3 } from "@babylonjs/core";
 import { createScene } from "./scene";
+import { EYE_HEIGHT } from "./figure";
 import type { Area } from "./areas";
 import { buildStreet } from "./world";
 import { buildGazetteOffice, buildLodgingHouse, buildRedLion } from "./interior";
@@ -111,7 +112,7 @@ function applyArea(area: Area) {
   for (const a of allAreas) for (const node of a.nodes) node.setEnabled(a === area);
   currentArea = area;
   refreshStoryWorld();
-  sound.setOutdoors(area.sun); // the street murmur is muffled indoors
+  sound.setOutdoors(area.sun, area === redLion.area); // the street murmur is muffled indoors; voices in the pub
   lights.ambient.intensity = area.ambient;
   lights.sun.setEnabled(area.sun);
   setAtmosphere(area.sun); // fog and cold sky outdoors, warm light and no fog indoors
@@ -280,6 +281,7 @@ function fitCanvas() {
 }
 
 let last = performance.now();
+const playerEyes = new Vector3(); // where the player's eyes are, so people can look them in the eye
 engine.runRenderLoop(() => {
   fitCanvas();
   const now = performance.now();
@@ -289,9 +291,12 @@ engine.runRenderLoop(() => {
   let speed = 0;
   if (!interactions.isBusy() && !somethingOpen() && !travelling) speed = movePlayer(player.root, controls.read(), camera, currentArea, dt);
   animatePlayer(speed, dt, time);
+  sound.footsteps(speed, dt);
+  playerEyes.set(player.root.position.x, player.root.position.y + EYE_HEIGHT * 1.05, player.root.position.z);
   people.forEach((person, i) => {
     const distance = Math.hypot(player.root.position.x - person.root.position.x, player.root.position.z - person.root.position.z);
-    animateIdlePerson(person, dt, time, distance < 3, i * 7); // each person on their own timing
+    // each person on their own timing; the one you're talking to moves their mouth while their line is up
+    animateIdlePerson(person, dt, time, distance < 3, i * 7, playerEyes, interactions.speaking(person.root, time));
   });
   // The constable stops when you're near him on the street (or talking to him), and walks on when you leave.
   const constableDistance = Math.hypot(player.root.position.x - constable.root.position.x, player.root.position.z - constable.root.position.z);
