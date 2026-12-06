@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#171c25" />
-    <title>THE BUTTERFLY (D)EFFECT — Prototype 0.3</title>
+    <title>THE BUTTERFLY (D)EFFECT — Prototype 0.4 (in progress)</title>
   </head>
   <body>
     <div id="game-root">
       <canvas id="renderCanvas"></canvas>
       <div id="topbar">
-        <div class="brand">THE BUTTERFLY (D)EFFECT <span>PROTOTYPE 0.3 · DEV</span></div>
+        <div class="brand">THE BUTTERFLY (D)EFFECT <span>PROTOTYPE 0.4 · DEV</span></div>
         <div class="location">WHITECHAPEL · LONDON · 1888</div>
       </div>
       <div id="objective">
@@ -45,6 +45,12 @@
           <button id="close-journal">CLOSE</button>
           <button id="new-game">NEW GAME</button>
         </div>
+      </div>
+      <div id="chapter-card" class="hidden">
+        <div class="dialogue-kicker">THE MISSING WITNESS</div>
+        <div id="chapter-title"></div>
+        <div id="chapter-text"></div>
+        <button id="chapter-continue">CONTINUE EXPLORING</button>
       </div>
       <div id="help">WASD / ARROWS · MOVE &nbsp; | &nbsp; DRAG MOUSE · CAMERA &nbsp; | &nbsp; SHIFT · RUN &nbsp; | &nbsp; E · INTERACT &nbsp; | &nbsp; J · JOURNAL &nbsp; | &nbsp; F · FPS</div>
       <div id="mobile-controls">

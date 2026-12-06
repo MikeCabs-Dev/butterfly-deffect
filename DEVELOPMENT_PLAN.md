@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 0.3-dev (local).** 0.2 was evaluated GO with conditions (section 5). The 0.3 plan is approved (section 6). Tasks 1–3 are uploaded; tasks 4–6 (newspaper office, the clerk and a choice, saving) are done locally. Task 7 (test pass): Claude's PC checks passed, and real-phone checks and feel scores are waiting for the owner (needs the upload) |
+| Version | **Prototype 0.4-dev. The play link runs 0.4 up to task 6 (uploaded 2026-12-06), labelled "PROTOTYPE 0.4 · DEV".** 0.3 was evaluated GO (section 7). The 0.4 plan is approved (section 8). Tasks 1 (test tools), 2 (mission outline, approved), 3 (room builder), 4 (the lodging house), 5 (the Red Lion) and 6 (life in the street) are done locally. Next: task 7 (sound) |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -18,7 +18,7 @@ This is the project's living technical document. Every milestone updates it.
 | Project brief | `docs/MASTER_PROMPT.md` |
 | Runs in browser | **Yes.** It loads with no console errors (checked in Claude's built-in browser, 2026-12-06) |
 | Production build (`npm run build`) | **Passes** on GitHub Actions (B1 fixed) |
-| Tested on phone | Accepted as passed by the project owner (2026-12-06). No results recorded yet (FPS, heat, controls) |
+| Tested on phone | **0.3 tested on the owner's phone (2026-12-06): "all good".** No figures recorded (FPS, heat, battery) |
 
 ---
 
@@ -194,29 +194,113 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
   5. the choice-dependent objective.
 
   Leaving the office puts you back on the pavement outside the door. At the end the journal shows 5 clues and 1 decision.
+
+  **Correction (found in 0.4 task 4):** 5 clues was wrong; it should be 4. The 5th was the clerk's clue written twice. A bug made the office door re-record the last answer's clue. I missed it in this check. It is fixed for 0.4, but the 0.3 play link still has it until the next upload.
 - [x] **Both answers to the clerk** give the right replies, clue, objective, journal decision and repeat line (tested in task 5).
 - [x] **Collisions, walking for real:** you stop 0.8 m from the resident and from the clerk. The desk, west wall and south barricade all stop you. The pavement height is correct.
 - [x] **Saving:** reloading mid-mission keeps everything, NEW GAME needs two presses and clears it, and a broken save starts a fresh game (tested in task 6).
 - [x] **Performance:** 60 FPS (the screen's limit) in both places, with 15–20 draw calls in the street and 25–34 in the office.
 - [x] **Phone-size layout (740×360 emulation):** objective, toast, journal, question buttons and joystick don't overlap. The "PROTOTYPE 0.3 · DEV" label fits.
-- [ ] **Load time:** not measured. The local test page compiles the code in the browser, so its time means nothing. Measure on the play link after upload.
+- [x] **Load time (play link, after upload):** the page loads in 0.9 s on the dev PC, downloading about 1.1 MB. Phone load time over mobile data is still to be checked by the owner.
 
-**Phone (landscape): needs the owner's real phone after the upload.** Use the play link with `?fps` at the end.
-- [ ] Portrait shows the "rotate" message, and FULL SCREEN works.
-- [ ] Joystick: walking slowly and running at the edge both feel right. Camera drag and pinch-zoom work while walking.
-- [ ] INTERACT, dialogue, and tapping the answer buttons are all comfortable. The text is readable.
-- [ ] The journal opens by tapping the objective. NEW GAME works.
-- [ ] Inside the office, the camera isn't too cramped.
-- [ ] Close the browser app completely mid-mission, reopen the link: progress is kept.
-- [ ] After 10 minutes: FPS street ____ / office ____. Phone warm or hot? ____. Battery drop ____ %.
+**Phone (landscape): tested by the owner on their phone on 2026-12-06, result "all good".** The items below are passed on the owner's word. No figures were recorded.
+- [x] Portrait shows the "rotate" message, and FULL SCREEN works.
+- [x] Joystick: walking slowly and running at the edge both feel right. Camera drag and pinch-zoom work while walking.
+- [x] INTERACT, dialogue, and tapping the answer buttons are all comfortable. The text is readable.
+- [x] The journal opens by tapping the objective. NEW GAME works.
+- [x] Inside the office, the camera isn't too cramped.
+- [x] Close the browser app completely mid-mission, reopen the link: progress is kept.
+- [~] After 10 minutes: FPS, heat and battery: reported fine, no figures.
 
-**Feel (1–5), owner:** movement ___, camera ___, sense of place ___, interaction clarity ___, story hook ("do I want to find Hale?") ___
+**Feel (1–5), owner:** not scored (overall "all good").
 
-**After these are filled in:** a short written Go / No-Go evaluation for 0.3 (same format as section 5), before Stage C (a bigger Whitechapel).
+**Next:** the written Go / No-Go evaluation for 0.3 is in section 7.
 
 ---
 
-## 7. Change log
+## 7. Go / No-Go evaluation: Prototype 0.3 (2026-12-06)
+
+**Decision: GO.** Keep the technology (Babylon.js + TypeScript + Vite) and the design (third-person, browser, PC + phone landscape). Start Stage C (the London vertical slice) in small steps, beginning with Prototype 0.4 (section 8).
+
+**How solid this is:**
+- The PC results were tested and measured.
+- The phone results come from the owner's own test ("all good"), with no FPS or heat figures.
+- The 0.2 condition (a real phone check before the world grows) is now met in substance.
+- A figure would still help before the world gets much bigger. So 0.4's test pass asks for just one number: the FPS shown by `?fps` in the busiest spot.
+
+### 1. What works
+- **A tiny complete mission beat**, on PC and phone:
+  1. arrive;
+  2. follow the objective;
+  3. talk to people and examine things;
+  4. enter a building;
+  5. discover THE LEGACY;
+  6. make a choice that changes the next objective.
+- **Stage A and B systems, in small form:**
+  - one interior with doors and fades;
+  - a paged dialogue system with answer choices;
+  - the clue journal with decisions;
+  - objectives that react to choices;
+  - saving progress in the browser, with NEW GAME;
+  - simple character animation (bob, lean, breathing, glances).
+- **Mobile:** rotate message, fullscreen, safe areas, pinch-zoom and a joystick that controls speed. The owner found these fine on a real phone.
+- **Performance:** 60 FPS on PC, with 15–20 draw calls in the street and 25–34 in the office. The page loads in 0.9 s (1.1 MB).
+- **Code:** 18 small files, with story content kept in `story.ts`. Each upload is built and type-checked automatically, and every build passed.
+
+### 2. What doesn't work, or isn't built
+- The story stops at objective 5. The lodging house and the Red Lion don't exist yet, so the choice has no consequence beyond a different objective.
+- There's no sound at all.
+- There are only 2 people, and the street is one short, closed road.
+
+### 3. What needs improvement
+- **Sense of place:** still grey boxes with flat colours. The atmosphere comes from fog and the lamp only.
+- **People:** all built from capsules and spheres, identical except for colour and hats. That's fine for testing, but with 10–15 NPCs they will need more variety (height, build, clothes, a few props).
+- **Adding a room is slow:** each interior is placed by hand, piece by piece, in code. That works for one office, but the vertical slice needs several rooms.
+
+### 4. Technical limitations found
+- **The test tools are fragile:**
+  - The local test page and server live in a temporary scratch folder that a reboot or clean-up could delete.
+  - Testing relies on Claude's browser tricks, because Node.js and Git still aren't installed.
+  - The tools are easy to recreate, but they should be kept inside the project (task 1 of 0.4).
+- **Collisions:** rectangles and circles are still enough for street and rooms. Irregular spaces (stairs, corners) would need more.
+- **Saving:** the save stays in one browser on one device. That's acceptable for a prototype; cross-device saving would need a server and isn't needed.
+
+### 5. Is the current technology appropriate?
+**Yes.** Three prototypes in, nothing in Babylon.js has blocked or slowed us down. Interiors, dialogue choices and saving were all simple to build, and phone performance has headroom.
+
+### 6. Is the current scope achievable?
+**Yes, in steps.** 0.3 added 6 features in one working day, each tested before the next. Stage C (a neighbourhood, several interiors, 10–15 NPCs) is the right next goal, if it's split into prototypes of about 6–7 tasks. The two things that must get cheaper first are adding a room and adding a person.
+
+### 7. Recommended changes to the strategy
+1. **Write the mission before building it:** a short story outline for The Missing Witness (who, where, what each choice leads to, how it ends), approved by the owner. Stage C is mostly content, and content needs a plan.
+2. **Make rooms and people cheap to add** (a room builder and varied NPC looks) before adding many of them.
+3. **Give the choice a real consequence first.** That's the most important experience the brief asks for ("meaningful choices and consequences").
+4. **Keep the test tools inside the project,** and keep uploading per session. Installing Node.js and Git is still optional but would make things sturdier.
+
+---
+
+## 8. Prototype 0.4 plan: "The Missing Witness, the choice matters" (approved 2026-12-06)
+
+**Goal:** the first step of Stage C. Give the clerk choice a real consequence, by building the two places it sends you and finding (or missing) Mr. Hale. Make rooms and people cheap to add on the way, and add life and sound to the street. It stays small: no new streets yet.
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **Keep the test tools safe** | Move the local test server and test page builder from the temporary scratch folder into the project (`tools/`), with a short note on how to start them. Nothing in the game changes. | The local test page still works when started from the project folder. |
+| 2 | **Mission outline (writing, no code)** | A short document, `docs/MISSION_MISSING_WITNESS.md`: who Hale is, who the "girl who saw too much" is, what happens on each path, and how this mission beat ends. **You approve or change it before anything is built.** | You read it and say yes or adjust it. |
+| 3 | **Room builder** | Turn the office code into a reusable "room" recipe: size, door, wall and floor colours, a lamp and a furniture list. Rebuild the Gazette office with it, looking and behaving the same. | The office is unchanged, with the same collisions and camera. A new room takes a few lines. |
+| 4 | **The lodging house** | A building across the street you can enter: a hallway and Hale's room upstairs (shown as a second room, so no stairs needed), plus a landlady. **Honest path:** you meet Hale and he tells you about the missing witness. | Both paths can reach it. What you find depends on your choice, and it's saved. |
+| 5 | **The Red Lion** | A small pub interior with a barman and 2 drinkers. **Lie path:** Hale isn't there. The barman lets slip that Pike warned Hale about a stranger, so when you reach the lodging house Hale has fled, leaving only a note. You learn less, and an ally is lost. | Each path has its own lines, clues and objective. The journal decisions explain why things went differently. |
+| 6 | **Life in the street** | 3–4 more people with varied looks (height, build, coat colours, hats or none), each with a short line, and one optional clue. Simple shop signs for the three buildings. | No FPS drop on phone. The street reads as a place. |
+| 7 | **Sound (small)** | Free (CC0) ambient street sound, plus a soft sound for doors and journal updates. A mute button, and nothing plays until your first tap or key (browsers require that). | It plays on PC and phone. Mute works. The download stays small. |
+| 8 | **0.4 test pass** | PC checklist, your phone check, and **one number: the FPS shown by `?fps` in the busiest place**. A short evaluation. | Decide the next step: more of Whitechapel, or polish. |
+
+**Not included in 0.4 (on purpose):** new streets, skeletal animations, detailed graphics or textures, music, time travel or Chronos HQ, a full mission ending. The outline (task 2) decides where this beat stops.
+
+**Open question for you:** in task 5, should the lie path be clearly worse (Hale is gone), or just different (you learn the same things another way)? The plan above assumes "worse but recoverable", because it makes the choice feel real without blocking the story.
+
+---
+
+## 9. Change log
 
 - **2026-12-06:** Reviewed Prototype 0.1 by reading the code. Found 4 critical bugs (B1–B4), 9 shortcomings and 2 setup risks. Wrote the Prototype 0.2 plan. Nothing in the game code has changed yet.
 - **2026-12-06:** Created the public GitHub repository `MikeCabs-Dev/butterfly-deffect`. Uploaded the unchanged Prototype 0.1 files, this plan, and the original brief (`docs/MASTER_PROMPT.md`).
@@ -389,4 +473,152 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
     - A deliberately broken save starts a fresh game.
   - **Not tested:** a real phone, where closing the browser app should also save. Worth a check during the 0.3 test pass.
 - **2026-12-06 (0.3, task 7: test pass, part 1):** The labels now say Prototype 0.3. Claude's PC and phone-size checks all passed (see the 0.3 testing checklist in section 6). The real-phone checks and feel scores are waiting for the owner, and need the upload first. The 0.3 Go / No-Go evaluation follows once they're in.
-- **Files changed since the last upload:** `DEVELOPMENT_PLAN.md`, `index.html`, `src/style.css`, `src/main.ts`, `src/scene.ts`, `src/world.ts`, `src/player.ts`, `src/camera.ts`, `src/interactions.ts`, `src/story.ts`, `src/ui.ts`, `src/journal.ts`, `src/people.ts`, `src/controls.ts`, `src/interior.ts`, and new `src/areas.ts`, `src/save.ts`.
+- **2026-12-06 (upload: build #8):** Tasks 4–7 are uploaded in 2 commits: the 15 `src` files, then `index.html` and this plan. Build #7 was cancelled only because #8 replaced it. #8 passed, including the type check. The play link shows "PROTOTYPE 0.3 · DEV", loads in 0.9 s with no console errors, and runs at 60 FPS with 20 draw calls. The journal opens and closes.
+- **2026-12-06 (0.3 evaluation):** The owner tested 0.3 on their phone ("all good", no figures). The 0.3 checklist is marked passed on their word. The written Go / No-Go evaluation is in section 7 (decision: GO, start Stage C in small steps), and the Prototype 0.4 plan is in section 8 (waiting for approval). The change log moved to section 9.
+- **2026-12-06 (0.4 plan approved; task 1: keep the test tools safe):**
+  - The local test server and test page builder now live in the project, in `tools/`, with a `tools/README.md` explaining how to start them. Before, they were in a temporary folder that a reboot could wipe. Claude's "local-test" launcher points there.
+  - The test page is written to the Windows temp folder, so nothing extra ends up in the project.
+  - Fixed a harmless error line in the server log: the app's check request ("HEAD") was being sent a body.
+  - **Tested:** the server starts from the project with a clean log, the game loads with no errors, and project files are served for uploads. Missing files return "not found", and paths outside the project are refused.
+  - The game itself is unchanged.
+- **2026-12-06 (0.4, task 2: mission outline, draft):**
+  - Wrote `docs/MISSION_MISSING_WITNESS.md`: the first chapter of The Missing Witness. It covers the people (Hale, Mrs. Pell, Oakley, Nell, the never-seen Ada Finch), the three places on the existing street, both paths step by step with draft lines, the clues and objectives, what's saved, where the chapter ends, and a note on real history.
+  - The lie path is "worse but recoverable": Hale flees and distrusts you, but his letter (and Mrs. Pell, if you finally tell her the truth) keeps the story going.
+  - **Waiting for the owner's approval** and answers to the 5 questions at the end (defaults are used otherwise). No code changed.
+- **2026-12-06 (0.4, task 2 approved):** The owner approved the mission outline with the defaults for all 5 questions:
+  - the lie path is worse but recoverable;
+  - Hale is an ex-sergeant;
+  - Ada is a 15-year-old match girl;
+  - the Observer hint stays;
+  - the second choice with Hale stays.
+- **2026-12-06 (0.4, task 3: room builder):**
+  - **New `rooms.ts`:** a room is now a short recipe, and `buildRoom()` makes it. The recipe gives the size, floor/wall/ceiling colours, doors (on any wall, at any position), hanging lamps, a furniture list and walls with skirting. From that, the builder creates:
+    - the one-sided walls;
+    - the doors with frames;
+    - the lamps and their lights;
+    - the furniture collisions (any box can be marked "solid");
+    - the camera limits;
+    - the merged meshes.
+
+    For each door it also works out where you stand to use it, where you appear coming in, and which way you face.
+  - **`interior.ts`** now holds only the room recipes. The Gazette office is rebuilt with the recipe, with its furniture unchanged. Rooms get their own spot in the world (planned 30 m apart).
+  - **Doors** are now drawn on a solid wall rather than in a gap. It looks the same.
+  - **Lamps:** going through a door now switches off the lamps of the place you leave and switches on those of the place you enter. Any new room lights up by itself, with no list to update.
+  - **Tested:**
+    - All the office's numbers (walls, camera limits, 5 furniture blocks, entrance, exit, note spot) are identical to before.
+    - Before-and-after pictures from two fixed views match.
+    - Entering and leaving through the real doors works, and the lamp switches on and off correctly.
+    - 60 FPS and 26 draw calls in the office.
+    - A throwaway test room with a door on each wall placed every door correctly and lit itself.
+    - No errors.
+  - **Found for task 4:** in a small room (4 m deep, arriving 1.5 m from the door), the camera ends up squeezed right behind the character, who fades out. The lodging house hallway must be at least about 6 m long, or get a closer camera setting for small rooms.
+  - **Test tools:** the test-only hook can now build a throwaway room (`buildRoom`) for tests like this.
+- **2026-12-06 (0.4, task 4: the lodging house):**
+  - **Two new rooms:**
+    - Mrs. Pell's hallway (7 × 3.4 m, rose wallpaper) with a table, hat stand, stairs and banister.
+    - Hale's room upstairs (5.6 × 5 m) with a bed, a table of papers and a map, a cold fireplace and a wardrobe.
+    - The street door is the lodging house's door. The hallway's stairs door takes you up, and going back down lands you at the foot of the stairs.
+  - **Two new people:** Mrs. Pell, the landlady (a dress, a little shorter), and Mr. Hale (a long overcoat, a little taller).
+  - **What happens depends on your answer to Pike, and it's saved:**
+    - **Before you meet Pike:** Pell says the rooms are all let and won't let you up the stairs. Nothing is recorded.
+    - **Honest with Pike:** Pell sends you up. Hale is there. He tells you the missing witness is Ada Finch, a 15-year-old match girl. If you read the editor's note, he asks whether you'll share what you found. Sharing gives an extra clue (the river), and keeping it to yourself doesn't.
+    - **Lied to Pike:** Pike warned Pell, and Hale has fled. Pell asks what you have to say. Telling her the truth gives the river clue, and saying nothing doesn't. Upstairs the room is empty. A half-burnt letter in the fireplace names Ada Finch.
+    - **Both paths** end with the objective "Find Ada Finch before THE LEGACY does." and an "END OF CHAPTER ONE" card, which you can close to keep exploring.
+  - **The objective list follows the path.** Honest path: lodging house, then Hale. Lie path: the Red Lion (built in task 5), then the lodging house, then Hale's room.
+  - **The story system learned three things** (so later people are cheap to add):
+    - lines that depend on earlier answers;
+    - a "not yet" reply that records nothing;
+    - people who aren't there at all on some paths.
+  - **Bug fixed:** going through a door re-recorded the clue from the last answer you picked. This is why the 0.3 checklist said 5 clues instead of 4 (correction added in section 6). **The 0.3 play link still has this bug**: Pike's clue appears twice. It is harmless but untidy, and goes away with the next upload.
+  - **Camera:** you now arrive further into the hallway (3.2 m) and into Hale's room (2.9 m), so the camera fits behind you instead of hugging your back.
+  - **Tested on PC (local test page):**
+    - All four paths, from a new game each time:
+      - honest + share: 6 clues;
+      - honest + keep: 5 clues;
+      - lie + truth to Pell: 6 clues;
+      - lie + silent: 5 clues.
+
+      Each path checked the right lines, decisions, objectives, Hale present or absent, the letter only on the lie path, the card shown once, and the repeat lines.
+    - Reloading inside Hale's room puts you back in the same spot with everything kept, Hale still absent on the lie path, and the card not shown again.
+    - Walking for real from the street door past Pell to the stairs works.
+    - Phone size (740×360): the card, Pell's question and the room view fit without overlaps.
+    - 60 FPS. Draw calls: 45 in the hallway (the busiest so far), 23 in Hale's room, 15 in the street. No errors.
+  - **Not tested yet:** a real phone.
+- **2026-12-06 (0.4, task 5: the Red Lion):**
+  - **A new room:** the Red Lion public house (9 × 6 m, oxblood panelling), entered through its street door on the west side of the street. Inside:
+    - a bar counter you can't get behind, with shelves of bottles, a mirror and beer pumps;
+    - two tables with stools, a high-backed bench and barrels;
+    - a painted red lion and a dartboard;
+    - one lamp over a table and one behind the bar (never between you and the barman).
+  - **Three new people,** each with a new look:
+    - **Sam Oakley,** the barman: a long apron, big.
+    - **A docker** at a table, with his cap on.
+    - **A woman at the bar** in a green shawl, small.
+  - **What happens depends on your answer to Pike:**
+    - **Before you meet Pike:** Oakley just tells you to buy a drink or move along. Nothing is recorded.
+    - **Lied to Pike:** Oakley says Pike's boy came running and Hale left in a hurry. For the price of a drink, he tells you Hale lodges with Mrs. Pell. You get a new clue, and the objective moves on to "Look for Mr. Hale at the lodging house across the street.". The woman at the bar backs up his story.
+    - **Honest with Pike:** Oakley says Hale went home early, expecting company. There's no clue, and the objective doesn't change (Pike already told you where Hale is).
+    - **Repeat lines** depend on the path. The docker has one line, which is the same on every path.
+  - **The story system learned one more thing:** a clue can depend on the path (Oakley's clue exists only if you lied).
+  - **Adjusted while testing:**
+    - The woman at the bar was moved to the end of the counter, and her talk range shortened, so standing at the bar talks to Oakley, not her.
+    - A lamp was moved from the front of the bar, where it hid Oakley's face from the camera.
+  - **Tested on PC (local test page), from a new game each time:**
+    - **Before Pike:** Oakley's "not yet" line records nothing.
+    - **Lie path, start to finish:** Red Lion (clue 5), then lodging house, then Hale's room, then the chapter card. The objectives run 5 → 6 → 7 → 8 in order. That's 7 clues if you tell Pell the truth.
+    - **Honest path in the pub:** 4 clues, the objective is unchanged, and the repeat line works.
+    - **Walking and collisions:** walking for real from the door to the bar works. The counter stops you, and leaving puts you back outside the pub.
+    - **Prompts along the bar:** the woman at the south end, Oakley along the middle.
+    - **Reloading inside the pub:** same spot, same journal, and the lamps are on.
+    - **Phone size (740×360):** the room, the people and the prompts fit.
+    - **Performance:** 60 FPS. 39 draw calls in the pub, 15 in the street. No errors.
+  - **New check: TypeScript type check in the browser.** Node isn't installed, so I ran the TypeScript compiler in the test page over all 20 source files, with the project's settings. Result: 0 errors. Two mistakes planted on purpose were both caught. Babylon's own types are loosened in this check, so GitHub's build on upload is still the final word.
+  - **Not tested yet:** a real phone.
+- **2026-12-06 (0.4, task 6: life in the street):**
+  - **Four new people in the street,** each with a different height, build, colours and headwear:
+    - **A costermonger** (fruit seller) by his barrow of apples, on the left pavement: stout, mustard jacket, flat cap.
+    - **An old sailor** leaning on the chandler's wall: navy pea coat, cap, grey beard.
+    - **Nell, a match girl,** by the lamp on the right pavement: small and slight, brown shawl, tray of matches.
+    - **A constable on his rounds:** tall, dark blue uniform and helmet. He walks slowly up and down the right pavement, stops and turns to you when you come near, and walks on when you leave. His marker follows him.
+  - **Their lines:** two short lines each, with no clue, except Nell.
+  - **Nell's optional clue:**
+    - **Before you know Ada's name,** she only sells matches and complains about the factory. Nothing is recorded.
+    - **After you know Ada's name** (from Hale or from his letter), she says Ada hasn't been home in four nights, and that "the men with the ring" paid Ada's foreman. That's an extra clue on either path.
+  - **Painted shop signs** over all six doors:
+    - The Red Lion
+    - Lodgings · Mrs. D. Pell
+    - J. Moss · Chandler
+    - Tailor & Draper
+    - Pawnbroker
+    - The East London Gazette
+
+    All six are drawn on one picture, so together they cost one draw call. The door markers were lowered below the signs.
+  - **Characters can now vary more:** build (stout or slight), a flat cap or a constable's helmet, a beard, a tray. A simple patrol makes someone walk between two points.
+  - **Performance problem found and fixed:**
+    - Measuring frame cost looking *up* the street showed **147 draw calls** (against 53 looking down it).
+    - The cause had been there since the office was added: the rooms are built beyond the north end of the street, and the game drew them (and their people) even though fog hides them. My earlier "15 draw calls in the street" figures were all taken looking down the street, so they missed this.
+    - Now only the place you're in is drawn, and markers more than 25 m away are hidden.
+    - Draw calls now:
+
+      | Place | Draw calls |
+      |---|---|
+      | Street | 52–55 (both directions, with the new people) |
+      | Office | 26 |
+      | Lodging hallway | 23 (was 45: it was drawing other rooms too) |
+      | Hale's room | 23 |
+      | Red Lion | 39 |
+  - **Tested on PC (local test page):**
+    - Every new person's lines and prompt work.
+    - The constable walks about 1 m/s, stops when you're near, and his marker stays on him.
+    - The barrow stops you.
+    - Nell gives nothing before you know Ada's name. Afterwards she gives the clue once, on the honest path (6 clues) and on the lie path (7 clues), and her repeat line works after a reload.
+    - Both full story paths still work.
+    - All six signs read correctly, not mirrored, on both sides of the street.
+    - Phone size (740×360): fits.
+    - 60 FPS everywhere. No errors. The browser type check gives 0 errors.
+  - **Worth knowing:** the first objective, "Ask the locals…", still completes only with the resident (the man in the maroon coat on the road), even though there are now more locals. Talking to the others doesn't block anything.
+  - **Not tested yet:** a real phone. The street now has the most people, so it's the place to read the FPS number in task 8.
+- **2026-12-06 (upload of 0.4 tasks 1–6):**
+  - Uploaded to GitHub: the `src` folder, `tools`, `docs/MISSION_MISSING_WITNESS.md`, `index.html` and this file.
+  - The label now reads "PROTOTYPE 0.4 · DEV" (0.4 is still in progress: sound and the test pass remain).
+- **Files changed since the last upload:** none.
