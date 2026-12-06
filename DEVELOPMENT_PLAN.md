@@ -10,15 +10,15 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | Prototype 0.2-dev (local): new camera and movement. **Not uploaded yet.** GitHub and the play link still have 0.1 + fix B1 |
+| Version | **Prototype 0.3-dev (local).** 0.2 was evaluated GO with conditions (section 5). The 0.3 plan is approved (section 6) and task 1 (mobile basics) is done locally. The play link still runs 0.2 |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
-| GitHub repository | https://github.com/MikeCabs-Dev/butterfly-deffect (public) — Prototype 0.1 baseline uploaded |
+| GitHub repository | https://github.com/MikeCabs-Dev/butterfly-deffect (public). Prototype 0.2 uploaded |
 | Project brief | `docs/MASTER_PROMPT.md` |
 | Runs in browser | **Yes.** It loads with no console errors (checked in Claude's built-in browser, 2026-12-06) |
 | Production build (`npm run build`) | **Passes** on GitHub Actions (B1 fixed) |
-| Tested on phone | Not yet |
+| Tested on phone | Accepted as passed by the project owner (2026-12-06). No results recorded yet (FPS, heat, controls) |
 
 ---
 
@@ -46,9 +46,9 @@ Done by reading the code, not by playing it. Each item says where it is in `src/
 
 - **S1. ✅ FIXED locally. You can't control the camera.** There's no mouse or touch camera rotation, so you can't look around corners or at buildings.
 - **S2. ✅ FIXED locally (brass scarf and nose on the front). You can't tell which way the character faces.** The body is a plain capsule with nothing marking the front.
-- **S3. ✅ FIXED locally, untested on a real phone (push the joystick to its edge to run; the RUN button still works). Running on mobile needs both thumbs.** You hold RUN with your right thumb while steering with your left, so you can't press INTERACT. Common fix: push the joystick to its edge to run.
+- **S3. ✅ FIXED (push the joystick to its edge to run). The RUN button was removed after the owner tested it and found the joystick enough. Running on mobile needs both thumbs.** You hold RUN with your right thumb while steering with your left, so you can't press INTERACT. Common fix: push the joystick to its edge to run.
 - **S4. ✅ FIXED locally. Keys can get stuck.** If the window loses focus (Alt+Tab) while a key is held, the character keeps walking (`keys` is never cleared).
-- **S5. Mobile basics are missing:** no "rotate your phone" message in portrait, no fullscreen button, and the iPhone address bar can cut off the bottom controls (`100%` height instead of `100dvh`, and no safe-area padding for notches).
+- **S5. ✅ FIXED locally (0.3, task 1; checked in phone emulation, not yet on a real phone). Mobile basics are missing:** no "rotate your phone" message in portrait, no fullscreen button, and the iPhone address bar can cut off the bottom controls (`100%` height instead of `100dvh`, and no safe-area padding for notches).
 - **S6. ✅ FIXED locally (phone reading still to do). Performance on weak phones isn't measured.** There are about 340 separate objects (196 of them are cobblestones). Each one is a separate draw call. A desktop won't notice, but a mid-range phone might. There's no FPS counter to check this.
 - **S7. ✅ FIXED locally. The dialogue box always says "LOCAL RESIDENT"**, even when you're examining the plaque. The NPC doesn't turn to face you, and you can walk straight through them.
 - **S8. ✅ FIXED locally. Everything is in one 266-line file.** It's fine today, but AI-assisted changes get riskier as one file grows. Splitting it into a few clearly named files will help.
@@ -103,26 +103,89 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
 
 ## 4. Testing checklist (used in task 7)
 
-**PC (Chrome or Edge, keyboard and mouse)**
-- [ ] Loads in under 10 s, no error messages.
-- [ ] WASD/arrows move relative to the camera, Shift runs, the camera rotates with the mouse.
-- [ ] You can't walk through buildings, the NPC or lamps.
-- [ ] E talks to the resident and examines the plaque. Dialogue closes properly.
-- [ ] Alt+Tab while walking doesn't leave the character walking.
-- [ ] FPS: ____ (turn on the counter with F, or add `?fps` to the address)
+**Result (2026-12-06):** the project owner accepted 0.2 as passed. PC items were checked by Claude (built-in browser plus scripted key presses) and by the owner playing on PC. Phone items were accepted without recorded results. They're carried into 0.3, task 1.
 
-**Phone (landscape, Chrome on Android or Safari on iPhone)**
-- [ ] Opens from the GitHub Pages link.
-- [ ] Portrait shows the "rotate" message. Fullscreen works.
-- [ ] Joystick is comfortable, edge-push runs, camera drag works at the same time.
-- [ ] INTERACT works. Dialogue is readable.
+**PC (Chrome or Edge, keyboard and mouse)**
+- [x] Loads in under 10 s, no error messages.
+- [x] WASD/arrows move relative to the camera, Shift runs, the camera rotates with the mouse.
+- [x] You can't walk through buildings, the NPC or lamps.
+- [x] E talks to the resident and examines the plaque. Dialogue closes properly.
+- [x] Alt+Tab while walking doesn't leave the character walking. (Code checked; not tested by hand.)
+- [x] FPS: 60, the screen limit, with 20 draw calls (turn on the counter with F, or add `?fps` to the address).
+
+**Phone (landscape, Chrome on Android or Safari on iPhone)**: accepted by the owner, no figures recorded
+- [~] Opens from the GitHub Pages link.
+- [ ] Portrait shows the "rotate" message. Fullscreen works. *(Not built yet: task 5 was skipped and moved to 0.3.)*
+- [~] Joystick is comfortable, edge-push runs, camera drag works at the same time.
+- [~] INTERACT works. Dialogue is readable.
 - [ ] After 10 minutes: FPS ____, phone temperature OK? battery drop ____ %
 
-**Feel (1–5)**: movement ___, camera ___, sense of place ___, interaction clarity ___
+**Feel (1–5)**: movement ___, camera ___, sense of place ___, interaction clarity ___ *(not scored)*
 
 ---
 
-## 5. Change log
+## 5. Go / No-Go evaluation: Prototype 0.2 (2026-12-06)
+
+**Decision: GO, with conditions.** Keep the current technology (Babylon.js + TypeScript + Vite) and the current design (third-person, browser, PC + phone). Move to a small Prototype 0.3 that tests the next riskiest things before we build a bigger Whitechapel.
+
+**How solid this is:** the PC results were tested. The phone results were accepted by the owner without figures, and phone performance is the main risk the brief names. So the first condition below is a real phone check with numbers.
+
+### 1. What works
+- The game loads quickly from a free public link (GitHub Pages) with no errors.
+- **Movement and camera:** the orbit camera follows the player, movement is relative to the camera, and walking and running feel controllable. The camera never goes into walls; it slides in and fades the character instead.
+- **Street:** a closed Victorian street with six buildings facing the road, pavements, lamps and fog. Collisions with walls, lamps and the resident.
+- **Interactions:** talking to the resident and examining the plaque, with markers, paged dialogue, the speaker's name and journal clues. The core loop of the mission concept (talk, examine, find a reference) works in miniature.
+- **Performance on PC:** 60 FPS with 20 draw calls.
+- **Code:** split into 13 small, clearly named files. The story text is separate from the logic. Every upload is built and type-checked automatically.
+
+### 2. What doesn't work, or isn't built
+- Mobile basics are missing (S5): no rotate-to-landscape message, no fullscreen button, and no protection against the iPhone address bar or notch cutting off controls.
+- There's no pinch-to-zoom on touch screens.
+- The character slides around with no walking animation.
+- The clues are saved but can't be read again (there's no journal screen), and there's no objective telling you what to do.
+
+### 3. What needs improvement
+- The sense of place: the street is still grey boxes. That's fine for now, but some texture, light and sound would add a lot of atmosphere for little effort later.
+- The interaction range and marker readability need checking on a small phone screen.
+
+### 4. Technical limitations found
+- Tools: no Node.js or Git on the dev PC. Testing uses a custom local page and uploads go through the GitHub website. This works, but it depends on Claude's browser tricks. Installing Node.js and Git (task 0, still open) would make this more robust.
+- Collisions are hand-written shapes (rectangle limits plus circles). That's fine for one street, but interiors and irregular streets will need box colliders (a small, known step).
+- Phone performance and heat haven't been measured.
+
+### 5. Is the current technology appropriate?
+**Yes.** Babylon.js handled everything needed with simple code. Merging meshes shows it can stay light enough for phones. There's no reason to change engine, camera style or language.
+
+### 6. Is the current scope achievable?
+**Yes, if we keep growing in small steps.** One street with two interactions took one session to make solid. The vertical slice in the brief (Stage C: a neighbourhood, several interiors, 10–15 NPCs) is realistic for one person with AI help, as long as each new piece reuses the same simple systems: one list for interactions, story text kept in `story.ts`, and merged static geometry.
+
+### 7. Recommended changes to the strategy
+1. **Phone check first (condition):** finish the mobile basics and record one real phone reading (FPS, heat after 10 minutes, controls) before the world grows.
+2. **Keep content separate from code:** dialogue, clues and objectives live in `story.ts` (later maybe a simple data file), so writing story never risks breaking the game.
+3. **Test the next risks with small pieces:** one interior, one choice and saving progress, rather than more streets.
+4. **Keep uploads per session**, as now. Install Node.js and Git when convenient. It isn't urgent.
+
+---
+
+## 6. Prototype 0.3 plan: "The Missing Witness, first beat" (approved 2026-12-06)
+
+**Goal:** turn the street into a tiny playable mission. Arrive, follow an objective, talk, examine, enter one building, find the reference to the mysterious organisation, make one small choice, and have progress saved. This covers the riskiest parts of Stage A/B from the brief (interiors, journal, objectives, choices, saving) while keeping everything small.
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **Mobile basics (from 0.2, task 5)** | Rotate-to-landscape message, fullscreen button, `100dvh` and safe-area padding, pinch-to-zoom, limited resolution on very sharp screens. | A real phone in landscape: nothing cut off. Record FPS with `?fps` and heat after 10 minutes. |
+| 2 | **Objective and journal screen** | A short objective line at the top ("Find out who has been asking questions"). A JOURNAL button or J key opens a page listing the clues found. The objective updates as you progress. | The objective changes after each clue. The journal opens and closes on PC and phone. |
+| 3 | **Simple character life** | A walking bob and a small lean when running. The resident breathes and looks around. Made in code, not with skeletal animation. | Walking no longer looks like sliding. No FPS drop. |
+| 4 | **One interior: the newspaper office** | The door becomes an interaction that fades to a small room (desk, shelves, a lamp) and back out. Inside, an editor's note to examine that mentions the organisation. Box colliders for the room. | Enter and leave reliably, with no getting stuck. The camera works in a small room. |
+| 5 | **A second person and one choice** | A clerk or editor inside, with a dialogue that offers 2 answers (for example, be honest or lie about why you're asking). The answer changes one line later and is written in the journal. | Both answers work, and the journal shows which you chose. |
+| 6 | **Save progress** | Clues, choices and the objective are saved in the browser (free, no server). Reloading continues where you were, and there's a "New game" option. | Reload mid-mission: progress is kept. New game clears it. |
+| 7 | **0.3 test pass** | PC and phone checklist with real numbers, and feel scores. | Short evaluation before Stage C (a bigger Whitechapel). |
+
+**Not included in 0.3 (on purpose):** more streets, more than 2 NPCs, skeletal animations, sound and music, React, time travel or Chronos HQ. Sound could be a cheap extra later if you want atmosphere.
+
+---
+
+## 7. Change log
 
 - **2026-12-06:** Reviewed Prototype 0.1 by reading the code. Found 4 critical bugs (B1–B4), 9 shortcomings and 2 setup risks. Wrote the Prototype 0.2 plan. Nothing in the game code has changed yet.
 - **2026-12-06:** Created the public GitHub repository `MikeCabs-Dev/butterfly-deffect`. Uploaded the unchanged Prototype 0.1 files, this plan, and the original brief (`docs/MASTER_PROMPT.md`).
@@ -189,4 +252,49 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
   - **Tested:** the start view looks identical, the plaque interaction still works, F turns the counter off and on, and there were no errors.
   - **Still to do:** an FPS reading on a real phone (phone session). Publishing to GitHub Pages, the other part of this task, was already set up earlier.
 - **To do later (phone session):** add pinch-to-zoom on touch screens. Test the joystick, edge-run, camera drag and the INTERACT button on a real phone. Record FPS with `?fps`.
-- **Files changed since the last upload:** `src/main.ts`, `index.html`, `src/style.css`, `package.json`, `DEVELOPMENT_PLAN.md`, and new files `src/config.ts`, `src/scene.ts`, `src/world.ts`, `src/player.ts`, `src/people.ts`, `src/camera.ts`, `src/controls.ts`, `src/interactions.ts`, `src/story.ts`, `src/ui.ts`, `src/utils.ts`, `src/stats.ts`.
+- **2026-12-06 (upload):** All the work above is uploaded to GitHub in two commits. The automatic build and TypeScript check passed (run #4), and the play link now runs this version.
+- **2026-12-06 (0.2 evaluation):** The owner accepted 0.2 as passed, including the phone items without recorded figures. Mobile polish (task 5) was skipped and moved to 0.3, task 1. The written Go / No-Go evaluation is in section 5 (decision: GO with conditions), and the Prototype 0.3 plan is in section 6 (waiting for approval). Also fixed the browser tab title, which said "Prototype 0.1".
+- **2026-12-06 (0.3 task 1, local only):** Mobile basics.
+  - **Rotate message:** on a touch phone held upright, a full-screen "ROTATE YOUR PHONE" message with an animated phone icon. It disappears in landscape. CSS only.
+  - **FULL SCREEN button:** top right. It hides the browser bars, and on Android it also locks landscape. It only appears where the browser supports it, so it stays hidden on iPhone Safari, which doesn't. The code is in `src/fullscreen.ts`.
+  - **Screen fit:** the game uses `100dvh`, so the iPhone address bar no longer cuts off the controls. The controls and top bar keep clear of notches and rounded corners (safe-area padding). Page bounce, text selection and tap flashes are turned off.
+  - **Pinch-to-zoom:** two fingers on the screen zoom the camera (apart = closer). One finger still turns it, and after a pinch the remaining finger carries on turning without jumping. The joystick and buttons don't count as camera fingers. The code is in `src/camera.ts`.
+  - **Resolution limit:** `MAX_PIXEL_RATIO` in `config.ts` (now 1) draws at normal resolution even on very sharp phone screens, to keep phones fast and cool. Raise it to 1.5 if phone FPS is high and the image looks soft.
+  - **Robustness:** the camera and joystick no longer fail if the browser refuses to "capture" a finger.
+  - **Tested in phone emulation (built-in browser, no errors):**
+    - Portrait shows the rotate message.
+    - Landscape at 740×360: all controls fit, FULL SCREEN shows, and the canvas is limited to 740×360 on a 2× screen.
+    - Simulated pinch: spreading took the camera from 8 m to 4 m. Pinching back out stopped at the barricade limit.
+    - The camera didn't turn during the pinch, and one-finger drag afterwards worked.
+    - Joystick pushed to the edge ran at 6.5 m/s.
+    - The PC layout and mouse drag are unchanged.
+  - **Not yet tested:**
+    - Pressing FULL SCREEN, on any device.
+    - Everything on a real phone, including the FPS and heat reading (owner's phone session).
+- **2026-12-06 (0.3 task 2, local only):** Objective and journal screen.
+  - **Mission and objectives:** live in `story.ts` as plain sentences, each with a rule for when it's complete. The game always shows the first unfinished one:
+    1. "Ask the locals what has been happening on this street."
+    2. "Look around the newspaper office."
+    3. "Find out what the symbol on the plaque means." This one continues in task 4.
+  - **Objective panel** (top left): shows "THE MISSING WITNESS · OBJECTIVE" and the current objective. It flashes gold when the objective changes.
+  - **Journal screen:** open it with J, or by clicking or tapping the objective panel. Close it with J, Escape or CLOSE. It shows the current objective and all clues, numbered, or a "No clues yet" line. You can't walk while it's open or open it during a conversation. It hides the hint and phone buttons behind it.
+  - **Code:** the journal moved out of `interactions.ts` into its own `src/journal.ts`. Each interactable now has an `id` (needed by objectives now and by saving in task 6). The keyboard handling takes named actions (interact, journal, back).
+  - **Layout:** the "JOURNAL UPDATED" note moved lower on PC so it doesn't cover the objective, and to the right on phones. The FPS counter moved to the top right, under FULL SCREEN.
+  - **Tested (PC and 740×360 phone emulation, no errors):**
+    - The objective goes through all 3 steps, with the flash and the clue notes.
+    - The journal shows 0, 1, then 2 clues, and opens and closes with J, Escape, CLOSE and a tap on the objective.
+    - The player doesn't move while the journal is open, and it can't open mid-conversation.
+    - The phone INTERACT button works, and nothing overlaps at phone size.
+- **2026-12-06 (owner feedback, local only):** Removed the phone RUN button. After testing, the owner found the joystick enough to vary speed: a small push walks slowly, and pushing to the edge runs. Shift still runs on PC. The "INTERACT" hint now sits lower on phones, between the joystick and the INTERACT button.
+- **2026-12-06 (0.3 task 3, local only):** Simple character life, made in code with no skeletal animation.
+  - **Player:** the visible body sits inside a "visual" holder, so position and collisions are unaffected. Each step adds a small bob up and down and a side-to-side rock, with the step rhythm following the actual speed. The character leans forward when going fast (9° at full run) and breathes slowly when standing. All of it eases in and out, and stops when you walk into a wall. The code is `createPlayerAnimator` in `player.ts`.
+  - **Resident:** breathes, and glances slowly up and down the street when you're not close. When you come within 3 m, the head turns straight to you, as the body already did. The head, hat and nose now turn together. The code is `animateIdlePerson` in `people.ts`, reusable for future people.
+  - **Tested (PC and phone emulation, no errors):**
+    - Standing: no bob, gentle breathing.
+    - Walking: bob up to 4 cm, sway 2.6°, small lean.
+    - Running: bob up to 9 cm, lean 9°.
+    - After stopping, everything settles back to 0.
+    - The resident's head moves between −0.2 and +0.5 rad while you're far, and goes to 0 when you're near.
+    - Still 60 FPS and 20 draw calls.
+    - The phone layout without RUN looks clean.
+- **Files changed since the last upload:** `DEVELOPMENT_PLAN.md`, `index.html`, `src/style.css`, `src/camera.ts`, `src/controls.ts`, `src/config.ts`, `src/scene.ts`, `src/main.ts`, `src/story.ts`, `src/interactions.ts`, `src/ui.ts`, `src/player.ts`, `src/people.ts`, and new `src/fullscreen.ts`, `src/journal.ts`.
