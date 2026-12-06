@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 0.4-dev. The play link runs 0.4 up to task 8 (uploaded 2026-12-06), labelled "PROTOTYPE 0.4 · DEV".** 0.3 was evaluated GO (section 7). The 0.4 plan is approved (section 8). Tasks 1 (test tools), 2 (mission outline, approved), 3 (room builder), 4 (the lodging house), 5 (the Red Lion), 6 (life in the street), 7 (sound, local only) and the PC part of 8 (test pass, section 9) are done. Waiting for: the owner's phone check and the choice of next step. |
+| Version | **Prototype 0.4-dev. The play link runs 0.4 up to task 8 (uploaded 2026-12-06), labelled "PROTOTYPE 0.4 · DEV".** 0.3 was evaluated GO (section 7). The 0.4 plan is approved (section 8). Tasks 1 (test tools), 2 (mission outline, approved), 3 (room builder), 4 (the lodging house), 5 (the Red Lion), 6 (life in the street), 7 (sound, local only) and 8 (test pass, section 9) are done. The owner checked it on iPhone ("looks good") and moved on. **Now: Prototype 0.5 "Look and feel" (section 11). Tasks 1 (light and fog), 2 (textures) and 3 (people) are done locally, not uploaded.** |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -311,13 +311,14 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
 - [x] **Sound:** starts after the first click, and mute is remembered (task 7). *How it sounds is not checked.*
 - [x] **Code:** 0 type errors (browser check). No errors in any run.
 
-### Phone: for the owner (play link, after the next upload)
-- [ ] Play either path to the end. Anything confusing or broken?
-- [ ] **One number:** open the link with `?fps` at the end, stand at the top of the street looking down it (the busiest view), and read the FPS.
-- [ ] Sound: is it pleasant, too loud, or odd? Does SOUND OFF work?
-- [ ] The new rooms and people: is the camera OK indoors? Are the signs readable?
+### Phone: checked by the owner (iPhone, home-screen app, landscape), result "looks good"
+The owner found the picture squashed after turning the phone. That was fixed and uploaded, and then confirmed "looks good". The items below pass on the owner's word. **No FPS figure was recorded.**
+- [x] Play either path to the end.
+- [ ] **One number (not recorded):** the FPS with `?fps` at the top of the street. Still useful later.
+- [x] Sound and SOUND OFF.
+- [x] Camera indoors, and the signs.
 
-### Evaluation (to be confirmed after the phone check)
+### Evaluation (confirmed 2026-12-06: GO, the owner moved on to the recommended 0.5)
 **What works:**
 - The first chapter of The Missing Witness is complete and playable on both paths. The clerk choice now has a real, saved consequence: who you meet, what you learn, and how people treat you.
 - Rooms and people are now cheap to add:
@@ -343,6 +344,23 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
   - a clearer first objective.
 - The alternative is "more of Whitechapel" (a second street and Ada's chapter), with polish later.
 - **Your call after the phone check.**
+
+---
+
+## 11. Prototype 0.5 plan: "Look and feel" (approved 2026-12-06; tasks 1–3 done locally)
+
+**Goal:** make the street, the rooms and the people feel like 1888 Whitechapel without adding new places or story. Everything stays light for phones: textures are drawn in code (no image files to download or license), and the draw-call budget stays under about 70 on the street.
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **Light and fog** | Late-afternoon, overcast London: a colder sky and fog that hides the street's far end, warmer gas lamps with a soft glow, and darker corners. The rooms get warmer lamp light. | One screenshot on the street and one indoors, before and after. FPS and draw calls unchanged. |
+| 2 | **Simple textures** | Brick for walls, cobbles with gaps, wood grain for floors and doors, and plaster for interiors, all drawn in code once and shared. | Screenshots, draw calls on the street (should stay about the same), and the download stays small. |
+| 3 | **People with faces and clothes** | Simple faces (eyes, brows, and a mouth or moustache), visible hands, coats that flare below the waist, and better hats and shawls, all from the same few shapes so it stays cheap. A small idle sway. | A close-up of 3 people. The street's draw calls stay under 70. |
+| 4 | **Sound tuning** | Adjust the murmur, cart and door sounds from your feedback. Add one or two small touches (footsteps on cobbles, a pub murmur in the Red Lion). | You listen on your phone. |
+| 5 | **A clearer first objective** | "Ask the locals…" counts everyone you talk to on the street, not only the resident, and the objective says what you're looking for. | A new game: the objective moves on after talking to any 2 locals. |
+| 6 | **0.5 test pass** | PC check, your phone check, and the FPS number at the top of the street. A short evaluation. | Decide: more of Whitechapel next, or more polish. |
+
+**Not included in 0.5 (on purpose):** new streets or story, skeletal animation, image or 3D model files, music, time travel.
 
 ---
 
@@ -680,4 +698,96 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
 - **2026-12-06 (0.4, task 8: test pass, PC part):** Both full paths, reload and type check all passed. The checklist, the phone items for the owner, and the evaluation are in section 9 (the change log moved to section 10).
 - **2026-12-06 (upload of 0.4 tasks 7–8):** `src/sound.ts`, `src/main.ts`, `src/style.css`, `index.html` and this file. The play link now has sound and is ready for the owner's phone check (section 9).
 - **2026-12-06 (fix: squashed picture on iPhone in landscape):** The owner plays it as a home-screen app on iPhone. After turning the phone, the 3D picture kept its old portrait shape and looked squashed, because iOS sends the "resize" signal before the page has its new size. The game now checks the canvas size every frame and refits when it changes. Checked on PC by changing the canvas size with no resize signal: the picture followed (300×600, then 800×370). Not yet checked on the iPhone.
-- **Files changed since the last upload:** `src/main.ts`, this file.
+- **2026-12-06 (upload of the iPhone fix):** `src/main.ts` and this file. Build #16 passed, and the live page refits the picture.
+- **2026-12-06 (0.4 closed):** The owner's iPhone check: "looks good" (no FPS figure). 0.4 is GO. The draft 0.5 "Look and feel" plan is in section 11.
+- **2026-12-06 (0.5 plan approved; task 1: light and fog, local only):**
+  - **Street:** an overcast dusk. A dimmer, colder sky light and weaker daylight, plus a grey-brown fog (`fogDensity` 0.048) that swallows the far end, with the sky the same colour so the two blend.
+  - **Gas lamps:** the lamp glass now glows by itself. Each street lamp has a soft halo (a flat glow picture that faces the camera) and casts a warm pool of light on the road and walls.
+  - **Phone switch:** the lamp light can be turned off with `STREET_LAMP_LIGHTS` in `config.ts` if the street is slow on a phone. The glow stays.
+  - **Rooms:** no fog, a warm light from above with dark floors and corners, warmer lamps with a shorter reach, and glowing lamp boxes and candles. The pub glasses catch the light too.
+  - **Files:** `scene.ts` (lights, fog, and a new `setAtmosphere` for indoors and outdoors), `world.ts` (lamp halos and lights), `rooms.ts`, `main.ts`, `config.ts`.
+  - **Checked on PC:** street and Red Lion screenshots, 60 FPS. Draw calls: street 55, Red Lion 38. No errors.
+  - **Not checked:** phone FPS with the 3 lamp lights (task 6), and a full type check (it runs before upload).
+- **2026-12-06 (0.5, task 2: simple textures, local only):**
+  - **New file `src/textures.ts`.** It draws the patterns in code when the game starts: brick, cobbles (rounded setts), pavement flagstones, slate roof, plaster with damp stains, floorboards, wood grain, the pub's vertical panelling, and striped wallpaper.
+  - **Colours:** each pattern is light grey and takes its colour from the material, so the two bricks keep their colours while sharing one picture.
+  - **Real size:** patterns are laid out in metres when the street and rooms are merged (`worldUVs`), so a brick is the same size on every wall. A material gets a pattern with `use(material, texture, tileMetres)`.
+  - **Removed:** the old cobble accent boxes on the road. The texture replaces them.
+  - **Checked on PC:** screenshots of the street (facade, pavement, road) and the Red Lion (floorboards, panelling). 60 FPS, Red Lion still 38 draw calls, no errors. Textures add no draw calls.
+  - **Not checked:** phone. Older iPhones (before iOS 16) get square cobbles instead of rounded ones.
+- **2026-12-06 (owner feedback: wooden doors, local only):** The doors used the brick material, so they looked like brick. There's a new `door` material: dark green paint over vertical boards. It's used for the street doors and as the default for room doors. The lodging house's own wooden doors are unchanged.
+- **2026-12-06 (0.5, task 3: people with faces and clothes, local only):**
+  - **Faces:** a picture wrapped round the head with eyes, brows, and a mouth or moustache, in three kinds: `man`, `moustache` and `woman` (`faceMaterial` in `people.ts`). It costs no extra draw calls.
+    - **Moustaches:** resident, barman, costermonger, constable.
+    - **Women's faces:** Mrs. Pell, the woman at the bar, Nell.
+    - **The traveller** has a face too.
+  - **Clothes:** every person now has a coat or skirt that flares below the waist, arms (also for the shawled women and the resident, who had none) and hands.
+  - **Merged parts:** the two arms are one mesh, and the two hands are one mesh.
+  - **Hair** sits higher so the brows show. Hats and hair use plain dark felt, not the wood-grained "dark timber".
+  - **Idle sway:** people standing still now sway slowly from foot to foot.
+  - **Checked on PC:** close-ups of Nell and the costermonger. Draw calls looking down the street rose from 55 to 65 (the budget is 70). 60 FPS, no errors.
+  - **Not checked:** phone.
+- **2026-12-06 (owner decision: art stays made in code):** The owner asked whether the look could get close to a reference picture of a stylised low-poly tavern. I suggested free model kits. The owner turned that down: every new chapter would need another search, and the look wouldn't stay consistent. **Decision: everything stays built in code, in one consistent style.** Refine shapes, materials and lighting.
+- **2026-12-06 (0.5, task 3 redone: people rebuilt, local only):** The owner found the capsule bodies and ball heads far too basic.
+  - **New file `src/figure.ts`.** It builds a stylised human from many small shapes:
+    - shoes; legs in trousers; a smooth turned torso with shoulders, chest, waist and hips;
+    - two-part bent arms with cuffs and hands;
+    - a neck and high collar; lapels and a shirt front (men) or a bodice panel (women); buttons;
+    - long coat tails, or a dress to the ground.
+  - **Extras by character:** shawl, apron, scarf, and a tray of matchboxes.
+  - **Head:** a skull and jaw (an egg shape), ears, real eyes (whites and pupils), brows, a nose and a mouth. Optional moustache or beard. Hair is short, in a bun, or bald.
+  - **Hats:** top hat with band, bowler, flat cap with peak, and the constable's helmet with badge.
+  - **Cost:** every shape is painted with colours, and they're joined into 2 meshes per person (body and head, so the head still turns), all sharing one material. Despite the detail, the street went **from 65 to 34 draw calls**. About 68,000 triangles in view.
+  - **Who looks like what:**
+    - resident: bowler and long coat;
+    - Pike: waistcoat and shirt sleeves;
+    - Mrs. Pell: dress, apron and bun;
+    - Hale: overcoat;
+    - barman: ginger moustache and apron;
+    - docker: cap;
+    - woman at the bar: green shawl;
+    - costermonger: stout, with a cap;
+    - constable: tunic with brass buttons and helmet;
+    - Nell: shawl and matchbox tray;
+    - sailor: pea coat and grey beard;
+    - **the traveller:** long dark coat, top hat and gold scarf (built the same way).
+  - The face pictures from the first try of task 3 are removed.
+  - **Checked on PC:** close-ups of the costermonger and Nell, the street from behind the traveller, and the draw calls. 60 FPS, no errors.
+  - **Not checked:** phone, and the rooms' people (they use the same code).
+- **2026-12-06 (0.5, task 3, third pass: skeleton, walking and faces, local only):** The owner wanted moving legs and more realistic faces.
+  - **Skeleton:** every person now has 11 bones: hips, spine, head, upper arms, forearms, thighs and shins. Every shape is fastened to one of them. The whole person is **one mesh and one draw call**, and the graphics card does the bending.
+  - **Walking:**
+    - legs stride in opposite directions, and each knee bends as that leg swings forward;
+    - arms swing against the legs, with elbows a little bent;
+    - the hips rise with each step and twist slightly;
+    - the traveller leans forward and takes longer strides when running.
+  - **Who walks:** the traveller (`createPlayerAnimator(rig)`) and the constable on his beat (`createPatrol` now drives the stride).
+  - **Standing still:** breathing, swaying, and head turns, now done through the bones.
+  - **Faces:** eyes with an iris, a pupil and an upper eyelid; a nose with a bridge, tip and nostrils; upper and lower lips; a chin; a narrower skull and jaw; ears; brows. The skin is shaded per point, with rosy cheeks, darker eye sockets and shade under the jaw. Men have sideburns, and women have fuller hair at the sides. The traveller has blue-grey eyes.
+  - **Legs:** they're now thigh, knee and shin, with a rounded shoe toe. Hands have thumbs, and the men wear a tie knot.
+  - **Checked on PC:** a front close-up of the costermonger's face. The constable's stride was checked from the side, frozen mid-step, and bone directions were measured: forward leg with the knee bent back, opposite arm back, elbow bent forward. Street draw calls dropped from 34 to 28. 60 FPS, no errors.
+  - **Not checked:** the traveller's walk on screen (the simulated key press didn't move them; it uses the same bones), and phone speed with skinned people.
+- **2026-12-06 (0.5, task 3, fourth pass: grounding and blinking, local only):** The owner asked to refine more.
+  - **Body and clothes:** sloped shoulders; shoulder, elbow, knee and calf shapes; seat and hips; long coat tails, short jacket hems or a skirt that move with the hips; pocket flaps; collar and lapels.
+  - **Shading:** each person gets darker towards the feet, like light that doesn't reach the ground. A soft round shadow sits on the ground under every person and the traveller, and it stays put while the body bobs.
+  - **Blinking:** two eyelid bones (13 bones in all). Everyone blinks now and then on their own rhythm (`blinkAt`).
+  - **Pavement:** the street people now stand on the pavement (15 cm up) instead of sinking into it.
+  - **Checked on PC:** Nell's eyes frozen shut (the lids cover the eyes properly), Nell and the costermonger on the pavement, and **the traveller's walk seen on screen** (frozen mid-stride from the side: legs apart, front knee bent, arms swinging). 32 draw calls looking down the street. No errors.
+  - **Not checked:** phone speed.
+- **2026-12-06 (0.5, task 3, fifth pass: sculpted faces, local only):** The owner asked to refine more, especially the faces.
+  - **One smooth head:** the head is no longer a pile of balls. It's one surface shaped in code (`sculptHead` / `headPoint` in figure.ts): brow ridge, eye sockets, cheekbones, full cheeks, a nose with a ridge, tip and nostril wings, the mouth area, a chin, temples and a squarer jaw. Women get a softer jaw and chin. The points are packed closer together around the face, where detail matters.
+  - **Painted skin:** rosy cheeks and nose tip, lip colour, nostrils, shadows in the eye sockets, beside and under the nose, under the lower lip and under the jaw. Shaved men have a faint stubble shadow.
+  - **Eyes:** smaller, round eyeballs sunk into the sockets, so the skin shapes the eye opening. Bigger irises, a glint, an upper lid that blinks and a lower lid. The eyelids now turn on each face's own eye position.
+  - **Brows, lips, moustache:** one tapered, arched stroke per brow, lying on the skin. Two lip rolls (fuller in the middle). The moustache is set onto the skin. All of these are placed by measuring where the skin is.
+  - **Hair** fits closer to the skull and reaches down to the nape. Women's side hair is smaller. The neck is a little thicker.
+  - **Checked on PC:** close-ups of the costermonger (front), Nell (front, three-quarter and other side) and the traveller. 60 FPS, no errors.
+  - **Cost:** about 24,000 points per person (the head is about 5,000 of them). Still one draw call per person. **Phone speed not measured yet**: if the iPhone slows down, the head detail can be turned down.
+- **2026-12-06 (0.5, task 3, sixth pass: hair, moustaches, age, local only):** The owner asked to refine more.
+  - **Hair** is now a layer shaped over the skull (`sculptHair`). Its edge follows a real hairline (`HAIRLINE_MAN` / `HAIRLINE_WOMAN`). Men have sideburns in front of the ears and short hair at the nape. Women's hair is brought over the tops of the ears, with a middle parting and a pinned bun. The edge thins out so the skin shows through, the hair is combed back in fine streaks, and there's a soft sheen on top.
+  - **Moustaches:** two tapered sweeps that turn down at the ends, lying on the skin (they were two blobs).
+  - **Eyes:** the whites are shaded, greyer and a little pink towards the corners, instead of flat white.
+  - **Age:** a new `old` option paints forehead creases, folds from the nose to the mouth, crow's feet and bags under the eyes. It's used for the resident, Mrs. Pell and the old sailor.
+  - **Checked on PC:** close-ups of Nell (hairline, parting) and the resident (grey hair, sideburns, moustache, age lines). 60 FPS, no errors, about 23,000 points per person.
+  - **Not checked:** phone speed.
+- **2026-12-06 (uploaded):** 0.5 tasks 1 to 3 (light and fog, textures, rebuilt people and faces) uploaded to GitHub at the owner's request: `src/scene.ts`, `src/world.ts`, `src/rooms.ts`, `src/main.ts`, `src/config.ts`, `src/textures.ts` (new), `src/figure.ts` (new), `src/people.ts`, `src/player.ts` and this file. Next: the owner tries it on the iPhone (looks and speed).
+- **Files changed since the last upload:** none.
