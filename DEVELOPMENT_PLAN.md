@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 0.3-dev (local).** 0.2 was evaluated GO with conditions (section 5). The 0.3 plan is approved (section 6) and task 1 (mobile basics) is done locally. The play link still runs 0.2 |
+| Version | **Prototype 0.3-dev (local).** 0.2 was evaluated GO with conditions (section 5). The 0.3 plan is approved (section 6). Tasks 1–3 are uploaded; tasks 4–6 (newspaper office, the clerk and a choice, saving) are done locally. Task 7 (test pass): Claude's PC checks passed, and real-phone checks and feel scores are waiting for the owner (needs the upload) |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -183,6 +183,37 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
 
 **Not included in 0.3 (on purpose):** more streets, more than 2 NPCs, skeletal animations, sound and music, React, time travel or Chronos HQ. Sound could be a cheap extra later if you want atmosphere.
 
+### 0.3 testing checklist (task 7)
+
+**PC: checked by Claude on 2026-12-06** (local test page, scripted key presses and clicks, starting from a brand-new game):
+- [x] **Full mission in order**, with no errors. The objective steps through all 5:
+  1. resident;
+  2. plaque;
+  3. enter the office and read the note;
+  4. talk to the clerk;
+  5. the choice-dependent objective.
+
+  Leaving the office puts you back on the pavement outside the door. At the end the journal shows 5 clues and 1 decision.
+- [x] **Both answers to the clerk** give the right replies, clue, objective, journal decision and repeat line (tested in task 5).
+- [x] **Collisions, walking for real:** you stop 0.8 m from the resident and from the clerk. The desk, west wall and south barricade all stop you. The pavement height is correct.
+- [x] **Saving:** reloading mid-mission keeps everything, NEW GAME needs two presses and clears it, and a broken save starts a fresh game (tested in task 6).
+- [x] **Performance:** 60 FPS (the screen's limit) in both places, with 15–20 draw calls in the street and 25–34 in the office.
+- [x] **Phone-size layout (740×360 emulation):** objective, toast, journal, question buttons and joystick don't overlap. The "PROTOTYPE 0.3 · DEV" label fits.
+- [ ] **Load time:** not measured. The local test page compiles the code in the browser, so its time means nothing. Measure on the play link after upload.
+
+**Phone (landscape): needs the owner's real phone after the upload.** Use the play link with `?fps` at the end.
+- [ ] Portrait shows the "rotate" message, and FULL SCREEN works.
+- [ ] Joystick: walking slowly and running at the edge both feel right. Camera drag and pinch-zoom work while walking.
+- [ ] INTERACT, dialogue, and tapping the answer buttons are all comfortable. The text is readable.
+- [ ] The journal opens by tapping the objective. NEW GAME works.
+- [ ] Inside the office, the camera isn't too cramped.
+- [ ] Close the browser app completely mid-mission, reopen the link: progress is kept.
+- [ ] After 10 minutes: FPS street ____ / office ____. Phone warm or hot? ____. Battery drop ____ %.
+
+**Feel (1–5), owner:** movement ___, camera ___, sense of place ___, interaction clarity ___, story hook ("do I want to find Hale?") ___
+
+**After these are filled in:** a short written Go / No-Go evaluation for 0.3 (same format as section 5), before Stage C (a bigger Whitechapel).
+
 ---
 
 ## 7. Change log
@@ -297,4 +328,65 @@ Each task is done one at a time, tested, and then saved (git commit) before the 
     - The resident's head moves between −0.2 and +0.5 rad while you're far, and goes to 0 when you're near.
     - Still 60 FPS and 20 draw calls.
     - The phone layout without RUN looks clean.
-- **Files changed since the last upload:** `DEVELOPMENT_PLAN.md`, `index.html`, `src/style.css`, `src/camera.ts`, `src/controls.ts`, `src/config.ts`, `src/scene.ts`, `src/main.ts`, `src/story.ts`, `src/interactions.ts`, `src/ui.ts`, `src/player.ts`, `src/people.ts`, and new `src/fullscreen.ts`, `src/journal.ts`.
+- **2026-12-06 (upload):** 0.3 tasks 1–3 and the RUN removal were uploaded in two commits. Build #6, including the TypeScript check, passed, and the play link runs this version.
+- **2026-12-06 (0.3 task 4, local only):** The newspaper office interior.
+  - **Areas:** a new `areas.ts` describes each place: its walls, round obstacles, furniture blocks, floor height, camera box (including a ceiling) and lighting. Collisions and camera limits now come from the current area instead of being fixed to the street. The street's limits are exactly as before. Furniture blocks are a new kind of collision (rectangles you slide along).
+  - **The room:** "THE EAST LONDON GAZETTE · 1888", 10 × 7 m, in `interior.ts`. It has:
+    - floorboards, green wallpaper and a smoky ceiling;
+    - the street door with its frame;
+    - the editor's desk with drawers, papers, an inkwell and the note;
+    - a chair, bookshelves full of books and a filing cabinet;
+    - a counter stacked with newspapers and a framed front page;
+    - a hanging lamp with a warm light.
+
+    It's built 100 m away from the street, out of sight, and its pieces are merged like the street's, so it's still about 20 draw calls.
+  - **One-sided walls:** the room's walls are only visible from inside. In tight spots where the camera is squeezed behind a wall, it sees through into the room instead of showing a blank wall, the same way the street buildings behave.
+  - **Doors:** "ENTER THE GAZETTE OFFICE" on the office front and "LEAVE THE OFFICE" inside. Going through fades to black (0.4 s), moves you, points the camera the way you're walking, and fades back. The top-right label changes, and the lighting switches: inside, the daylight is off, the general light is dimmer and the desk lamp is on. You arrive outside the door's range, so it doesn't trigger twice. Door markers stay bright, because you can always use doors.
+  - **Story:** the editor's note (3 pages, signed J. Whitcombe) says the circle-and-line mark is the sign of **THE LEGACY** (the secret organisation in the brief) and names Hale, the stranger asking about "the girl who saw too much". It becomes clue 3. The objectives now continue to "Find Mr. Hale, the stranger who has been asking questions." That leads into task 5. "Look around the newspaper office" also completes if you read the note before seeing the plaque.
+  - **Small fixes found while testing:**
+    - The plaque's range is now 2.2 m, so it doesn't compete with the door.
+    - The character only fades when the camera is closer than 1.8 m, so the over-the-shoulder view inside stays solid.
+    - Markers that come within 1.2 m of the camera are hidden, so they don't fill the screen.
+  - **Tested (PC and phone emulation, no errors):**
+    - The street's walls and pavement are unchanged.
+    - The door fade, location, lighting and arrival position are all correct, in and out.
+    - The desk blocks you.
+    - The note has 3 pages, and clue 3 is added.
+    - The full mission in order moves the objective through all 4 steps.
+    - Still 60 FPS and about 20 draw calls.
+  - **Not yet judged:** how cramped the camera feels inside. Try it, and if needed I can make interiors use a closer default zoom.
+- **2026-12-06 (0.3, task 5: a second person and one choice):**
+  - **Thomas Pike, the clerk,** stands at the back of the Gazette office in a waistcoat and shirt sleeves, with no hat. He breathes, glances around on his own timing, turns to face you, and you can't walk through him. People are now made by one shared function (`createPerson` in `people.ts`), so adding someone new is one line.
+  - **Dialogue choices:** a conversation page can now be a question with answer buttons instead of CONTINUE. On PC, press **1** or **2** or click. On a phone, tap the answer. E or INTERACT can't skip a question. On small phones, the question box sits lower, and the joystick and INTERACT button hide while it's open (they do nothing then), so nothing overlaps.
+  - **The choice:** he asks who you are and why you want Hale.
+    - **Tell the truth:** he trusts you and says Hale lodges at the lodging house across the street.
+    - **Lie (a reporter from The Star):** he doesn't believe you and sends you to the Red Lion public house, and he may be lying.
+
+    Each answer gives a different clue and a different next objective. Talking to him again gives a short line that also depends on your answer.
+  - **Journal:** a new **DECISIONS** section lists the choices you've made, for example "You lied to Thomas Pike…". Objective 4 is now "Find out where Mr. Hale is. Someone at the Gazette may know him.", and it completes when you've talked to Pike. Objective 5 is either "Look for Mr. Hale at the lodging house across the street." or "…at the Red Lion public house.". Neither place exists yet: that's for a later prototype.
+  - **Tested** (honest answer on PC with a mouse click; lie on 740×360 phone emulation with the 2 key and INTERACT taps; no errors):
+    - Both branches give the right replies, clue, decision and objective.
+    - Pressing another number after answering is ignored.
+    - The repeat lines match the answer.
+    - The office runs at 60 FPS with 25 draw calls (the clerk adds a few).
+  - **Testing note:** the local test page now has a test-only hook that lets test scripts move the player directly. It is never part of the game or the upload.
+- **2026-12-06 (0.3, task 6: saving progress):**
+  - **What is saved:** clues, decisions, your answers, what you've already read or talked to, which place you're in (street or office), and where you're standing. It's kept in this browser on this device (`localStorage`: free, no server, no account). A different browser or phone has its own separate save.
+  - **When it saves:**
+    - when something new goes in the journal;
+    - after every door;
+    - every 3 seconds (your position);
+    - when the page is hidden or closed.
+  - **Coming back:** reloading puts you back in the same place, with the same objective and journal. Things you've already read keep their dimmed markers, and the clerk gives his short "repeat" line. If you had found anything, a "WELCOME BACK" note says how to start again.
+  - **NEW GAME:** a new button in the journal. It needs two presses ("ERASE PROGRESS? PRESS AGAIN"), and it changes back after 4 seconds or when the journal closes, so it can't be hit by accident. It wipes the save and restarts at the beginning of the street.
+  - **Safety:**
+    - A damaged or old-format save is ignored, and the game starts fresh instead of breaking.
+    - If the browser blocks storage (some private modes), the game still runs, it just doesn't save.
+    - A restored position is pushed out of walls and furniture, in case a room changes in a later version.
+  - **Tested (PC and 740×360 phone emulation, no errors):**
+    - Played the resident, went into the office and lied to the clerk, then reloaded. The office, position, 2 clues, the decision, the objective and the clerk's repeat line all came back.
+    - NEW GAME: one press only changes the button, and closing the journal resets it. Two presses restart at the street with nothing saved.
+    - A deliberately broken save starts a fresh game.
+  - **Not tested:** a real phone, where closing the browser app should also save. Worth a check during the 0.3 test pass.
+- **2026-12-06 (0.3, task 7: test pass, part 1):** The labels now say Prototype 0.3. Claude's PC and phone-size checks all passed (see the 0.3 testing checklist in section 6). The real-phone checks and feel scores are waiting for the owner, and need the upload first. The 0.3 Go / No-Go evaluation follows once they're in.
+- **Files changed since the last upload:** `DEVELOPMENT_PLAN.md`, `index.html`, `src/style.css`, `src/main.ts`, `src/scene.ts`, `src/world.ts`, `src/player.ts`, `src/camera.ts`, `src/interactions.ts`, `src/story.ts`, `src/ui.ts`, `src/journal.ts`, `src/people.ts`, `src/controls.ts`, `src/interior.ts`, and new `src/areas.ts`, `src/save.ts`.
