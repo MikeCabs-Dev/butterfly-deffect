@@ -10,16 +10,21 @@
     <div id="game-root">
       <canvas id="renderCanvas"></canvas>
       <div id="topbar">
-        <div class="brand">THE BUTTERFLY (D)EFFECT <span>PROTOTYPE 0.1</span></div>
+        <div class="brand">THE BUTTERFLY (D)EFFECT <span>PROTOTYPE 0.2 · DEV</span></div>
         <div class="location">WHITECHAPEL · LONDON · 1888</div>
       </div>
+      <div id="stats" class="hidden"></div>
       <div id="hint" class="hidden">Press E / tap INTERACT</div>
       <div id="dialogue" class="hidden">
-        <div class="dialogue-kicker">WHITECHAPEL · LOCAL RESIDENT</div>
+        <div class="dialogue-kicker" id="dialogue-speaker">WHITECHAPEL · LOCAL RESIDENT</div>
         <div id="dialogue-text">You look lost, stranger.</div>
         <button id="close-dialogue">CONTINUE</button>
       </div>
-      <div id="help">WASD / ARROWS · MOVE &nbsp; | &nbsp; SHIFT · RUN &nbsp; | &nbsp; E · INTERACT</div>
+      <div id="journal-toast" class="hidden">
+        <div class="dialogue-kicker" id="journal-kicker">JOURNAL UPDATED</div>
+        <div id="journal-text"></div>
+      </div>
+      <div id="help">WASD / ARROWS · MOVE &nbsp; | &nbsp; DRAG MOUSE · CAMERA &nbsp; | &nbsp; SHIFT · RUN &nbsp; | &nbsp; E · INTERACT &nbsp; | &nbsp; F · FPS</div>
       <div id="mobile-controls">
         <div id="joystick"><div id="stick"></div></div>
         <div class="right-controls">
