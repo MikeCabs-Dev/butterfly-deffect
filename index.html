@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#171c25" />
+    <title>THE BUTTERFLY (D)EFFECT — Prototype 0.1</title>
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="renderCanvas"></canvas>
+      <div id="topbar">
+        <div class="brand">THE BUTTERFLY (D)EFFECT <span>PROTOTYPE 0.1</span></div>
+        <div class="location">WHITECHAPEL · LONDON · 1888</div>
+      </div>
+      <div id="hint" class="hidden">Press E / tap INTERACT</div>
+      <div id="dialogue" class="hidden">
+        <div class="dialogue-kicker">WHITECHAPEL · LOCAL RESIDENT</div>
+        <div id="dialogue-text">You look lost, stranger.</div>
+        <button id="close-dialogue">CONTINUE</button>
+      </div>
+      <div id="help">WASD / ARROWS · MOVE &nbsp; | &nbsp; SHIFT · RUN &nbsp; | &nbsp; E · INTERACT</div>
+      <div id="mobile-controls">
+        <div id="joystick"><div id="stick"></div></div>
+        <div class="right-controls">
+          <button id="run-button" class="control-button">RUN</button>
+          <button id="interact-button" class="control-button interact">INTERACT</button>
+        </div>
+      </div>
+      <div id="loading">LOADING WHITECHAPEL…</div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
