@@ -64,7 +64,7 @@ export const createGossip = (scene: Scene, m: Materials, x: number, z: number, f
 // ---- Street people ----
 // A costermonger (fruit seller): a mustard jacket, flat cap, stout.
 export const createCostermonger = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, { name: "costermonger", coat: c(m.costerJacket), coatLength: "short", hat: "cap", moustache: true, skin: RUDDY_SKIN, size: 0.97, build: 1.15 }, x, z, facing);
+  createPerson(scene, { name: "costermonger", coat: c(m.costerJacket), coatLength: "short", hat: "cap", hatColour: new Color3(0.34, 0.29, 0.22), moustache: true, skin: RUDDY_SKIN, size: 0.97, build: 1.15 }, x, z, facing);
 
 // A constable on his rounds: dark blue tunic with brass buttons, and the tall helmet.
 export const createConstable = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>

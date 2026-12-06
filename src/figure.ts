@@ -47,7 +47,7 @@ const DEFAULT_TROUSERS = new Color3(0.14, 0.13, 0.13);
 const DEFAULT_HAIR = new Color3(0.16, 0.11, 0.08);
 const DEFAULT_SKIN = new Color3(0.78, 0.58, 0.46);
 const DEFAULT_EYES = new Color3(0.3, 0.2, 0.12);
-const EYE_WHITE = new Color3(0.88, 0.86, 0.82);
+const EYE_WHITE = new Color3(0.8, 0.76, 0.7);
 const PUPIL = new Color3(0.03, 0.03, 0.03);
 
 // Bones: their pivot points when standing (in metres, the person standing at the origin, facing +z).
@@ -271,7 +271,7 @@ export function buildFigure(scene: Scene, look: FigureLook) {
     m.position.set(x, y, z); m.scaling.set(sx, sy, sz); m.rotation.x = rx;
     return finish(m, colour, bone);
   };
-  const cap = (bone: BoneName, colour: Color3, x: number, y: number, z: number, d: number, slice: number, sx = 1, sy = 1, sz = 1, rx = 0, seg = 12) => {
+  const cap = (bone: BoneName, colour: Color3 | ((p: Vector3) => Color3), x: number, y: number, z: number, d: number, slice: number, sx = 1, sy = 1, sz = 1, rx = 0, seg = 12) => {
     const m = MeshBuilder.CreateSphere("part", { diameter: d, segments: seg, slice, sideOrientation: Mesh.DOUBLESIDE }, scene);
     m.position.set(x, y, z); m.scaling.set(sx, sy, sz); m.rotation.x = rx;
     return finish(m, colour, bone);
@@ -388,7 +388,7 @@ export function buildFigure(scene: Scene, look: FigureLook) {
     c = c.scale(1 - 0.45 * bump(x, lipY + 0.0005, 0.02, 0.0018) * front);
     // Shadows: eye sockets and the lid crease, nostrils, under the nose, beside the nose, under the lower lip and jaw.
     let dark = 0;
-    dark += 0.2 * bump(Math.abs(x) - EYE_X, y - 0.02, 0.022, 0.016) * front;
+    dark += 0.12 * bump(Math.abs(x) - EYE_X, y - 0.02, 0.022, 0.016) * front;
     dark += 0.5 * bump(Math.abs(x) - 0.011, y + 0.043, 0.005, 0.0035) * front;
     dark += 0.12 * bump(x, y + 0.05, 0.012, 0.005) * front;
     dark += 0.1 * bump(Math.abs(x) - 0.024, y + 0.052, 0.006, 0.016) * front;
@@ -421,19 +421,29 @@ export function buildFigure(scene: Scene, look: FigureLook) {
     ball("head", darker(skin, 0.8), s * 0.1, H - 0.006, -0.002, 0.026, 0.3, 1, 0.5, 6);     // inside of the ear
     // Eye: a round eyeball sunk in its socket (the skin around it shapes the opening), iris, pupil, a glint,
     // an upper lid that blinks, and a thin lower lid.
-    const ex = s * EYE_X, ey = EYE_Y, ez = skinZ(ex, ey) - 0.0085;
+    const ex = s * EYE_X, ey = EYE_Y, ez = skinZ(ex, ey) - 0.0095;
     eyeCentres.push(new Vector3(ex, ey, ez));
-    // The white of the eye is shaded: brightest in front, greyer and a little pink towards the corners.
-    const eyeWhite = (p: Vector3) => {
-      const f = Math.max(0, (p.z - ez) / 0.015);
-      return Color3.Lerp(new Color3(0.62, 0.5, 0.48), EYE_WHITE, smooth(0.2, 0.95, f));
+    // The eyeball is painted: the iris and pupil curve with the eye (no flat sticker). The iris has a darker
+    // rim and fine rays, the white is soft and warm, greyer and a little pink towards the corners.
+    const irisColour = look.eyes ?? DEFAULT_EYES;
+    const eyeball = (p: Vector3) => {
+      const d = p.subtract(new Vector3(ex, ey - 0.0008, ez)).normalize();
+      const a = Math.acos(Math.max(-1, Math.min(1, d.z))); // angle from straight ahead
+      const white = Color3.Lerp(new Color3(0.6, 0.48, 0.45), EYE_WHITE, smooth(1.5, 0.6, a));
+      const rays = 0.85 + 0.15 * Math.sin(Math.atan2(d.y, d.x) * 14);
+      let iris = irisColour.scale(rays * (1.15 - 0.55 * smooth(0.48, 0.66, a))); // lighter inside, dark rim
+      iris = Color3.Lerp(PUPIL, iris, smooth(0.2, 0.27, a));                    // the pupil
+      return Color3.Lerp(iris, white, smooth(0.66, 0.73, a));
     };
-    ball("head", eyeWhite, ex, ey, ez, 0.03, 1, 1, 1, 14);
-    ball("head", look.eyes ?? DEFAULT_EYES, ex, ey - 0.001, ez + 0.0132, 0.0158, 1, 1, 0.32, 10);
-    ball("head", PUPIL, ex, ey - 0.001, ez + 0.0148, 0.0064, 1, 1, 0.3, 8);
-    ball("head", new Color3(1, 1, 1), ex + 0.003, ey + 0.003, ez + 0.0153, 0.0028, 1, 1, 0.4, 4); // glint
-    cap(s < 0 ? "lidL" : "lidR", darker(skin, 0.94), ex, ey, ez, 0.0335, 0.5, 1, 1, 1, -0.22, 14); // upper lid
-    cap("head", darker(skin, 0.92), ex, ey, ez, 0.0325, 0.5, 1, 1, 1, Math.PI + 0.6, 12);         // lower lid
+    ball("head", eyeball, ex, ey, ez, 0.03, 1, 1, 1, 24);
+    ball("head", new Color3(0.95, 0.95, 0.92), ex + 0.0028, ey + 0.0028, ez + 0.0146, 0.0022, 1, 1, 0.4, 4); // glint
+    // Lids, with a dark lash line along the edge of the upper lid (and a softer one below).
+    const lid = (rx: number, lash: number) => (p: Vector3) => {
+      const along = (p.y - ey) * Math.cos(rx) + (p.z - ez) * Math.sin(rx); // distance from the lid's edge
+      return Color3.Lerp(new Color3(0.09, 0.07, 0.06), darker(skin, 0.93), 1 - lash * (1 - smooth(0.0006, 0.0035, Math.abs(along))));
+    };
+    cap(s < 0 ? "lidL" : "lidR", lid(-0.3, 0.92), ex, ey, ez, 0.0335, 0.5, 1, 1, 1, -0.3, 16); // upper lid
+    cap("head", lid(Math.PI + 0.62, 0.45), ex, ey, ez, 0.0325, 0.5, 1, 1, 1, Math.PI + 0.62, 14); // lower lid
     // Brow: one tapered stroke lying on the brow ridge, arched, thinning towards the outer end.
     const thick = woman ? 0.0022 : 0.0034;
     const path: Vector3[] = [];
@@ -492,22 +502,65 @@ export function buildFigure(scene: Scene, look: FigureLook) {
       ball("head", hair.scale(0.8), 0, H + 0.05, -0.098, 0.07, 1.25, 0.25, 0.6, 8); // where the bun is pinned
     }
   }
-  // Hat
+  // ---- Hat: turned profiles that fit the head (oval, a little longer front to back), with brims that roll up
+  // at the sides, a band, and the right finish (silk sheen, felt, tweed, helmet). Heights are above the head centre.
   const hc = look.hatColour ?? new Color3(0.1, 0.1, 0.11);
+  const FIT = 1.14; // the hat is this much longer front to back than across
+  const hatShape = (colour: Color3 | ((p: Vector3) => Color3), outline: [number, number][], curl = 0, droop = 0, from = 0.1) => {
+    const m = MeshBuilder.CreateLathe("part", { shape: outline.map(([r, y]) => new Vector3(r, H + y, 0)), tessellation: 36, sideOrientation: Mesh.DOUBLESIDE }, scene);
+    if (curl || droop) {
+      const pos = m.getVerticesData(VertexBuffer.PositionKind)!;
+      for (let i = 0; i < pos.length; i += 3) {
+        const x = pos[i], z = pos[i + 2], r = Math.hypot(x, z);
+        if (r <= from) continue;
+        const t = Math.min(1, (r - from) / 0.05);
+        pos[i + 1] += curl * t * t * (x / r) ** 2 - droop * t * (z / r) ** 2; // sides roll up, front and back dip
+      }
+      const nrm = new Float32Array(pos.length);
+      VertexData.ComputeNormals(pos, m.getIndices()!, nrm);
+      m.setVerticesData(VertexBuffer.PositionKind, pos);
+      m.setVerticesData(VertexBuffer.NormalKind, nrm);
+    }
+    m.scaling.z = FIT;
+    return finish(m, colour, "head");
+  };
+  const angle = (p: Vector3) => Math.atan2(p.x, p.z / FIT);
   if (look.hat === "top") {
-    disc("head", hc, 0, H + 0.11, 0, 0.34, 0.015);
-    disc("head", hc, 0, H + 0.21, 0, 0.215, 0.2, 0.225);
-    disc("head", darker(hc, 1.6), 0, H + 0.135, 0, 0.218, 0.03);
+    // Silk top hat: a slightly waisted crown that flares at the top, with two soft vertical sheens.
+    const silk = (p: Vector3) => {
+      const a = angle(p), sheen = Math.exp(-((Math.abs(a) - 0.95) ** 2) / 0.04) * smooth(H + 0.09, H + 0.12, p.y);
+      return Color3.Lerp(hc, new Color3(0.42, 0.42, 0.46), 0.3 * sheen);
+    };
+    hatShape(silk, [[0.094, 0.07], [0.148, 0.071], [0.16, 0.076], [0.157, 0.082], [0.146, 0.083], [0.1, 0.08],
+      [0.096, 0.083], [0.093, 0.12], [0.092, 0.17], [0.095, 0.222], [0.1, 0.252], [0.099, 0.26], [0.085, 0.263], [0, 0.264]], 0.02);
+    hatShape(darker(hc, 0.55), [[0.0968, 0.083], [0.0955, 0.117], [0.094, 0.118]]); // band
+    ball("head", darker(hc, 0.55), -0.096, H + 0.098, 0.0, 0.03, 0.35, 0.9, 1, 8);     // band bow
   } else if (look.hat === "bowler") {
-    disc("head", hc, 0, H + 0.1, 0, 0.32, 0.015);
-    cap("head", hc, 0, H + 0.1, 0, 0.25, 0.5, 1, 0.95, 1);
+    // Felt bowler: a round dome, a narrow rolled brim, a band, and a soft sheen on the crown.
+    const felt = (p: Vector3) => Color3.Lerp(hc, new Color3(0.4, 0.38, 0.36), 0.18 * bump(p.y - (H + 0.2), angle(p) + 0.5, 0.04, 0.9));
+    hatShape(felt, [[0.094, 0.068], [0.13, 0.069], [0.142, 0.074], [0.14, 0.08], [0.128, 0.081], [0.1, 0.078],
+      [0.098, 0.082], [0.1, 0.11], [0.098, 0.145], [0.089, 0.175], [0.071, 0.197], [0.04, 0.21], [0, 0.213]], 0.024);
+    hatShape(darker(hc, 0.6), [[0.1015, 0.081], [0.1015, 0.098], [0.1, 0.099]]); // band
   } else if (look.hat === "cap") {
-    ball("head", hc, 0, H + 0.1, 0.01, 0.285, 1, 0.38, 1.06, 12);
-    block("head", darker(hc, 0.85), 0, H + 0.085, 0.14, 0.19, 0.014, 0.1, 0.15);
+    // Flat cloth cap in tweed: a soft crown pulled forward over a short stiff peak, with a button on top.
+    const tweed = (p: Vector3) => hc.scale(0.86 + 0.07 * Math.sin(p.x * 520 + p.z * 90) + 0.07 * Math.sin(p.z * 470 - p.y * 300));
+    hatShape(tweed, [[0.095, 0.066], [0.098, 0.084], [0.097, 0.09]]);                       // headband
+    ball("head", tweed, 0, H + 0.098, 0.018, 0.25, 0.83, 0.34, 0.98, 18, 0.13);             // crown
+    ball("head", darker(hc, 0.85), 0, H + 0.067, 0.09, 0.19, 1, 0.07, 0.55, 14, 0.2);      // peak
+    ball("head", darker(hc, 0.8), 0, H + 0.142, 0.01, 0.018, 1, 0.5, 1, 6);                 // button
   } else if (look.hat === "helmet") {
-    disc("head", hc, 0, H + 0.085, 0, 0.29, 0.012);
-    turned("head", hc, [[0.13, H + 0.085], [0.137, H + 0.15], [0.12, H + 0.23], [0.08, H + 0.3], [0.03, H + 0.33], [0, H + 0.335]], 1.08, 16);
-    ball("head", new Color3(0.75, 0.75, 0.78), 0, H + 0.2, 0.135, 0.05, 1, 1.2, 0.4, 8);
+    // Constable's helmet: a tall dome with a small rim (dipping at front and back), a top knob and the star badge.
+    hatShape(hc, [[0.096, 0.07], [0.128, 0.064], [0.134, 0.069], [0.102, 0.077],
+      [0.1, 0.085], [0.104, 0.14], [0.1, 0.2], [0.087, 0.25], [0.062, 0.29], [0.036, 0.31], [0.02, 0.316], [0, 0.318]], 0, 0.014, 0.098);
+    hatShape(darker(hc, 0.7), [[0.1045, 0.12], [0.1045, 0.14], [0.103, 0.141]]); // band
+    const metal = new Color3(0.72, 0.72, 0.76);
+    disc("head", hc, 0, H + 0.322, 0, 0.034, 0.012, 0.03);
+    ball("head", metal, 0, H + 0.333, 0, 0.022, 1, 0.8, 1, 8);                       // top knob
+    // Star badge: eight points made of four crossed bars, a small boss in the middle, and a crown above.
+    const bz = 0.103 * FIT - 0.001;
+    for (let k = 0; k < 4; k++) block("head", metal, 0, H + 0.185, bz, 0.007, 0.042, 0.004, 0, 0, (k * Math.PI) / 4);
+    ball("head", darker(metal, 0.8), 0, H + 0.185, bz + 0.002, 0.016, 1, 1, 0.3, 8);
+    ball("head", metal, 0, H + 0.214, bz - 0.003, 0.016, 1, 0.6, 0.35, 6);
   }
 
   // ---- Join everything into one mesh, and build the skeleton ----
