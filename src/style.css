@@ -40,6 +40,8 @@ html, body, #game-root { margin: 0; width: 100%; height: 100%; height: 100dvh; o
 #chapter-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7; width: min(520px, calc(100% - 32px)); padding: 28px 30px; text-align: center; background: rgba(14,17,23,.97); border: 1px solid rgba(198,155,88,.8); border-radius: 8px; box-shadow: 0 16px 60px rgba(0,0,0,.6); }
 #chapter-title { font-family: Georgia, serif; font-size: 26px; letter-spacing: .08em; color: #e2c48f; margin-bottom: 14px; }
 #chapter-text { font-family: Georgia, serif; font-size: 15px; line-height: 1.55; color: #ddd3c4; }
+#chapter-list { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(198,155,88,.35); font-family: Georgia, serif; font-size: 13px; line-height: 1.5; color: #c9b796; }
+#chapter-card { max-height: calc(100% - 24px); overflow-y: auto; }
 #chapter-continue { margin-top: 20px; background: #b48a50; color: #17191d; border: 0; padding: 10px 18px; border-radius: 4px; font-weight: 800; letter-spacing: .1em; font-size: 10px; cursor: pointer; }
 .card-open #hint, .card-open #mobile-controls { visibility: hidden; }
 .journal-buttons { display: flex; justify-content: space-between; align-items: end; gap: 12px; }
@@ -94,6 +96,7 @@ html, body, #game-root { margin: 0; width: 100%; height: 100%; height: 100dvh; o
   #chapter-card { padding: 16px 18px; }
   #chapter-title { font-size: 19px; margin-bottom: 8px; }
   #chapter-text { font-size: 13px; }
+  #chapter-list { font-size: 11.5px; line-height: 1.4; margin-top: 8px; padding-top: 8px; }
   #chapter-continue { margin-top: 12px; }
   .choice-button { font-size: 13px; padding: 9px 12px; }
   #journal-decisions { font-size: 12px; }

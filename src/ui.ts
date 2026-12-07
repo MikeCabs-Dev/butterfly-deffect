@@ -150,9 +150,13 @@ export function onJournalClose(callback: () => void) { el("close-journal").addEv
 
 // The card shown at the end of a chapter.
 const chapterCard = el("chapter-card");
-export function showChapterCard(title: string, text: string) {
+// list = optional short lines shown under the text (the mission's decisions).
+export function showChapterCard(title: string, text: string, list: string[] = []) {
   el("chapter-title").textContent = title;
   el("chapter-text").textContent = text;
+  const listBox = el("chapter-list");
+  listBox.replaceChildren(...list.map(line => { const li = document.createElement("li"); li.textContent = line; return li; }));
+  listBox.classList.toggle("hidden", list.length === 0);
   chapterCard.classList.remove("hidden");
   document.body.classList.add("card-open"); // hides the hint and phone buttons behind it (see style.css)
 }

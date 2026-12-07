@@ -318,3 +318,182 @@ export function buildLanternAndOar(scene: Scene, materials: Materials) {
     watermanSpot: pub.at(-1.15, -2.05)   // by the table near the door
   };
 }
+
+// The house on Commercial Street (chapter three), downstairs: the servants' kitchen, 9 m × 5.5 m, with a stone
+// floor. You come in by the servants' door on the south wall; the back stairs door (east wall) goes up to the
+// room at the top (0.9 task 3). A big range on the north wall, a scrubbed table in the middle with a tray laid
+// ready to go up, copper pans, a dresser, a stone sink, and the bell board by the stairs.
+export function buildHouseKitchen(scene: Scene, materials: Materials) {
+  const kitchen = buildRoom(scene, materials, {
+    name: "house kitchen",
+    location: "COMMERCIAL STREET · THE SERVANTS' KITCHEN · 1888",
+    origin: { x: 150, z: 100 },
+    width: 9, depth: 5.5, height: 2.9,
+    floor: materials.pavement, walls: materials.plaster, ceiling: materials.ceiling,
+    skirting: ["north", "west"],
+    doors: [
+      { side: "south", along: -3.0, material: materials.dark, arriveDistance: 2.4 }, // the servants' door
+      { side: "east", along: 1.4, material: materials.wood, arriveDistance: 2.4 }     // the back stairs
+    ],
+    lamps: [{ x: 0.3, z: -0.2, intensity: 0.7 }],
+    ambient: 0.3,
+    furnish: ({ box, block, add, at, materials: m, halfWidth: W, halfDepth: D, height: H }) => {
+      // The range: a black iron stove set into a brick chimney breast, its firebox glowing, a kettle on top.
+      box("chimney breast", -1.6, H / 2, D - 0.3, 2.4, H, 0.6, m.brick);
+      box("range", -1.6, 0.45, D - 0.85, 1.8, 0.9, 0.6, m.soot);
+      box("range top", -1.6, 0.92, D - 0.85, 1.9, 0.05, 0.65, m.dark);
+      box("firebox", -1.6, 0.42, D - 1.16, 0.45, 0.3, 0.02, m.lamp);
+      for (const x of [-2.25, -0.95]) box("oven door", x, 0.45, D - 1.16, 0.45, 0.45, 0.03, m.dark);
+      for (const x of [-2.25, -0.95]) box("oven handle", x + 0.15, 0.55, D - 1.19, 0.12, 0.03, 0.03, m.gold);
+      box("kettle", -1.1, 1.04, D - 0.85, 0.24, 0.2, 0.22, m.dark);
+      box("mantel", -1.6, 1.55, D - 0.62, 2.3, 0.07, 0.25, m.dark);
+      block(-2.85, -0.35, D - 1.2, D);
+      // Copper pans hanging from a rail on the north wall.
+      box("pan rail", 1.8, 1.9, D - 0.06, 2.2, 0.05, 0.05, m.dark);
+      for (let i = 0; i < 5; i++) {
+        const pan = MeshBuilder.CreateCylinder("copper pan", { height: 0.05, diameter: 0.26 + (i % 3) * 0.06, tessellation: 14 }, scene);
+        pan.position = at(0.95 + i * 0.42, D - 0.07).add(new Vector3(0, 1.62 - (i % 3) * 0.03, 0));
+        pan.rotation.x = Math.PI / 2; pan.material = m.gold; add(pan);
+      }
+      // The scrubbed table, with benches, and on it a tray laid ready to go up: a decanter and seven glasses.
+      box("table top", 0.3, 0.76, -0.3, 2.4, 0.07, 0.95, m.plaster);
+      for (const x of [-0.8, 1.4]) box("table legs", x, 0.37, -0.3, 0.1, 0.74, 0.8, m.wood);
+      block(-0.95, 1.55, -0.8, 0.2);
+      for (const z of [-1.05, 0.45]) box("bench", 0.3, 0.23, z, 2.0, 0.46, 0.3, m.wood, { solid: true });
+      box("silver tray", 0.75, 0.8, -0.35, 0.6, 0.02, 0.4, m.paper);
+      box("decanter", 0.6, 0.92, -0.35, 0.1, 0.22, 0.1, m.bottle);
+      for (let i = 0; i < 7; i++) box("glass", 0.78 + (i % 4) * 0.11, 0.86, -0.45 + Math.floor(i / 4) * 0.18, 0.05, 0.1, 0.05, m.shirt); // pale, polished
+      box("bread board", -0.4, 0.8, -0.2, 0.4, 0.03, 0.3, m.wood);
+      // A dresser of plates on the west wall.
+      box("dresser base", -W + 0.3, 0.45, 0.2, 0.55, 0.9, 1.8, m.wood);
+      box("dresser shelves", -W + 0.12, 1.55, 0.2, 0.22, 1.3, 1.8, m.dark);
+      for (let shelf = 0; shelf < 3; shelf++) {
+        for (let i = 0; i < 5; i++) box("plate", -W + 0.18, 1.12 + shelf * 0.4, -0.5 + i * 0.35, 0.03, 0.26, 0.26, m.paper);
+      }
+      block(-W, -W + 0.6, -0.7, 1.1);
+      // A stone sink with a pump, in the south-west corner.
+      box("sink", -W + 0.4, 0.7, -D + 0.7, 0.7, 0.25, 1.0, m.pavement);
+      box("sink stand", -W + 0.4, 0.3, -D + 0.7, 0.6, 0.6, 0.9, m.brick2);
+      box("pump", -W + 0.15, 1.05, -D + 0.6, 0.08, 0.5, 0.08, m.dark);
+      block(-W, -W + 0.8, -D, -D + 1.25);
+      // Servants' coats on hooks by the door.
+      box("coat hooks", -1.9, 1.7, -D + 0.04, 1.0, 0.06, 0.05, m.dark);
+      box("hanging coat", -2.15, 1.3, -D + 0.12, 0.38, 0.8, 0.12, m.overcoat);
+      box("hanging apron", -1.65, 1.35, -D + 0.1, 0.32, 0.7, 0.06, m.apron);
+      // The bell board by the stairs door: a row of bells on springs, each under a painted label.
+      box("bell board", W - 0.04, 2.2, -0.6, 0.05, 0.42, 1.9, m.dark);
+      for (let i = 0; i < 6; i++) {
+        box("bell label", W - 0.07, 2.32, -1.35 + i * 0.3, 0.02, 0.08, 0.22, m.paper);
+        box("bell", W - 0.12, 2.12, -1.35 + i * 0.3, 0.09, 0.1, 0.09, m.gold);
+      }
+    }
+  });
+  const servantsDoor = kitchen.doors[0], stairsDoor = kitchen.doors[1];
+  return {
+    area: kitchen.area,
+    entrance: servantsDoor.arrive, entranceFacing: servantsDoor.facing,
+    exitDoor: servantsDoor.use,
+    stairsDoor: stairsDoor.use,                                    // up to the room at the top (0.9 task 3)
+    fromUpstairs: stairsDoor.arrive, fromUpstairsFacing: stairsDoor.facing,
+    traySpot: kitchen.at(0.75, -1.45),   // stand at the south side of the table to look at the tray
+    bellSpot: kitchen.at(3.6, -0.6)      // in front of the bell board (the east wall is at 4.5)
+  };
+}
+
+// The house on Commercial Street, the room at the top (chapter three): where THE LEGACY meet. 8 m × 6 m, with
+// oxblood panelling. You come up the back stairs through the door on the west wall, and look straight down the
+// long table: six chairs, the high-backed chair at the head, and behind it the circle-and-line mark in brass.
+// Candles on the table, a low fire, one window (the lit one you saw from the passage), and the book on its stand
+// at the foot of the table. One dim lamp: the candles and the fire do the rest of the work, by their colour.
+export function buildTopRoom(scene: Scene, materials: Materials) {
+  const room = buildRoom(scene, materials, {
+    name: "top room",
+    location: "COMMERCIAL STREET · THE ROOM AT THE TOP · 1888",
+    origin: { x: 180, z: 100 },
+    width: 8, depth: 6, height: 2.8,
+    floor: materials.floorboards, walls: materials.pubWalls, ceiling: materials.ceiling,
+    skirting: ["north", "south", "east"],
+    doors: [{ side: "west", along: -1.8, material: materials.wood, arriveDistance: 2.2 }], // from the back stairs
+    lamps: [{ x: 0.3, z: 0.2, intensity: 0.6 }],
+    ambient: 0.26,
+    furnish: ({ box, block, add, at, materials: m, halfWidth: W, halfDepth: D, height: H }) => {
+      const tz = 0.2; // the table's middle line
+      // A worn rug under the table.
+      box("rug", 0.3, 0.005, tz, 5.0, 0.01, 2.6, m.quilt);
+      // The long table, polished, on two heavy trestles.
+      box("table top", 0.3, 0.76, tz, 3.6, 0.07, 1.1, m.wood);
+      for (const x of [-1.2, 1.8]) box("table trestle", x, 0.37, tz, 0.14, 0.74, 0.9, m.dark);
+      block(-1.5, 2.1, tz - 0.55, tz + 0.55);
+      // Six chairs, three down each side, pulled in.
+      for (const x of [-0.9, 0.3, 1.5]) {
+        for (const side of [-1, 1]) {
+          const z = tz + side * 0.82;
+          box("chair seat", x, 0.46, z, 0.46, 0.06, 0.44, m.dark);
+          box("chair legs", x, 0.22, z, 0.4, 0.44, 0.38, m.dark);
+          box("chair back", x, 0.85, z + side * 0.2, 0.46, 0.75, 0.05, m.dark);
+          block(x - 0.25, x + 0.25, z - 0.24, z + 0.24);
+        }
+      }
+      // The chair at the head: high-backed, carved, with a brass finial each side.
+      box("head chair seat", 2.55, 0.48, tz, 0.6, 0.08, 0.58, m.dark);
+      box("head chair legs", 2.55, 0.23, tz, 0.54, 0.46, 0.52, m.dark);
+      box("head chair back", 2.83, 1.1, tz, 0.07, 1.3, 0.62, m.dark);
+      for (const dz of [-0.3, 0.3]) box("head chair finial", 2.83, 1.8, tz + dz, 0.07, 0.1, 0.07, m.gold);
+      block(2.22, 2.9, tz - 0.32, tz + 0.32);
+      // Behind the head of the table, on the east wall: the circle crossed by a small line, in brass.
+      const ring = MeshBuilder.CreateTorus("the mark", { diameter: 0.9, thickness: 0.06, tessellation: 28 }, scene);
+      ring.position = at(W - 0.04, tz).add(new Vector3(0, 1.85, 0));
+      ring.rotation.z = Math.PI / 2; ring.material = m.gold; add(ring); // stood up, facing into the room
+      box("the mark's line", W - 0.04, 1.6, tz + 0.3, 0.05, 0.42, 0.06, m.gold).rotation.x = -0.6; // crossing the circle's lower edge
+      // Two candelabra down the table, three candles each.
+      for (const x of [-0.4, 1.0]) {
+        box("candelabrum stem", x, 0.92, tz, 0.05, 0.26, 0.05, m.gold);
+        box("candelabrum arms", x, 1.04, tz, 0.05, 0.04, 0.4, m.gold);
+        for (const dz of [-0.18, 0, 0.18]) {
+          box("candle", x, 1.14, tz + dz, 0.04, 0.16, 0.04, m.paper);
+          box("candle flame", x, 1.25, tz + dz, 0.025, 0.05, 0.025, m.lamp);
+        }
+      }
+      // Seven places laid: a blotter in front of each chair, and at the head.
+      for (const x of [-0.9, 0.3, 1.5]) for (const side of [-1, 1]) box("blotter", x, 0.8, tz + side * 0.36, 0.34, 0.01, 0.24, m.paper);
+      box("blotter", 2.0, 0.8, tz, 0.26, 0.01, 0.36, m.paper);
+      // The book on its stand at the foot of the table, open, sloping towards whoever stands at the foot to read it.
+      box("book stand post", -2.15, 0.5, tz, 0.08, 1.0, 0.08, m.dark);
+      box("book stand foot", -2.15, 0.03, tz, 0.45, 0.06, 0.45, m.dark);
+      box("book stand top", -2.15, 1.04, tz, 0.4, 0.04, 0.5, m.dark).rotation.z = 0.35;
+      box("the book", -2.12, 1.1, tz, 0.3, 0.06, 0.44, m.npc).rotation.z = 0.35;
+      box("the book's pages", -2.11, 1.135, tz, 0.26, 0.02, 0.4, m.paper).rotation.z = 0.35;
+      block(-2.4, -1.9, tz - 0.25, tz + 0.25);
+      // The one lit window, on the north wall, with heavy curtains.
+      box("window", 0.6, 1.5, D - 0.02, 1.0, 1.3, 0.03, m.window);
+      box("window bars", 0.6, 1.5, D - 0.04, 0.04, 1.3, 0.02, m.dark);
+      box("window bars", 0.6, 1.5, D - 0.04, 1.0, 0.04, 0.02, m.dark);
+      for (const x of [-0.05, 1.25]) box("curtain", x, 1.4, D - 0.08, 0.4, 2.2, 0.06, m.npc);
+      box("curtain rail", 0.6, 2.55, D - 0.08, 1.8, 0.05, 0.05, m.gold);
+      // A low fire in the grate on the south wall.
+      box("fireplace", -0.6, 0.6, -D + 0.2, 1.4, 1.2, 0.4, m.dark);
+      box("hearth", -0.6, 0.35, -D + 0.41, 0.75, 0.55, 0.04, m.soot);
+      box("coals", -0.6, 0.12, -D + 0.5, 0.55, 0.08, 0.25, m.lamp);
+      box("flame", -0.55, 0.26, -D + 0.5, 0.25, 0.2, 0.05, m.lamp);
+      box("mantel", -0.6, 1.24, -D + 0.25, 1.6, 0.08, 0.5, m.dark);
+      box("mantel clock", -0.6, 1.4, -D + 0.25, 0.22, 0.26, 0.12, m.gold);
+      block(-1.4, 0.2, -D, -D + 0.75);
+      // A sideboard on the south wall, east of the fire, with the decanter's empty place.
+      box("sideboard", 2.4, 0.45, -D + 0.3, 1.8, 0.9, 0.5, m.wood, { solid: true });
+      box("sideboard top", 2.4, 0.92, -D + 0.3, 1.9, 0.04, 0.55, m.dark);
+      // A tall cabinet in the north-west corner, locked.
+      box("cabinet", -W + 0.4, 1.0, D - 0.4, 0.7, 2.0, 0.6, m.dark, { solid: true });
+      box("cabinet lock", -W + 0.78, 1.1, D - 0.4, 0.03, 0.08, 0.06, m.gold);
+    }
+  });
+  const stairsDoor = room.doors[0];
+  return {
+    area: room.area,
+    entrance: stairsDoor.arrive, entranceFacing: stairsDoor.facing,
+    exitDoor: stairsDoor.use,                // back down the stairs to the kitchen
+    bookSpot: room.at(-2.75, 0.2),           // stand at the book stand, facing up the table (0.9 task 4)
+    headOfTable: room.at(2.55, 0.2),         // the chair at the head (who's waiting, 0.9 task 5)
+    markSpot: room.at(3.2, -0.9),            // stand by the head of the table to look at the mark
+    at: room.at
+  };
+}

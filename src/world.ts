@@ -95,23 +95,33 @@ export function buildStreet(scene: Scene, materials: Materials) {
     }
     for (const x of [-7, -3.5, 0, 3.5, 7]) box("barricade post", x, 0.6, z, 0.14, 1.2, 0.14, materials.dark);
   }
+  // The top one has a gate too (chapter three), into the passage through to Commercial Street.
   const GATE: [number, number] = [-3.5, 0];
+  const PASSAGE: [number, number] = [0, 3.5];
   makeBarricade(-STREET_END, GATE);
-  makeBarricade(STREET_END);
-  // Two taller posts and a board over the gate, carrying the sign (the sign itself is painted with the shop signs).
-  for (const x of GATE) box("gate post", x, 1.05, -STREET_END, 0.16, 2.1, 0.16, materials.dark);
-  box("gate board", (GATE[0] + GATE[1]) / 2, 1.85, -STREET_END, GATE[1] - GATE[0] + 0.2, 0.46, 0.08, materials.dark);
-  // The gate: two planks on a hinge at the left post. It isn't merged with the rest, because it swings open.
-  const gate = new TransformNode("river gate", scene);
-  gate.position.set(GATE[0], 0, -STREET_END);
-  for (const [y, m] of [[0.95, materials.dark], [0.5, materials.plaster]] as const) {
-    const plank = MeshBuilder.CreateBox("gate plank", { width: GATE[1] - GATE[0] - 0.16, height: 0.22, depth: 0.08 }, scene);
-    plank.position.set((GATE[1] - GATE[0]) / 2, y, 0.02); plank.material = m; plank.parent = gate;
+  makeBarricade(STREET_END, PASSAGE);
+  // A gate between two posts: two taller posts and a board carrying the sign (the sign itself is painted with
+  // the shop signs), and two planks on a hinge at the left post. The planks aren't merged with the rest,
+  // because they swing open. open: swung back away from the street.
+  function makeGate(name: string, gap: [number, number], z: number) {
+    for (const x of gap) box("gate post", x, 1.05, z, 0.16, 2.1, 0.16, materials.dark);
+    box("gate board", (gap[0] + gap[1]) / 2, 1.85, z, gap[1] - gap[0] + 0.2, 0.46, 0.08, materials.dark);
+    const toStreet = z < 0 ? 1 : -1; // the side facing the street
+    const hinge = new TransformNode(name, scene);
+    hinge.position.set(gap[0], 0, z);
+    for (const [y, m] of [[0.95, materials.dark], [0.5, materials.plaster]] as const) {
+      const plank = MeshBuilder.CreateBox("gate plank", { width: gap[1] - gap[0] - 0.16, height: 0.22, depth: 0.08 }, scene);
+      plank.position.set((gap[1] - gap[0]) / 2, y, 0.02 * toStreet); plank.material = m; plank.parent = hinge;
+    }
+    const brace = MeshBuilder.CreateBox("gate brace", { width: 0.1, height: 0.6, depth: 0.06 }, scene);
+    brace.position.set((gap[1] - gap[0]) / 2, 0.72, 0.07 * toStreet); brace.rotation.z = 1.1; brace.material = materials.dark; brace.parent = hinge;
+    return { node: hinge, setOpen: (open: boolean) => { hinge.rotation.y = open ? 1.75 * toStreet : 0; } };
   }
-  const brace = MeshBuilder.CreateBox("gate brace", { width: 0.1, height: 0.6, depth: 0.06 }, scene);
-  brace.position.set((GATE[1] - GATE[0]) / 2, 0.72, 0.07); brace.rotation.z = 1.1; brace.material = materials.dark; brace.parent = gate;
-  // open: swung back away from the street (towards the river).
-  const setRiverGate = (open: boolean) => { gate.rotation.y = open ? 1.75 : 0; };
+  const river = makeGate("river gate", GATE, -STREET_END);
+  const passage = makeGate("passage gate", PASSAGE, STREET_END);
+  const gate = river.node;
+  const setRiverGate = river.setOpen;
+  const setPassageGate = passage.setOpen;
 
   // Street lamps (on the pavements, arm pointing over the road). Each glows, and casts a warm pool of light.
   const lampLights: Light[] = [];
@@ -173,14 +183,15 @@ export function buildStreet(scene: Scene, materials: Materials) {
     ambient: 0.52, // dusk: dim enough for the gas lamps to show
     sun: true,
     lights: lampLights,
-    nodes: [...merged, ...halos, gate]
+    nodes: [...merged, ...halos, gate, passage.node]
   };
   // Doors you can go through (the middle of each building's front).
   const gazetteDoor = new Vector3(FRONT_X, 0, 13);     // newspaper office, right side
   const lodgingDoor = new Vector3(-FRONT_X, 0, 0);     // lodging house, left side
   const redLionDoor = new Vector3(-FRONT_X, 0, -13);   // the Red Lion, left side
   const riverGate = new Vector3((GATE[0] + GATE[1]) / 2, 0, -STREET_END); // the gate to the river stairs
-  return { area, plaquePosition, gazetteDoor, lodgingDoor, redLionDoor, riverGate, setRiverGate };
+  const passageGate = new Vector3((PASSAGE[0] + PASSAGE[1]) / 2, 0, STREET_END); // the passage to Commercial Street (chapter three)
+  return { area, plaquePosition, gazetteDoor, lodgingDoor, redLionDoor, riverGate, setRiverGate, passageGate, setPassageGate };
 }
 
 // The painted shop signs. All six are drawn on one picture (one row each), so together they cost
@@ -242,6 +253,21 @@ function addSigns(scene: Scene, staticMeshes: Mesh[]) {
   river.position.set(-1.75, 1.85, -STREET_END + 0.05);
   river.material = material;
   staticMeshes.push(river);
+
+  // And the last row: the sign over the passage gate in the top barricade, facing down the street.
+  const row2 = SIGNS.length + 1, top2 = row2 * ROW;
+  ctx.fillStyle = "#2b2622"; ctx.fillRect(0, top2, 1024, ROW);
+  ctx.strokeStyle = "#d8c9a6"; ctx.lineWidth = 4; ctx.strokeRect(10, top2 + 10, 1004, ROW - 20);
+  ctx.fillStyle = "#d8c9a6"; ctx.font = `bold 50px Georgia, "Times New Roman", serif`;
+  ctx.fillText("PASSAGE · TO COMMERCIAL STREET", 512, top2 + ROW / 2 + 4);
+  texture.update();
+  const passage = MeshBuilder.CreatePlane("passage sign", { width: 3.4, height: 0.38 }, scene);
+  const uvs2 = passage.getVerticesData(VertexBuffer.UVKind)!;
+  for (let k = 1; k < uvs2.length; k += 2) uvs2[k] = uvs2[k] > 0.5 ? 1 - row2 / 8 : 1 - (row2 + 1) / 8;
+  passage.setVerticesData(VertexBuffer.UVKind, uvs2);
+  passage.position.set(1.75, 1.85, STREET_END - 0.05); // a plane faces -z already: down the street
+  passage.material = material;
+  staticMeshes.push(passage);
 }
 
 // Joins meshes that share a material into a single mesh. They look exactly the same, but draw much faster.

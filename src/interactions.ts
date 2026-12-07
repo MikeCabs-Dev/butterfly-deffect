@@ -33,7 +33,7 @@ export type Interactable = {
   repeatPages?: (s: StoryView) => string[]; // what they say if you talk again afterwards
   available?: (s: StoryView) => boolean;    // false = not there at all (no marker, can't interact)
   ready?: (s: StoryView) => boolean;        // false = not yet: notReadyPages are shown and nothing is recorded
-  notReadyPages?: string[];
+  notReadyPages?: string[] | ((s: StoryView) => string[]);
   notReadyRecords?: string;    // reading the "not yet" pages to the end records this id (e.g. a first chat that counts as talking)
   action?: () => void;         // done every time after the last page (e.g. go through a door)
   clue?: string | ((s: StoryView) => string | undefined); // written in the journal the first time (can depend on the story)
@@ -91,7 +91,7 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
     pickedClues = []; // a fresh conversation (also for doors, which finish straight away)
     notYet = !!item.ready && !item.ready(s);
     // Talking again to someone you've already finished with gives their shorter "repeat" lines.
-    const pages = notYet ? item.notReadyPages ?? []
+    const pages = notYet ? (typeof item.notReadyPages === "function" ? item.notReadyPages(s) : item.notReadyPages ?? [])
       : item.done && item.repeatPages ? item.repeatPages(s)
       : typeof item.pages === "function" ? item.pages(s) : item.pages;
     if (pages.length === 0) { if (!notYet) finish(item); return; } // nothing to read: act straight away

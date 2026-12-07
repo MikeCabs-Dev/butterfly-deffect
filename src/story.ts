@@ -69,16 +69,42 @@ export const OBJECTIVES: Objective[] = [
       : "Find Ada in the cabin of the Mary Ellen, the barge with the cabin. Make sure nobody is watching.",
     isComplete: (p) => p.finished.has("ada")
   },
+  // ---- Chapter three: the book of names ----
   {
-    // The end of what's built: depends on where you sent Ada.
-    text: (p) => `To be continued in chapter three. ${ADA_WHERE[p.choices.get("ada") ?? ""] ?? ""}`.trim(),
+    // Who can show you the way into the house depends on where you sent Ada.
+    text: (p) => `Find a way into the house on Commercial Street, where Ada saw THE LEGACY at their table. ${WAY_IN_HINT[p.choices.get("ada") ?? ""] ?? ""}`.trim(),
+    isComplete: (p) => hasWayIn(viewOf(p))
+  },
+  {
+    text: "Get into the house on Commercial Street by the servants' door, through the passage at the top of the street. Go tonight, before they move the book.",
+    isComplete: (p) => p.finished.has("house-door")
+  },
+  {
+    text: "Find the room at the top of the house, where THE LEGACY meet. The back stairs are by the bells.",
+    isComplete: (p) => p.finished.has("back-stairs")
+  },
+  {
+    // The end of what's built so far (reading the book comes in 0.9 task 4).
+    text: "The book of names is on its stand at the foot of the table. Read it, before anyone comes.",
+    isComplete: (p) => p.finished.has("the-book")
+  },
+  {
+    // If the watcher didn't see you, someone is coming up the stairs; if he did, he is waiting for your choice.
+    text: (p) => viewOf(p).choice("seen") === "yes"
+      ? "You've read the book of names. He is waiting for you to decide what to do with it."
+      : "Footsteps on the back stairs! Decide what to do with the book, quickly.",
+    isComplete: (p) => p.finished.has("book-fate")
+  },
+  {
+    // The first mission is over: the last objective, never completed.
+    text: "The Missing Witness is over. Walk Whitechapel as long as you like; your decisions are in the journal.",
     isComplete: () => false
   }
 ];
-const ADA_WHERE: Record<string, string> = {
-  nell: "Ada is with Nell, near the match works.",
-  hale: "Ada has gone down the river with Hale, to Gravesend.",
-  police: "Ada is with the police at Leman Street."
+const WAY_IN_HINT: Record<string, string> = {
+  nell: "Ada used to clean there. She's with Nell, at her lamp.",
+  hale: "Ada has gone down the river with Hale. Maybe he sent word: Pip hears everything on the quay.",
+  police: "The constable who took Ada to the station may know what she told them."
 };
 const isHonest = (p: Progress) => p.choices.get("clerk") === "honest";
 const viewOf = (p: Progress): StoryView => ({ choice: (id) => p.choices.get(id), has: (id) => p.finished.has(id) });
@@ -103,10 +129,46 @@ const pipOffersHelp = (s: StoryView) => s.has("mudlark") && !s.has("ada") && !s.
 // Hale keeps him busy for good once asked (Pip only for a while: see watcher.ts).
 export const haleDistracting = (s: StoryView) => s.has("hale-distract") && haleAtRiver(s);
 
+// ---- Chapter three: the way into the house on Commercial Street ----
+// Nell ending: Ada gives you her key ("ada-key"). Hale ending: Pip has Hale's message ("pip-message").
+// Police ending: the constable gives you the address ("constable-address"). Each is offered once, then that
+// person goes back to their usual lines.
+const adaHasKey = (s: StoryView) => s.choice("ada") === "nell" && s.has("ada") && !s.has("ada-key");
+const pipHasMessage = (s: StoryView) => s.choice("ada") === "hale" && s.has("ada") && !s.has("pip-message");
+const constableHasAddress = (s: StoryView) => s.choice("ada") === "police" && s.has("ada") && !s.has("constable-address");
+export const hasWayIn = (s: StoryView) => s.has("ada-key") || s.has("pip-message") || s.has("constable-address");
+
 // ---- After Ada: what people say once chapter two has ended (null = nothing new, use their usual lines) ----
 // Depends on where you sent her (choice "ada": nell / hale / police) and whether the watcher saw you ("seen").
 const adaWent = (s: StoryView) => s.has("ada") ? s.choice("ada") : undefined;
 const watcherSawYou = (s: StoryView) => s.choice("seen") === "yes";
+
+// The book of names (chapter three): Ada's own entry, written by where you sent her. Each version is in fresh
+// ink: the book has changed tonight, because of what you did.
+function adaEntry(s: StoryView): string[] {
+  const line = "And then, in ink fresher than the rest: \"Ada Finch, 15, match girl, Bryant & May.\"";
+  switch (s.choice("ada")) {
+    case "nell": return [
+      `${line} The whole line has been struck through, hard enough to tear the paper.`,
+      "In the margin, in another hand: \"Gone to ground among her own. Not worth the noise.\" They've let her go. For now."
+    ];
+    case "hale": return [
+      `${line} The date beside it has been scratched out, and written again further on: \"Gravesend. April 1889.\"`,
+      "They know where Hale took her. They're only waiting."
+    ];
+    case "police": return [
+      `${line} Where every other name has a date, hers has none. The space is empty, as if someone is still deciding.`,
+      "Beside it, very small, in pencil: \"Leman Street. Our friend will advise.\" The police station. Orders from above."
+    ];
+    default: return [`${line} No date beside it yet.`];
+  }
+}
+// The short version of Ada's entry, for the journal and for reading the book again.
+const ADA_ENTRY_CLUE: Record<string, string> = {
+  nell: "Ada's entry is struck through: \"Gone to ground among her own. Not worth the noise.\"",
+  hale: "Ada's date is rewritten: \"Gravesend. April 1889.\" They know where Hale took her.",
+  police: "Ada's entry has no date, only \"Leman Street. Our friend will advise.\""
+};
 function afterAda(who: string, s: StoryView): string[] | null {
   const went = adaWent(s);
   if (!went) return null;
@@ -117,7 +179,9 @@ function afterAda(who: string, s: StoryView): string[] | null {
       hale: ["\"Gone down the river with that Mr. Hale, to the sea?\" Nell looks at the fog for a long time. \"I hope he's kind to her.\""],
       police: ["\"The police?\" Nell's face falls. \"Ada never trusted the police. I hope you're right, mister. I hope you're right.\""]
     }[went] ?? null;
-    case "constable": return went !== "police" ? null : seen
+    case "constable": return went !== "police" ? null
+      : s.has("constable-address") ? ["\"Commercial Street, the servants' door. I'll be at the corner. If you shout, I'll hear.\""]
+      : seen
       ? ["\"The girl you brought in? Her statement's with the inspector.\" He frowns. \"Odd thing, though. A gentleman came asking for a copy within the hour. Said he was her uncle. Fine coat. Gold ring.\""]
       : ["\"The girl you brought in? Her statement's with the inspector, and she's safe at the station for now.\" He touches his helmet. \"You did right.\""];
     case "river-landlady": return [
@@ -128,7 +192,9 @@ function afterAda(who: string, s: StoryView): string[] | null {
     case "mudlark": return [
       ({
         nell: "\"Gone up top with Nell? Good. Nell's all right.\"",
-        hale: "\"Gone down the river, has she?\" He scuffs at the mud with his boot. \"She never said goodbye.\"",
+        hale: s.has("pip-message")
+          ? "\"Sorry she never said goodbye, she said. Daft.\" He grins anyway."
+          : "\"Gone down the river, has she?\" He scuffs at the mud with his boot. \"She never said goodbye.\"",
         police: "\"The peelers?\" He spits in the river. \"Hope you know what you're doing, mister.\""
       } as Record<string, string>)[went] ?? "",
       ...(seen ? ["\"And he saw. The gent. I saw him see.\""] : [])
@@ -162,7 +228,31 @@ export const chapterTwoEndText = (adaChoice: string | undefined, seen: boolean) 
   police: "Ada is at Leman Street police station, giving her statement to a constable who seemed honest. But nobody knows how far THE LEGACY's money reaches."
 } as Record<string, string>)[adaChoice ?? ""] ?? "") +
   (seen ? " And the man with the ring saw you at the Mary Ellen. He knows who Ada trusted." : " The man with the ring never saw you go to her.") +
-  " Chapter three will follow on from your choices.";
+  " But Ada told you where THE LEGACY meet: a house on Commercial Street, with their book of names. It won't stay there long.";
+// The end of the first mission (chapter three): what you did with the book of names, then your main decisions.
+export const MISSION_END = "mission-end";
+export const MISSION_END_TITLE = "MISSION COMPLETE";
+export const missionComplete = (has: (id: string) => boolean) => has("book-fate");
+export function missionEndText(s: StoryView): string {
+  const fate = ({
+    take: "You carried THE LEGACY's book of names out into the Whitechapel night: proof, for Hale and the newspapers. They will want it back, and now they know who has it.",
+    tear: "You tore out the names still to come and left the rest. Rose Marlow, Esther Lane and the others may never know how close it came. THE LEGACY keeps its book, and its past.",
+    burn: "The book of names burned in the grate of the room at the top. Nobody can use it now: not THE LEGACY, not Hale, not you."
+  } as Record<string, string>)[s.choice("book-fate") ?? ""] ?? "";
+  return fate + (watcherSawYou(s) ? " He watched you do it, and he will remember." : " You were down the stairs and away before anyone saw your face.");
+}
+// The short list of your main decisions on the card: Pike, Hale, Ada, seen or not, the book.
+export function missionDecisions(s: StoryView): string[] {
+  const hale = ({ sorry: "You owned up to Hale.", lie: "You kept lying to Hale, and lost him.", trust: "You told Hale everything.", guarded: "You kept your own counsel with Hale." } as Record<string, string>)[s.choice("hale-river") ?? ""]
+    ?? (s.choice("hale") === "share" ? "You trusted Hale from the start." : "You kept what you knew from Hale.");
+  return [
+    s.choice("clerk") === "lie" ? "You lied to Pike." : "You told Pike the truth.",
+    hale,
+    ({ nell: "You took Ada to Nell.", hale: "You sent Ada down the river with Hale.", police: "You took Ada to the police." } as Record<string, string>)[s.choice("ada") ?? ""] ?? "You found Ada.",
+    watcherSawYou(s) ? "THE LEGACY's man saw you go to her." : "THE LEGACY's man never saw you go to her.",
+    ({ take: "You took the book of names.", tear: "You tore out the names still to come.", burn: "You burned the book of names." } as Record<string, string>)[s.choice("book-fate") ?? ""] ?? ""
+  ];
+}
 // Recorded in the journal when you knock on the Mary Ellen (choice "seen": "yes" or "no").
 export const SEEN_DECISIONS: Record<WatcherSight, string> = {
   seen: "THE LEGACY's man saw you go to Ada's barge.",
@@ -220,6 +310,21 @@ export type StoryPlaces = {
   ada: TransformNode;        // on the Mary Ellen's deck (only seen while you talk to her)
   adaKnock: Vector3;         // on the quay edge, in front of the Mary Ellen's cabin door
   adaStreet: TransformNode;  // after chapter two, beside Nell at her lamp (if you took Ada to her)
+  // Chapter three: the passage at the top of the street, and the house on Commercial Street.
+  passageGate: Vector3;      // the gate in the top barricade
+  houseExit: Vector3;        // inside the kitchen, by the servants' door
+  enterHouse: () => void;
+  leaveHouse: () => void;
+  kitchenTray: Vector3;      // stand here to look at the tray on the kitchen table
+  bellBoard: Vector3;        // stand here to look at the bell board
+  backStairs: Vector3;       // inside the kitchen, by the door to the back stairs
+  topRoomExit: Vector3;      // inside the room at the top, by the door back down
+  goUpToTopRoom: () => void;
+  goDownToKitchen: () => void;
+  theMark: Vector3;          // stand here to look at the mark behind the head of the table
+  afterBookFate: () => void; // after the last choice: you go down the stairs (only straight after choosing)
+  theBook: Vector3;          // stand here, at the foot of the table, to read the book of names
+  observer: TransformNode;   // THE LEGACY's man, waiting at the head of the table (only if he saw you at the barge)
   watcherSight: () => WatcherSight; // can THE LEGACY's man see the Mary Ellen right now? (asked when you knock)
   pipDistraction: () => void;       // Pip makes a racket: the watcher looks the other way for a while
 };
@@ -292,7 +397,29 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
         "And if you see the old fellow who keeps pestering the Gazette about missing persons, tell him missing persons are police business."
       ],
       clue: "The constable: an old man keeps pestering the Gazette about missing persons.",
+      available: (s) => !constableHasAddress(s), // while he has news for you, "constable-address" takes over
       repeatPages: (s) => afterAda("constable", s) ?? ["Still here? Mind how you go."],
+      done: false
+    },
+    {
+      // Chapter three, police ending: the constable read Ada's statement, and gives you the house's address.
+      id: "constable-address",
+      speaker: "WHITECHAPEL · THE CONSTABLE",
+      prompt: "TALK TO THE CONSTABLE",
+      position: places.constable.position,
+      range: 2.2,
+      markerHeight: 2.9,
+      turnToFace: places.constable,
+      available: constableHasAddress,
+      pages: (s) => [
+        "\"You. A word.\" The constable steps out of the lamplight into a doorway, and lowers his voice.",
+        "\"I took the girl's statement to the inspector myself. He read it, put it in his drawer and told me to forget it. Orders from above, he says.\"",
+        ...(watcherSawYou(s) ? ["\"And a gentleman with a gold ring walked out of the station with a copy of it. Nobody stopped him.\""] : []),
+        "\"I can't go into that house. Not without a warrant, and I'll never get one. But you're not police.\"",
+        "\"Commercial Street. The servants' door, through the passage at the top of this street. The girl said it's never bolted till the last of them leaves.\"",
+        "\"I'll keep my beat at the corner. If you shout, I'll hear.\""
+      ],
+      clue: "The constable: the inspector buried Ada's statement. The house is on Commercial Street; the servants' door, through the passage at the top of the street, isn't bolted till the last of them leaves.",
       done: false
     },
     {
@@ -360,6 +487,256 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       ],
       pages: [],
       action: places.goDownToRiver,
+      done: false
+    },
+    {
+      // The way into the house on Commercial Street (chapter three). Chained until someone has told you the way in.
+      id: "house-door",
+      speaker: "THE TOP OF THE STREET · THE PASSAGE",
+      prompt: "GO THROUGH TO COMMERCIAL STREET",
+      position: new Vector3(places.passageGate.x, 0, places.passageGate.z - 0.7),
+      range: 1.6,
+      markerHeight: 2.45, // above the sign
+      ready: hasWayIn,
+      notReadyPages: (s) => s.has("ada")
+        ? [
+          "The gate in the barricade is chained. Beyond it, a dark passage runs through to Commercial Street.",
+          "Somewhere along there is the house Ada spoke of. But which one, and which door? Someone must know the way in."
+        ]
+        : [
+          "The gate in the barricade is chained. Beyond it, a dark passage runs through to Commercial Street.",
+          "You've no business down there. Not tonight, anyway."
+        ],
+      pages: (s) => s.has("house-door") ? [] : [
+        "The chain hangs loose. Beyond the gate, the passage is barely wider than your shoulders, black and dripping, and smells of drains.",
+        "It comes out behind a tall house on Commercial Street. Every window is dark but one, right at the top.",
+        s.has("constable-address")
+          ? "Down three steps, the servants' door. You try the handle: not bolted, just as the girl said."
+          : "Down three steps, the servants' door. The key turns stiffly, and the door gives."
+      ],
+      action: places.enterHouse,
+      done: false
+    },
+    {
+      id: "house-exit",
+      speaker: "COMMERCIAL STREET · THE SERVANTS' DOOR",
+      prompt: "GO BACK OUT TO THE STREET",
+      position: places.houseExit,
+      range: 1.0,
+      markerHeight: 2.4,
+      pages: [],
+      action: places.leaveHouse,
+      done: false
+    },
+    {
+      // In the kitchen: a tray laid ready to go up. Seven glasses: six men at the table, and him at the head.
+      id: "kitchen-tray",
+      speaker: "COMMERCIAL STREET · THE KITCHEN TABLE",
+      prompt: "LOOK AT THE TRAY",
+      position: places.kitchenTray,
+      range: 1.4,
+      markerHeight: 1.3,
+      pages: (s) => [
+        "A silver tray, laid ready to go up: a decanter of port, and seven glasses polished till they shine.",
+        "Six men at the table, Ada said. And him at the head of it. Seven.",
+        "Tucked under the decanter is a card, printed with the circle and the line: \"The usual room. Half past eleven. The book will be read.\"",
+        watcherSawYou(s)
+          ? "The kitchen clock says twenty past. Overhead, a floorboard creaks. Someone is already up there."
+          : "The kitchen clock says ten past eleven. The house is silent. You have a little time, not much."
+      ],
+      clue: "In the kitchen of the house on Commercial Street: a tray with seven glasses, and a card with THE LEGACY's mark: \"The usual room. Half past eleven. The book will be read.\"",
+      repeatPages: () => ["Seven glasses. The usual room. Half past eleven."],
+      done: false
+    },
+    {
+      // In the kitchen: the bell board, with one bell that has no name, only the mark.
+      id: "bell-board",
+      speaker: "COMMERCIAL STREET · THE BELL BOARD",
+      prompt: "LOOK AT THE BELLS",
+      position: places.bellBoard,
+      range: 1.5,
+      markerHeight: 2.6,
+      pages: [
+        "A row of bells on curled springs, one for each room, so the servants know who is calling. Each has a painted label: DRAWING ROOM. DINING ROOM. STUDY. MASTER BEDROOM. LIBRARY.",
+        "The last bell has no name. Just a circle crossed by a small line. Its wire runs up the wall and through the ceiling, towards the top of the house.",
+        "As you watch, it gives one small shiver, and is still."
+      ],
+      clue: "The house's bell board: the last bell has no name, only THE LEGACY's mark. Its wire runs to the top of the house, up the back stairs.",
+      repeatPages: () => ["The nameless bell. Still now."],
+      done: false
+    },
+    {
+      // Up the back stairs to the room at the top. The first time, the climb; after that, straight up.
+      id: "back-stairs",
+      speaker: "COMMERCIAL STREET · THE BACK STAIRS",
+      prompt: "GO UP THE BACK STAIRS",
+      position: places.backStairs,
+      range: 1.0,
+      markerHeight: 2.4,
+      pages: (s) => s.has("back-stairs") ? [] : [
+        "Behind the door, the back stairs: narrow, steep and black as a chimney. You climb by feel, one hand on the wall.",
+        s.has("ada-key")
+          ? "Ada's warning: the ninth stair creaks. You count them under your breath, and step over it."
+          : "Halfway up, a stair groans under your foot. You freeze. Nothing stirs below, nothing above.",
+        watcherSawYou(s)
+          ? "At the very top, a door with the circle and the line painted on it. Candlelight shows underneath. Before you touch the handle, a mild voice inside says: \"Come in. It isn't locked.\""
+          : "At the very top, a door with the circle and the line painted on it. Candlelight shows underneath, but not a sound."
+      ],
+      action: places.goUpToTopRoom,
+      done: false
+    },
+    {
+      id: "top-room-exit",
+      speaker: "COMMERCIAL STREET · THE BACK STAIRS",
+      prompt: "GO BACK DOWN TO THE KITCHEN",
+      position: places.topRoomExit,
+      range: 1.0,
+      markerHeight: 2.3,
+      // Once someone is coming up the stairs (you weren't seen, and you've read the book), that way is shut until
+      // you've decided what to do with the book.
+      ready: (s) => watcherSawYou(s) || !s.has("the-book") || s.has("book-fate"),
+      notReadyPages: ["The footsteps are on the stairs below, slow and unhurried, and getting closer. Not that way. Not now."],
+      pages: [],
+      action: places.goDownToKitchen,
+      done: false
+    },
+    {
+      // Seen at the barge: THE LEGACY's man is waiting at the head of the table. The Observer.
+      id: "observer",
+      speaker: "THE ROOM AT THE TOP · THE GENTLEMAN",
+      prompt: "TALK TO THE GENTLEMAN",
+      position: places.observer.position,
+      range: 2.2,
+      markerHeight: 2.35,
+      available: watcherSawYou,
+      turnToFace: places.observer,
+      pages: (s) => [
+        "The gentleman from the quay: the dove-grey coat, the neat moustache, the ring. He stands at the head of the table, one hand resting on the high chair, as if he's been waiting a while and doesn't mind.",
+        `"Do close the door. Draughty house." His voice is mild. ${
+          s.has("ada-key") ? "\"Ada kept a key, I see. Careless of us.\""
+          : s.has("pip-message") ? "\"Mr. Hale's message reached you, then. The river carries everything, in the end.\""
+          : "\"Our honest constable gave you the address, I expect. There's always one.\""}`,
+        "\"I'm not going to hurt you. We don't do that, not to people like you. It upsets things.\"",
+        s.choice("ada") === "nell" ? "\"The match girl is with her friends. Let her stay there. A girl among the matches is very hard to find, and harder to care about.\""
+          : s.choice("ada") === "hale" ? "\"Gravesend is pleasant in the spring. Mr. Hale's sister keeps a tidy house.\""
+          : "\"Leman Street will look after her. We have friends at Leman Street.\"",
+        "He studies you the way a man studies a clock that's keeping the wrong time. \"You weren't born yet, were you? Not for a long while.\"",
+        "\"A man stood where you're standing once. Seventy-one, it would have been. Same questions. Same look about the eyes.\" He smiles. He looks no more than forty. \"I'm told I haven't changed.\"",
+        "\"Read the book, if you like. It's what you came for. Then do with it whatever you think best. I'll remember what you choose.\" A small pause. \"I remember everything.\""
+      ],
+      clue: "THE LEGACY's man was waiting in the room at the top. He knew where Ada went, and said you \"weren't born yet\". He saw someone like you in 1871, and hasn't aged since.",
+      repeatPages: (s) => [s.has("book-fate") ? "\"Goodnight. Mind the ninth stair.\""
+        : s.has("the-book") ? "\"Well? I'm in no hurry. I never am.\""
+        : "\"The book is at the foot of the table. Take your time. I have plenty.\""],
+      done: false
+    },
+    {
+      // In the room at the top: THE LEGACY's mark, in brass, behind the chair at the head of the table.
+      id: "the-mark",
+      speaker: "COMMERCIAL STREET · THE ROOM AT THE TOP",
+      prompt: "LOOK AT THE MARK",
+      position: places.theMark,
+      range: 1.5,
+      markerHeight: 2.5,
+      pages: [
+        "On the panelling behind the high chair: a circle crossed by a small line, inlaid in brass and polished till it glows in the candlelight.",
+        "On the Gazette's plaque and the nameless bell downstairs, the mark was small and half hidden. Here it hangs in pride of place.",
+        "Six chairs and the high one at the head. Seven blotters laid. And at the foot of the table, open on its stand, a heavy book."
+      ],
+      clue: "The room at the top of the house on Commercial Street: a long table, six chairs and a high chair at the head, under THE LEGACY's mark in brass. A book lies open on a stand at the foot of the table.",
+      repeatPages: (s) => [watcherSawYou(s)
+        ? "The mark gleams above him. He doesn't turn to look at it."
+        : "The mark gleams over the empty chair at the head of the table."],
+      done: false
+    },
+    {
+      // THE LEGACY's book of names. Ada's own entry is written by what you did with her: the book changes when
+      // you change history. The last page carries a date in 2048, the year you came from.
+      id: "the-book",
+      speaker: "THE ROOM AT THE TOP · THE BOOK OF NAMES",
+      prompt: "READ THE BOOK",
+      position: places.theBook,
+      range: 1.2,
+      markerHeight: 1.55,
+      // If he's waiting at the head of the table, he speaks first.
+      ready: (s) => !watcherSawYou(s) || s.has("observer"),
+      notReadyPages: ["\"Manners, please,\" says the gentleman at the head of the table, without raising his voice. \"We haven't been introduced.\""],
+      pages: (s) => [
+        "A heavy book bound in dark red leather, the circle and the line stamped on its cover. Inside, page after page of names, all in the same careful hand.",
+        "Girls, every one. A name, an age, a street, and a date. \"Lizzie Coombs, 14, Flower and Dean Street. 3rd March 1887.\" \"Hannah Pratt, 16, Dorset Street. 22nd August 1887.\" Beside each date, a small neat tick.",
+        "You turn the pages. The ticks stop at tonight. The names don't. \"Rose Marlow, 13, Thrawl Street. 2nd February 1889.\" \"Esther Lane, 15, Hanbury Street. 30th June 1890.\" Dates that haven't happened yet.",
+        ...adaEntry(s),
+        ...(watcherSawYou(s)
+          ? ["Under hers, the newest line of all, the ink not quite dry. No name. \"The stranger who asks after the missing. Watch. Do not touch. Not yet.\""]
+          : []),
+        s.choice("clerk") === "lie"
+          ? "A note is tucked between the pages, in Pike's cramped hand: \"A reporter from The Star, asking after Hale. Gives his name as...\" The rest is torn away."
+          : "A note is tucked between the pages, in Pike's cramped hand: \"A newcomer asking after Hale. An honest face. Harmless, I think.\" Someone has underlined \"I think\" twice.",
+        "After that, the book is empty. Page after blank page. Except the last.",
+        "On the last page, alone in the middle, in the same careful hand: \"1st January 2048.\" Nothing else, only the circle and the line beneath it.",
+        "2048. The year you left. Nobody in 1888 should know it.",
+        ...(watcherSawYou(s)
+          ? ["You look up. He hasn't moved. He's watching you the way he watched the barges, patient and polite."]
+          : ["Then, far below: a door. Footsteps on the back stairs, slow and unhurried. Coming up."])
+      ],
+      clue: (s) => `THE LEGACY's book of names: missing girls, with dates, and some of the dates haven't happened yet. ${ADA_ENTRY_CLUE[s.choice("ada") ?? ""] ?? ""} The last page says only "1st January 2048": the year you came from.`,
+      repeatPages: (s) => [ADA_ENTRY_CLUE[s.choice("ada") ?? ""] ?? "Names and dates.", "And on the last page, alone: 1st January 2048."],
+      available: (s) => !s.has("the-book"), // once read, "book-fate" takes over at the stand
+      done: false
+    },
+    {
+      // The last choice of the mission: what to do with the book. Seen: he lets you choose, and remembers.
+      // Not seen: the footsteps reach the door, and you slip out past whoever comes in.
+      id: "book-fate",
+      speaker: "THE ROOM AT THE TOP · THE BOOK OF NAMES",
+      prompt: "DECIDE WHAT TO DO WITH THE BOOK",
+      position: places.theBook,
+      range: 1.2,
+      markerHeight: 1.55,
+      available: (s) => s.has("the-book"),
+      pages: (s) => {
+        const seen = watcherSawYou(s);
+        const goodnight = "He steps aside from the door. \"Goodnight.\"";
+        const slipOut = "You blow out the candles and stand flat behind the door. It opens; a man steps in, cursing the dark. You slip round him and down the stairs.";
+        return [{
+          question: seen ? "He waits, hands folded. The book lies open in front of you." : "The footsteps are almost at the top. The book lies open in front of you.",
+          options: [
+            {
+              label: "Take it: proof, for Hale and the newspapers.",
+              id: "take",
+              replies: seen
+                ? ["You close the book and tuck it under your coat. He makes no move to stop you.", "\"Proof,\" he says. \"For Mr. Hale, and the newspapers. It's heavier than it looks. People will come for it.\"", goodnight]
+                : ["You snap the book shut and push it under your coat. The footsteps reach the landing.", `${slipOut} The book is hard against your ribs.`],
+              clue: "You took THE LEGACY's book of names: proof, for Hale and the newspapers. THE LEGACY will want it back.",
+              decision: "You took THE LEGACY's book of names, as proof. They will hunt for it."
+            },
+            {
+              label: "Tear out the names still to come, and leave the rest.",
+              id: "tear",
+              replies: seen
+                ? ["You find the pages of names still to come, and tear them out cleanly. He watches, his head on one side.", "\"Those ones, then. Not the others.\" Something like interest crosses his face. \"Mercy is very particular, isn't it?\"", goodnight]
+                : ["You rip out the pages of names still to come and push them inside your coat. The footsteps reach the landing.", `${slipOut} Behind you, someone finds the book and starts to shout.`],
+              clue: "You tore the names still to come out of THE LEGACY's book, and left the rest.",
+              decision: "You tore out the names still to come, and left THE LEGACY its book."
+            },
+            {
+              label: "Burn it in the grate.",
+              id: "burn",
+              replies: seen
+                ? ["You carry the book to the grate and push it into the coals. The leather blisters, and the pages curl and go.", "He watches it burn without a flicker. \"We've had books before,\" he says gently. \"We'll have books again.\"", goodnight]
+                : ["You thrust the book into the grate. It catches with a soft roar. On the stairs, the footsteps break into a run.", "You're behind the door when it bursts open. A man rushes to the fire, beating at the flames with his bare hands, and you slip past him and down the stairs."],
+              clue: "You burned THE LEGACY's book of names. Nobody can use it now, you included.",
+              decision: "You burned THE LEGACY's book of names."
+            }
+          ]
+        }];
+      },
+      action: places.afterBookFate,
+      repeatPages: (s) => [({
+        take: "The stand is empty. The book is under your coat.",
+        tear: "The book lies open where you left it, a ragged edge where the last pages were.",
+        burn: "The stand is empty. In the grate, a black curl of leather is still smoking."
+      } as Record<string, string>)[s.choice("book-fate") ?? ""] ?? "The stand."],
       done: false
     },
     {
@@ -797,7 +1174,7 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       range: 1.8,
       markerHeight: 1.9,
       turnToFace: places.mudlark,
-      available: (s) => !pipOffersHelp(s), // while he's offering a distraction, "mudlark-distract" takes over
+      available: (s) => !pipOffersHelp(s) && !pipHasMessage(s), // "mudlark-distract" / "pip-message" take over meanwhile
       ready: (s) => s.has("lighterman"),
       notReadyPages: [
         "\"Got a penny, mister? No? Then shove off, I'm working.\"",
@@ -959,6 +1336,25 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       done: false
     },
     {
+      // Chapter three, Hale ending: a lighterman brought Pip a message from Hale (and Ada) on the tide.
+      id: "pip-message",
+      speaker: "CUTTER'S WHARF · PIP, A MUDLARK",
+      prompt: "TALK TO THE BOY",
+      position: places.mudlark.position,
+      range: 1.8,
+      markerHeight: 1.9,
+      turnToFace: places.mudlark,
+      available: pipHasMessage,
+      pages: (s) => [
+        "\"Mister! Psst!\" Pip waves you over, very pleased with himself. \"Lighterman come up on the tide. Brung a message from your Mr. Hale. Paid me a whole sixpence to keep it for you.\"",
+        "He shuts his eyes and recites it carefully: \"Ada says: the house on Commercial Street. Servants' door, through the passage at the top of the street. Key's under the boot scraper. Third stair from the top creaks.\"",
+        ...(watcherSawYou(s) ? ["\"And Mr. Hale says: they know you've been to her. Go careful, and go tonight.\""] : ["\"And Mr. Hale says: go tonight, before they move it. Whatever it is.\""]),
+        "\"And she says...\" He looks away, at the river. \"She says sorry she never said goodbye.\""
+      ],
+      clue: "Hale's message, through Pip: the house is on Commercial Street. The servants' door is through the passage at the top of the street, the key under the boot scraper. The third stair from the top creaks.",
+      done: false
+    },
+    {
       // Ada Finch, hiding in the Mary Ellen's cabin. You only know to knock once Pip has told you; she only opens
       // to Nell's word. Then her story, and the choice that ends chapter two: Nell, Hale (only if he's on your
       // side now) or the police.
@@ -1083,7 +1479,29 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       done: false
     },
     {
-      // After Ada, if you took her to Nell: she stands with Nell at the lamp in the street.
+      // After Ada, if you took her to Nell: she stands with Nell at the lamp in the street. The first time, she
+      // gives you the key to the house on Commercial Street (chapter three's way in).
+      id: "ada-key",
+      speaker: "WHITECHAPEL · ADA FINCH",
+      prompt: "TALK TO ADA",
+      position: places.adaStreet.position,
+      range: 1.8,
+      markerHeight: 2.2,
+      turnToFace: places.adaStreet,
+      available: adaHasKey,
+      pages: (s) => [
+        "Ada has a shawl of Nell's round her shoulders and a tray of matches in her hands, like any other match girl.",
+        "\"Nell's got me a place at her aunt's. Nobody looks for a match girl among match girls.\"",
+        ...(watcherSawYou(s) ? ["She glances down the street towards the river. \"If he saw me... I'll be careful. I'm good at careful.\""] : []),
+        "\"That house. On Commercial Street.\" She presses something cold into your hand: a heavy iron key. \"The servants' door, through the passage at the top of this street. I never gave it back.\"",
+        "\"They meet late. If you want that book, go tonight, before they move it. And mind the third stair from the top. It creaks.\"",
+        "\"Thank you, mister. I won't forget it.\""
+      ],
+      clue: "Ada gave you her key to the servants' door of the house on Commercial Street, through the passage at the top of the street. The third stair from the top creaks.",
+      done: false
+    },
+    {
+      // Ada at Nell's lamp, once she's given you the key.
       id: "ada-street",
       speaker: "WHITECHAPEL · ADA FINCH",
       prompt: "TALK TO ADA",
@@ -1091,14 +1509,9 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       range: 1.8,
       markerHeight: 2.2,
       turnToFace: places.adaStreet,
-      available: (s) => s.choice("ada") === "nell",
-      pages: (s) => [
-        "Ada has a shawl of Nell's round her shoulders and a tray of matches in her hands, like any other match girl.",
-        "\"Nell's got me a place at her aunt's. Nobody looks for a match girl among match girls.\"",
-        ...(s.choice("seen") === "yes" ? ["She glances down the street towards the river. \"If he saw me... I'll be careful. I'm good at careful.\""] : []),
-        "\"Thank you, mister. I won't forget it.\""
-      ],
-      repeatPages: () => ["\"Matches, mister? ...Only joking.\" She almost smiles."],
+      available: (s) => s.choice("ada") === "nell" && s.has("ada-key"),
+      pages: ["\"Go on. Tonight, before they move it. Third stair from the top.\""],
+      repeatPages: () => ["\"Matches, mister? ...Only joking.\" She almost smiles. \"Go on. Tonight.\""],
       done: false
     },
     {

@@ -26,7 +26,7 @@ import { createScene } from "./scene";
 import { EYE_HEIGHT } from "./figure";
 import type { Area } from "./areas";
 import { buildStreet } from "./world";
-import { buildGazetteOffice, buildLodgingHouse, buildRedLion, buildLanternAndOar } from "./interior";
+import { buildGazetteOffice, buildLodgingHouse, buildRedLion, buildLanternAndOar, buildHouseKitchen, buildTopRoom } from "./interior";
 import { buildWharf } from "./wharf";
 import { createWatcherRounds, walkTowards, type WatcherSight } from "./watcher";
 import { createPlayer, createPlayerAnimator, movePlayer, keepPlayerInArea } from "./player";
@@ -43,7 +43,7 @@ import { FRONT_X } from "./config";
 import {
   createWhitechapelInteractables, MISSION_TITLE, OBJECTIVES, CHAPTER_END, CHAPTER_END_TITLE, CHAPTER_END_TEXT, chapterComplete,
   haleAtRiver, CHAPTER_TWO_END, CHAPTER_TWO_END_TITLE, chapterTwoComplete, chapterTwoEndText,
-  haleDistracting, SEEN_DECISIONS
+  haleDistracting, SEEN_DECISIONS, hasWayIn, MISSION_END, MISSION_END_TITLE, missionComplete, missionEndText, missionDecisions
 } from "./story";
 import { createJournal } from "./journal";
 import { createStatsDisplay } from "./stats";
@@ -63,7 +63,9 @@ const lodging = buildLodgingHouse(scene, materials);
 const redLion = buildRedLion(scene, materials);
 const wharf = buildWharf(scene, materials);
 const lantern = buildLanternAndOar(scene, materials);
-const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area, wharf.area, lantern.area];
+const kitchen = buildHouseKitchen(scene, materials); // the house on Commercial Street (chapter three)
+const topRoom = buildTopRoom(scene, materials);     // ...and the room at the top, where THE LEGACY meet
+const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area, wharf.area, lantern.area, kitchen.area, topRoom.area];
 const player = createPlayer(scene, materials);
 const animatePlayer = createPlayerAnimator(player.rig);
 
@@ -126,9 +128,15 @@ const adaStreet = createAda(scene, materials, 6.4, -2.35, -Math.PI / 2 - 0.35);
 adaStreet.root.position.y = street.area.floorHeight(6.4, -2.35);
 adaStreet.root.setEnabled(false);
 const adaStreetObstacle: Obstacle = { x: 6.4, z: -2.35, r: 0.4 };
+// Chapter three: if THE LEGACY's man saw you at the barge, he is waiting in the room at the top, standing at the head
+// of the table beside the high chair (see refreshStoryWorld). The Observer.
+const observerSpot = topRoom.at(2.6, 1.0); // north of the high chair, clear of the spot for looking at the mark
+const observer = createWatcher(scene, materials, observerSpot.x, observerSpot.z, -Math.PI / 2 - 0.4); // facing the door you come in by
+observer.root.setEnabled(false);
+const observerObstacle: Obstacle = { x: observerSpot.x, z: observerSpot.z, r: 0.4 };
 const riverHaleObstacle: Obstacle = { x: wharf.haleWatchSpot.x, z: wharf.haleWatchSpot.z, r: 0.4 };
 let haleRoute: { x: number; z: number }[] | null = null; // where Hale still has to walk, once he's gone to distract the watcher
-const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable, riverLandlady, lighterman, waterman, mudlark, watcher, riverHale, ada, adaStreet];
+const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable, riverLandlady, lighterman, waterman, mudlark, watcher, riverHale, ada, adaStreet, observer];
 // Each person belongs to a place and is only drawn while you're there. (Hale is handled by refreshStoryWorld.)
 street.area.nodes.push(resident.root, costermonger.root, sailor.root, nell.root, constable.root);
 office.area.nodes.push(clerk.root);
@@ -190,6 +198,17 @@ const goUpToStreet = () => travel(street.area, aboveRiverStairs, 0);
 const outsideLantern = new Vector3(wharf.pubDoor.x, 0, wharf.pubDoor.z - 2.2);
 const enterLantern = () => travel(lantern.area, lantern.entrance, lantern.entranceFacing);
 const leaveLantern = () => travel(wharf.area, outsideLantern, Math.PI);
+// The house on Commercial Street: through the passage at the top of the street to the servants' door, and back
+// (coming out facing down the street).
+const belowPassage = new Vector3(street.passageGate.x, 0, street.passageGate.z - 2.6);
+const enterHouse = () => travel(kitchen.area, kitchen.entrance, kitchen.entranceFacing);
+const leaveHouse = () => travel(street.area, belowPassage, Math.PI);
+// Up the back stairs to the room at the top, and back down to the kitchen.
+const goUpToTopRoom = () => travel(topRoom.area, topRoom.entrance, topRoom.entranceFacing);
+const goDownToKitchen = () => travel(kitchen.area, kitchen.fromUpstairs, kitchen.fromUpstairsFacing);
+// Straight after deciding the book's fate you go down the stairs (behind the MISSION COMPLETE card); not on later visits.
+let leavingWithBook = false;
+const afterBookFate = () => { if (leavingWithBook) { leavingWithBook = false; goDownToKitchen(); } };
 
 // People who are only there in some versions of the story. Hale is in his room only if you were honest with Pike.
 function refreshStoryWorld() {
@@ -201,6 +220,8 @@ function refreshStoryWorld() {
   if (!haleHere && index >= 0) obstacles.splice(index, 1);
   // The gate to the river stairs stands open once you know about Ada.
   street.setRiverGate(chapterComplete(journal.hasFinished));
+  // The gate to the passage at the top of the street stands open once you know the way into the house.
+  street.setPassageGate(hasWayIn({ choice: journal.choiceOf, has: journal.hasFinished }));
   // Hale at the river: by the stairs on the honest path, hiding behind the crates on the lie path; gone if you
   // kept lying to him there.
   const hiding = journal.choiceOf("clerk") === "lie";
@@ -233,6 +254,13 @@ function refreshStoryWorld() {
   const adaIndex = streetObstacles.indexOf(adaStreetObstacle);
   if (adaWithNell && adaIndex < 0) streetObstacles.push(adaStreetObstacle);
   if (!adaWithNell && adaIndex >= 0) streetObstacles.splice(adaIndex, 1);
+  // The Observer in the room at the top, if the watcher saw you.
+  const observerHere = journal.choiceOf("seen") === "yes";
+  observer.root.setEnabled(observerHere && currentArea === topRoom.area);
+  const topObstacles = topRoom.area.obstacles;
+  const observerIndex = topObstacles.indexOf(observerObstacle);
+  if (observerHere && observerIndex < 0) topObstacles.push(observerObstacle);
+  if (!observerHere && observerIndex >= 0) topObstacles.splice(observerIndex, 1);
 }
 
 // The closing card for each chapter, shown once.
@@ -248,6 +276,13 @@ function checkChapterEnd() {
     journal.recordFinished(CHAPTER_TWO_END);
     chapterCardOpen = true;
     showChapterCard(CHAPTER_TWO_END_TITLE, chapterTwoEndText(journal.choiceOf("ada"), journal.choiceOf("seen") === "yes"));
+  }
+  // Chapter three, and the first mission: what you did with the book, and your main decisions.
+  if (missionComplete(journal.hasFinished) && !journal.hasFinished(MISSION_END)) {
+    journal.recordFinished(MISSION_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(MISSION_END_TITLE, missionEndText(view), missionDecisions(view));
   }
 }
 function closeChapterCard() {
@@ -315,6 +350,20 @@ const interactables = createWhitechapelInteractables({
   goUpToStreet,
   lanternDoor: wharf.pubDoor,
   lanternExit: lantern.exitDoor,
+  passageGate: street.passageGate,
+  houseExit: kitchen.exitDoor,
+  enterHouse,
+  leaveHouse,
+  kitchenTray: kitchen.traySpot,
+  bellBoard: kitchen.bellSpot,
+  backStairs: kitchen.stairsDoor,
+  topRoomExit: topRoom.exitDoor,
+  goUpToTopRoom,
+  goDownToKitchen,
+  theMark: topRoom.markSpot,
+  afterBookFate,
+  theBook: topRoom.bookSpot,
+  observer: observer.root,
   enterLantern,
   leaveLantern,
   riverLandlady: riverLandlady.root,
@@ -345,7 +394,11 @@ const interactions = createInteractions(scene, player.root, interactables, {
     checkChapterEnd();
     refreshStoryWorld(); // e.g. the river gate opens once you know about Ada
   },
-  chose: (item, option) => { journal.recordChoice(item.id, option.id, option.decision); refreshStoryWorld(); },
+  chose: (item, option) => {
+    journal.recordChoice(item.id, option.id, option.decision);
+    if (item.id === "book-fate") leavingWithBook = true;
+    refreshStoryWorld();
+  },
   view: { choice: journal.choiceOf, has: journal.hasFinished }
 });
 refreshStoryWorld();
