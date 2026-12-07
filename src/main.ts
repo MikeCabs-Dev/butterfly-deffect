@@ -7,6 +7,7 @@
 //   world.ts         the street: buildings, pavements, lamps, barricades, plaque (and merging static meshes)
 //   rooms.ts         the recipe that builds indoor rooms (walls, doors, lamps, furniture, collisions)
 //   interior.ts      the rooms themselves (newspaper office, lodging house, Red Lion), described as recipes
+//   wharf.ts         Cutter's Wharf by the river (chapter two); its pub, the Lantern & Oar, is in interior.ts
 //   player.ts        the player character, movement and collisions
 //   people.ts        other people (NPCs)
 //   camera.ts        third-person camera
@@ -25,11 +26,14 @@ import { createScene } from "./scene";
 import { EYE_HEIGHT } from "./figure";
 import type { Area } from "./areas";
 import { buildStreet } from "./world";
-import { buildGazetteOffice, buildLodgingHouse, buildRedLion } from "./interior";
+import { buildGazetteOffice, buildLodgingHouse, buildRedLion, buildLanternAndOar } from "./interior";
+import { buildWharf } from "./wharf";
+import { createWatcherRounds, walkTowards, type WatcherSight } from "./watcher";
 import { createPlayer, createPlayerAnimator, movePlayer, keepPlayerInArea } from "./player";
 import {
   createResident, createClerk, createLandlady, createHale, createBarman, createDocker, createGossip, animateIdlePerson,
-  createCostermonger, createConstable, createMatchGirl, createSailor, createPatrol
+  createCostermonger, createConstable, createMatchGirl, createSailor, createPatrol,
+  createRiverLandlady, createLighterman, createWaterman, createMudlark, createWatcher, createAda
 } from "./people";
 import { createThirdPersonCamera } from "./camera";
 import { createControls } from "./controls";
@@ -37,7 +41,9 @@ import { createInteractions } from "./interactions";
 import type { Obstacle } from "./areas";
 import { FRONT_X } from "./config";
 import {
-  createWhitechapelInteractables, MISSION_TITLE, OBJECTIVES, CHAPTER_END, CHAPTER_END_TITLE, CHAPTER_END_TEXT, chapterComplete
+  createWhitechapelInteractables, MISSION_TITLE, OBJECTIVES, CHAPTER_END, CHAPTER_END_TITLE, CHAPTER_END_TEXT, chapterComplete,
+  haleAtRiver, CHAPTER_TWO_END, CHAPTER_TWO_END_TITLE, chapterTwoComplete, chapterTwoEndText,
+  haleDistracting, SEEN_DECISIONS
 } from "./story";
 import { createJournal } from "./journal";
 import { createStatsDisplay } from "./stats";
@@ -55,7 +61,9 @@ const street = buildStreet(scene, materials);
 const office = buildGazetteOffice(scene, materials);
 const lodging = buildLodgingHouse(scene, materials);
 const redLion = buildRedLion(scene, materials);
-const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area];
+const wharf = buildWharf(scene, materials);
+const lantern = buildLanternAndOar(scene, materials);
+const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area, wharf.area, lantern.area];
 const player = createPlayer(scene, materials);
 const animatePlayer = createPlayerAnimator(player.rig);
 
@@ -91,7 +99,36 @@ street.area.obstacles.push(constableObstacle);
 const constableRounds = createPatrol(constable, { x: 6.3, z: 0 }, { x: 6.3, z: 10 }, constableObstacle);
 // Stand street people on the ground under them (the pavements are a step up from the road).
 for (const p of [resident, costermonger, sailor, nell, constable]) p.root.position.y = street.area.floorHeight(p.root.position.x, p.root.position.z);
-const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable];
+// The Lantern & Oar: Mrs. Rook behind her bar, old Marr in the corner by the fire, a young waterman by the door.
+const riverLandlady = createRiverLandlady(scene, materials, lantern.landladySpot.x, lantern.landladySpot.z, Math.PI);
+const lighterman = createLighterman(scene, materials, lantern.lightermanSpot.x, lantern.lightermanSpot.z, Math.PI * 0.8);
+const waterman = createWaterman(scene, materials, lantern.watermanSpot.x, lantern.watermanSpot.z, Math.PI * 0.25);
+for (const p of [lighterman, waterman]) lantern.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+lantern.area.nodes.push(riverLandlady.root, lighterman.root, waterman.root);
+// On the wharf: Pip the mudlark by the pub's barrels at the west end, and THE LEGACY's man walking the quay,
+// watching the barges (see watcher.ts).
+const mudlark = createMudlark(scene, materials, wharf.mudlarkSpot.x, wharf.mudlarkSpot.z, Math.PI * 0.6);
+const watcher = createWatcher(scene, materials, wharf.watcherSpot.x, wharf.watcherSpot.z, 1.9);
+const watcherObstacle: Obstacle = { x: wharf.watcherSpot.x, z: wharf.watcherSpot.z, r: 0.4 };
+wharf.area.obstacles.push({ x: mudlark.root.position.x, z: mudlark.root.position.z, r: 0.4 }, watcherObstacle);
+wharf.area.nodes.push(mudlark.root, watcher.root);
+const watcherRounds = createWatcherRounds(watcher, watcherObstacle, wharf.watcherBeat);
+let lastSight: WatcherSight = "back"; // what he could see when you last knocked on the Mary Ellen
+// Hale at the river: where he stands depends on chapter one, and he leaves if you keep lying to him
+// (see refreshStoryWorld below).
+const riverHale = createHale(scene, materials, wharf.haleWatchSpot.x, wharf.haleWatchSpot.z, -2.76);
+// Ada, on the Mary Ellen's deck: she only steps out while you talk to her (see the render loop).
+const ada = createAda(scene, materials, wharf.adaSpot.x, wharf.adaSpot.z, 0);
+ada.root.position.y = wharf.adaSpot.y;
+ada.root.setEnabled(false);
+// After chapter two, if you took her to Nell: Ada again, beside Nell at her lamp (see refreshStoryWorld).
+const adaStreet = createAda(scene, materials, 6.4, -2.35, -Math.PI / 2 - 0.35);
+adaStreet.root.position.y = street.area.floorHeight(6.4, -2.35);
+adaStreet.root.setEnabled(false);
+const adaStreetObstacle: Obstacle = { x: 6.4, z: -2.35, r: 0.4 };
+const riverHaleObstacle: Obstacle = { x: wharf.haleWatchSpot.x, z: wharf.haleWatchSpot.z, r: 0.4 };
+let haleRoute: { x: number; z: number }[] | null = null; // where Hale still has to walk, once he's gone to distract the watcher
+const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable, riverLandlady, lighterman, waterman, mudlark, watcher, riverHale, ada, adaStreet];
 // Each person belongs to a place and is only drawn while you're there. (Hale is handled by refreshStoryWorld.)
 street.area.nodes.push(resident.root, costermonger.root, sailor.root, nell.root, constable.root);
 office.area.nodes.push(clerk.root);
@@ -112,7 +149,8 @@ function applyArea(area: Area) {
   for (const a of allAreas) for (const node of a.nodes) node.setEnabled(a === area);
   currentArea = area;
   refreshStoryWorld();
-  sound.setOutdoors(area.sun, area === redLion.area); // the street murmur is muffled indoors; voices in the pub
+  // the street murmur is muffled indoors; voices in the pub; water, ropes and a bell by the river
+  sound.setOutdoors(area.sun, area === redLion.area || area === lantern.area, area === wharf.area);
   lights.ambient.intensity = area.ambient;
   lights.sun.setEnabled(area.sun);
   setAtmosphere(area.sun); // fog and cold sky outdoors, warm light and no fog indoors
@@ -144,6 +182,14 @@ const goDownstairs = () => travel(lodging.hall.area, lodging.hall.fromUpstairs, 
 const outsideRedLion = new Vector3(-FRONT_X + 2.2, 0, street.redLionDoor.z);
 const enterRedLion = () => travel(redLion.area, redLion.entrance, redLion.entranceFacing);
 const leaveRedLion = () => travel(street.area, outsideRedLion, Math.PI / 2);
+// The river stairs: down from the gate at the bottom of the street, and back up (arriving facing up the street).
+const aboveRiverStairs = new Vector3(street.riverGate.x, 0, street.riverGate.z + 2.6);
+const goDownToRiver = () => travel(wharf.area, wharf.entrance, wharf.entranceFacing);
+const goUpToStreet = () => travel(street.area, aboveRiverStairs, 0);
+// The Lantern & Oar: in from the wharf, and back out facing the river.
+const outsideLantern = new Vector3(wharf.pubDoor.x, 0, wharf.pubDoor.z - 2.2);
+const enterLantern = () => travel(lantern.area, lantern.entrance, lantern.entranceFacing);
+const leaveLantern = () => travel(wharf.area, outsideLantern, Math.PI);
 
 // People who are only there in some versions of the story. Hale is in his room only if you were honest with Pike.
 function refreshStoryWorld() {
@@ -153,15 +199,56 @@ function refreshStoryWorld() {
   const index = obstacles.indexOf(haleObstacle);
   if (haleHere && index < 0) obstacles.push(haleObstacle);
   if (!haleHere && index >= 0) obstacles.splice(index, 1);
+  // The gate to the river stairs stands open once you know about Ada.
+  street.setRiverGate(chapterComplete(journal.hasFinished));
+  // Hale at the river: by the stairs on the honest path, hiding behind the crates on the lie path; gone if you
+  // kept lying to him there.
+  const hiding = journal.choiceOf("clerk") === "lie";
+  const spot = hiding ? wharf.haleHidingSpot : wharf.haleWatchSpot;
+  const view = { choice: journal.choiceOf, has: journal.hasFinished };
+  if (!haleRoute && (riverHale.root.position.x !== spot.x || riverHale.root.position.z !== spot.z)) { // only when the path changes
+    riverHale.root.position.set(spot.x, 0, spot.z);
+    riverHale.root.rotation.y = hiding ? 1.3 : -2.76; // hiding: towards where you'd come round the crates; else watching the watcher
+    riverHaleObstacle.x = spot.x; riverHaleObstacle.z = spot.z;
+  }
+  // Once asked, Hale walks over to keep THE LEGACY's man talking (round the crates if he was hiding behind them),
+  // and stays with him (see the render loop).
+  if (haleDistracting(view) && !haleRoute) {
+    const w = wharf.watcherBeat.west;
+    haleRoute = [...(hiding ? [{ x: wharf.haleHidingSpot.x - 2, z: wharf.haleHidingSpot.z - 0.1 }] : []), { x: w.x - 1.1, z: w.z + 0.3 }];
+    watcherRounds.distractWithHale(riverHale);
+  }
+  const haleThere = haleAtRiver(view);
+  riverHale.root.setEnabled(haleThere && currentArea === wharf.area);
+  const wharfObstacles = wharf.area.obstacles;
+  const haleIndex = wharfObstacles.indexOf(riverHaleObstacle);
+  if (haleThere && haleIndex < 0) wharfObstacles.push(riverHaleObstacle);
+  if (!haleThere && haleIndex >= 0) wharfObstacles.splice(haleIndex, 1);
+  // If Hale has gone (down the river with Ada), the watcher goes back to his rounds.
+  if (!haleThere && haleRoute) { haleRoute = null; watcherRounds.distractWithHale(null); }
+  // Ada at Nell's lamp, if that's where you took her.
+  const adaWithNell = journal.choiceOf("ada") === "nell";
+  adaStreet.root.setEnabled(adaWithNell && currentArea === street.area);
+  const streetObstacles = street.area.obstacles;
+  const adaIndex = streetObstacles.indexOf(adaStreetObstacle);
+  if (adaWithNell && adaIndex < 0) streetObstacles.push(adaStreetObstacle);
+  if (!adaWithNell && adaIndex >= 0) streetObstacles.splice(adaIndex, 1);
 }
 
-// The closing card for this chapter, shown once.
+// The closing card for each chapter, shown once.
 let chapterCardOpen = false;
 function checkChapterEnd() {
-  if (!chapterComplete(journal.hasFinished) || journal.hasFinished(CHAPTER_END)) return;
-  journal.recordFinished(CHAPTER_END);
-  chapterCardOpen = true;
-  showChapterCard(CHAPTER_END_TITLE, CHAPTER_END_TEXT);
+  if (chapterComplete(journal.hasFinished) && !journal.hasFinished(CHAPTER_END)) {
+    journal.recordFinished(CHAPTER_END);
+    chapterCardOpen = true;
+    showChapterCard(CHAPTER_END_TITLE, CHAPTER_END_TEXT);
+  }
+  // Chapter two: the card says where Ada went.
+  if (chapterTwoComplete(journal.hasFinished) && !journal.hasFinished(CHAPTER_TWO_END)) {
+    journal.recordFinished(CHAPTER_TWO_END);
+    chapterCardOpen = true;
+    showChapterCard(CHAPTER_TWO_END_TITLE, chapterTwoEndText(journal.choiceOf("ada"), journal.choiceOf("seen") === "yes"));
+  }
 }
 function closeChapterCard() {
   chapterCardOpen = false;
@@ -221,15 +308,42 @@ const interactables = createWhitechapelInteractables({
   enterLodging,
   leaveLodging,
   goUpstairs,
-  goDownstairs
+  goDownstairs,
+  riverGate: street.riverGate,
+  wharfStairs: wharf.stairs,
+  goDownToRiver,
+  goUpToStreet,
+  lanternDoor: wharf.pubDoor,
+  lanternExit: lantern.exitDoor,
+  enterLantern,
+  leaveLantern,
+  riverLandlady: riverLandlady.root,
+  lighterman: lighterman.root,
+  waterman: waterman.root,
+  riverHale: riverHale.root,
+  mudlark: mudlark.root,
+  watcher: watcher.root,
+  ada: ada.root,
+  adaKnock: wharf.adaKnock,
+  adaStreet: adaStreet.root,
+  watcherSight: () => (lastSight = watcherRounds.sight(wharf.adaKnock, performance.now() / 1000)),
+  pipDistraction: () => {
+    watcherRounds.distractWithPip(mudlark.root.position, performance.now() / 1000, 30);
+    showNotice("CUTTER'S WHARF", "A crash of barrels at the west end, and a boy yelling blue murder. The gentleman in grey turns to look. Go now.");
+  }
 });
 // Things already read in an earlier visit are marked done (dimmed markers, "repeat" lines, no second clue).
 for (const item of interactables) item.done = journal.hasFinished(item.id);
 const interactions = createInteractions(scene, player.root, interactables, {
   finished: (item, clues) => {
     if (clues.length > 0) sound.journal();
+    // After Ada's scene: whether THE LEGACY's man saw you at the Mary Ellen (remembered for the ending card and chapter three).
+    if (item.id === "ada" && journal.choiceOf("seen") === undefined) {
+      journal.recordChoice("seen", lastSight === "seen" ? "yes" : "no", SEEN_DECISIONS[lastSight]);
+    }
     journal.recordFinished(item.id, clues);
     checkChapterEnd();
+    refreshStoryWorld(); // e.g. the river gate opens once you know about Ada
   },
   chose: (item, option) => { journal.recordChoice(item.id, option.id, option.decision); refreshStoryWorld(); },
   view: { choice: journal.choiceOf, has: journal.hasFinished }
@@ -292,6 +406,10 @@ engine.runRenderLoop(() => {
   if (!interactions.isBusy() && !somethingOpen() && !travelling) speed = movePlayer(player.root, controls.read(), camera, currentArea, dt);
   animatePlayer(speed, dt, time);
   sound.footsteps(speed, dt);
+  if (currentArea === wharf.area) wharf.update(time); // ripples and light on the water
+  // Ada steps out on deck only while she's talking to you, once her door opens (the third page). Without Nell's
+  // word she stays inside ("not yet" conversations don't count as talking to her).
+  ada.root.setEnabled(currentArea === wharf.area && interactions.activeId() === "ada" && interactions.activePage() >= 2);
   playerEyes.set(player.root.position.x, player.root.position.y + EYE_HEIGHT * 1.05, player.root.position.z);
   people.forEach((person, i) => {
     const distance = Math.hypot(player.root.position.x - person.root.position.x, player.root.position.z - person.root.position.z);
@@ -301,6 +419,24 @@ engine.runRenderLoop(() => {
   // The constable stops when you're near him on the street (or talking to him), and walks on when you leave.
   const constableDistance = Math.hypot(player.root.position.x - constable.root.position.x, player.root.position.z - constable.root.position.z);
   constableRounds(dt, currentArea === street.area && constableDistance < 3);
+  // THE LEGACY's man walks the quay (and stops when you're near him); Hale walks over to him once asked.
+  if (currentArea === wharf.area) {
+    const watcherDistance = Math.hypot(player.root.position.x - watcher.root.position.x, player.root.position.z - watcher.root.position.z);
+    watcherRounds.update(dt, time, watcherDistance < 3);
+    if (haleRoute) {
+      let walking = false;
+      if (haleRoute.length > 0) {
+        if (walkTowards(riverHale, haleRoute[0], dt, 1.1)) haleRoute.shift();
+        walking = haleRoute.length > 0;
+      }
+      const haleDistance = Math.hypot(player.root.position.x - riverHale.root.position.x, player.root.position.z - riverHale.root.position.z);
+      if (!walking && haleDistance > 2.5) { // there: he faces the man he's keeping busy (unless you come over)
+        riverHale.root.rotation.y = Math.atan2(watcher.root.position.x - riverHale.root.position.x, watcher.root.position.z - riverHale.root.position.z);
+      }
+      riverHale.walkAmount += ((walking ? 1 : 0) - riverHale.walkAmount) * Math.min(1, dt * 6);
+      riverHaleObstacle.x = riverHale.root.position.x; riverHaleObstacle.z = riverHale.root.position.z;
+    }
+  }
   camera.update(dt, currentArea.camera);
   interactions.update(dt, time);
   sound.update();

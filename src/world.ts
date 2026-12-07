@@ -7,7 +7,7 @@ import { ROAD_HALF, FRONT_X, STREET_END, PAVEMENT_HEIGHT, GROUND_LENGTH, STREET_
 
 // A soft round glow drawn around each gas lamp: a flat picture that always faces the camera and
 // adds light to what's behind it. Much cheaper than real glow effects.
-function makeHaloMaterial(scene: Scene) {
+export function makeHaloMaterial(scene: Scene) {
   const size = 128;
   const texture = new DynamicTexture("lamp halo", size, scene, false);
   const ctx = texture.getContext() as unknown as CanvasRenderingContext2D;
@@ -85,14 +85,33 @@ export function buildStreet(scene: Scene, materials: Materials) {
   box("left curb", -ROAD_HALF, 0.09, 0, 0.18, 0.18, GROUND_LENGTH, materials.plaster);
   box("right curb", ROAD_HALF, 0.09, 0, 0.18, 0.18, GROUND_LENGTH, materials.plaster);
 
-  // Barricades (road works) close both ends of the street.
-  function makeBarricade(z: number) {
-    box("barricade top plank", 0, 0.95, z, 2 * FRONT_X, 0.22, 0.1, materials.dark);
-    box("barricade low plank", 0, 0.5, z, 2 * FRONT_X, 0.22, 0.1, materials.plaster);
+  // Barricades (road works) close both ends of the street. The bottom one (towards the river) has a gate
+  // between two of its posts, under a sign for the river stairs. The gate opens once you're looking for Ada.
+  function makeBarricade(z: number, gap?: [number, number]) {
+    const spans: [number, number][] = gap ? [[-FRONT_X, gap[0]], [gap[1], FRONT_X]] : [[-FRONT_X, FRONT_X]];
+    for (const [a, b] of spans) {
+      box("barricade top plank", (a + b) / 2, 0.95, z, b - a, 0.22, 0.1, materials.dark);
+      box("barricade low plank", (a + b) / 2, 0.5, z, b - a, 0.22, 0.1, materials.plaster);
+    }
     for (const x of [-7, -3.5, 0, 3.5, 7]) box("barricade post", x, 0.6, z, 0.14, 1.2, 0.14, materials.dark);
   }
-  makeBarricade(-STREET_END);
+  const GATE: [number, number] = [-3.5, 0];
+  makeBarricade(-STREET_END, GATE);
   makeBarricade(STREET_END);
+  // Two taller posts and a board over the gate, carrying the sign (the sign itself is painted with the shop signs).
+  for (const x of GATE) box("gate post", x, 1.05, -STREET_END, 0.16, 2.1, 0.16, materials.dark);
+  box("gate board", (GATE[0] + GATE[1]) / 2, 1.85, -STREET_END, GATE[1] - GATE[0] + 0.2, 0.46, 0.08, materials.dark);
+  // The gate: two planks on a hinge at the left post. It isn't merged with the rest, because it swings open.
+  const gate = new TransformNode("river gate", scene);
+  gate.position.set(GATE[0], 0, -STREET_END);
+  for (const [y, m] of [[0.95, materials.dark], [0.5, materials.plaster]] as const) {
+    const plank = MeshBuilder.CreateBox("gate plank", { width: GATE[1] - GATE[0] - 0.16, height: 0.22, depth: 0.08 }, scene);
+    plank.position.set((GATE[1] - GATE[0]) / 2, y, 0.02); plank.material = m; plank.parent = gate;
+  }
+  const brace = MeshBuilder.CreateBox("gate brace", { width: 0.1, height: 0.6, depth: 0.06 }, scene);
+  brace.position.set((GATE[1] - GATE[0]) / 2, 0.72, 0.07); brace.rotation.z = 1.1; brace.material = materials.dark; brace.parent = gate;
+  // open: swung back away from the street (towards the river).
+  const setRiverGate = (open: boolean) => { gate.rotation.y = open ? 1.75 : 0; };
 
   // Street lamps (on the pavements, arm pointing over the road). Each glows, and casts a warm pool of light.
   const lampLights: Light[] = [];
@@ -154,13 +173,14 @@ export function buildStreet(scene: Scene, materials: Materials) {
     ambient: 0.52, // dusk: dim enough for the gas lamps to show
     sun: true,
     lights: lampLights,
-    nodes: [...merged, ...halos]
+    nodes: [...merged, ...halos, gate]
   };
   // Doors you can go through (the middle of each building's front).
   const gazetteDoor = new Vector3(FRONT_X, 0, 13);     // newspaper office, right side
   const lodgingDoor = new Vector3(-FRONT_X, 0, 0);     // lodging house, left side
   const redLionDoor = new Vector3(-FRONT_X, 0, -13);   // the Red Lion, left side
-  return { area, plaquePosition, gazetteDoor, lodgingDoor, redLionDoor };
+  const riverGate = new Vector3((GATE[0] + GATE[1]) / 2, 0, -STREET_END); // the gate to the river stairs
+  return { area, plaquePosition, gazetteDoor, lodgingDoor, redLionDoor, riverGate, setRiverGate };
 }
 
 // The painted shop signs. All six are drawn on one picture (one row each), so together they cost
@@ -206,6 +226,22 @@ function addSigns(scene: Scene, staticMeshes: Mesh[]) {
     panel.material = material;
     staticMeshes.push(panel);
   });
+
+  // One more row: the sign over the gate in the bottom barricade, facing up the street.
+  const row = SIGNS.length, top = row * ROW;
+  ctx.fillStyle = "#1d2a33"; ctx.fillRect(0, top, 1024, ROW);
+  ctx.strokeStyle = "#e9e1c8"; ctx.lineWidth = 4; ctx.strokeRect(10, top + 10, 1004, ROW - 20);
+  ctx.fillStyle = "#e9e1c8"; ctx.font = `bold 50px Georgia, "Times New Roman", serif`;
+  ctx.fillText("RIVER STAIRS · CUTTER'S WHARF", 512, top + ROW / 2 + 4);
+  texture.update();
+  const river = MeshBuilder.CreatePlane("river sign", { width: 3.4, height: 0.38 }, scene);
+  const uvs = river.getVerticesData(VertexBuffer.UVKind)!;
+  for (let k = 1; k < uvs.length; k += 2) uvs[k] = uvs[k] > 0.5 ? 1 - row / 8 : 1 - (row + 1) / 8;
+  river.setVerticesData(VertexBuffer.UVKind, uvs);
+  river.rotation.y = Math.PI; // face up the street (+z)
+  river.position.set(-1.75, 1.85, -STREET_END + 0.05);
+  river.material = material;
+  staticMeshes.push(river);
 }
 
 // Joins meshes that share a material into a single mesh. They look exactly the same, but draw much faster.

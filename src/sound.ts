@@ -3,7 +3,8 @@
 //   - the same murmur, muffled and quieter, indoors;
 //   - a soft thud for doors and a two-note chime when the journal gets a new clue;
 //   - footsteps: a sharp click on the cobbles outdoors, a hollow knock on wooden floors indoors;
-//   - in the Red Lion: a murmur of voices (several talkers rising and falling) and now and then clinking glasses.
+//   - in the Red Lion: a murmur of voices (several talkers rising and falling) and now and then clinking glasses;
+//   - by the river: water lapping against the quay, ropes creaking as the barges shift, and a distant ship's bell.
 // Browsers only allow sound after the player's first tap or key, so nothing plays before that.
 // The SOUND button (or the M key) mutes it, and the choice is remembered.
 
@@ -23,6 +24,10 @@ export function createSound() {
   const talkers: { gain: GainNode; next: number }[] = [];
   let nextClink = 0;
   let stepDistance = 0;             // metres walked since the last footstep
+  let byRiver = false;
+  let river: GainNode;              // the lapping water, silent away from the river
+  let lap: GainNode;                // its loudness, rising and falling like small waves
+  let nextLap = 0, nextCreak = 0, nextBell = 0;
 
   const button = document.getElementById("sound-button") as HTMLButtonElement;
   const showButton = () => { button.textContent = muted ? "SOUND OFF" : "SOUND ON"; };
@@ -80,6 +85,18 @@ export function createSound() {
       voice.start();
       talkers.push({ gain, next: 0 });
     }
+    // The river: low rumbling noise, filtered to a watery slosh, whose loudness swells and falls (see update).
+    river = ctx.createGain();
+    river.gain.value = 0;
+    river.connect(master);
+    const water = ctx.createBufferSource();
+    water.buffer = noiseBuffer(ctx, 5);
+    water.loop = true;
+    water.playbackRate.value = 2.2;
+    const slosh = ctx.createBiquadFilter(); slosh.type = "bandpass"; slosh.frequency.value = 420; slosh.Q.value = 0.8;
+    lap = ctx.createGain(); lap.gain.value = 0.2;
+    water.connect(slosh).connect(lap).connect(river);
+    water.start();
     applyPlace(0);
     nextCart = ctx.currentTime + 6;
   }
@@ -90,8 +107,43 @@ export function createSound() {
     if (!ctx) return;
     const t = ctx.currentTime;
     muffle.frequency.setTargetAtTime(outdoors ? 520 : 180, t, fade || 0.01);
-    ambience.gain.setTargetAtTime(outdoors ? 0.22 : inPub ? 0.05 : 0.08, t, fade || 0.01);
+    // By the river the town is further off, so its murmur is quieter.
+    ambience.gain.setTargetAtTime(byRiver ? 0.1 : outdoors ? 0.22 : inPub ? 0.05 : 0.08, t, fade || 0.01);
     pub.gain.setTargetAtTime(inPub ? 1 : 0, t, fade || 0.01);
+    river.gain.setTargetAtTime(byRiver ? 1 : 0, t, fade || 0.01);
+  }
+
+  // By the river, every frame: the next wave against the quay, a rope creaking now and then, a far-off bell.
+  function riverLife(t: number) {
+    if (t >= nextLap) {
+      // A small wave: the slosh swells, then falls back; sometimes a little slap against the stone.
+      const peak = 0.25 + Math.random() * 0.35, length = 0.9 + Math.random() * 1.4;
+      lap.gain.setTargetAtTime(peak, t, length * 0.25);
+      lap.gain.setTargetAtTime(0.1, t + length * 0.5, length * 0.3);
+      if (Math.random() < 0.4) burst(t + length * 0.35, 260 + Math.random() * 120, 0.05, 0.25);
+      nextLap = t + length;
+    }
+    if (t >= nextCreak) {
+      // A mooring rope taking the strain: a low, rough note bending down.
+      const osc = ctx!.createOscillator(); osc.type = "sawtooth";
+      const f = 150 + Math.random() * 90, length = 0.5 + Math.random() * 0.7;
+      osc.frequency.setValueAtTime(f, t); osc.frequency.linearRampToValueAtTime(f * 0.7, t + length);
+      const filter = ctx!.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = 700; filter.Q.value = 6;
+      const gain = ctx!.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.018, t + length * 0.4);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      osc.connect(filter).connect(gain).connect(river);
+      osc.start(t); osc.stop(t + length + 0.05);
+      nextCreak = t + 5 + Math.random() * 9;
+    }
+    if (t >= nextBell) {
+      // A ship's bell far down the river: two strokes, each a cluster of bell tones dying away slowly.
+      for (const stroke of [0, 0.7]) for (const [ratio, volume] of [[1, 0.03], [2.76, 0.012], [5.4, 0.006]]) {
+        tone(t + stroke, 520 * ratio, volume, 2.6 / Math.sqrt(ratio));
+      }
+      nextBell = t + 25 + Math.random() * 25;
+    }
   }
 
   // A crisp click of white noise (footsteps, glass).
@@ -137,6 +189,7 @@ export function createSound() {
   // Called every frame: the pub's voices and glasses, and a distant horse and cart now and then outdoors.
   function update() {
     if (!ctx) return;
+    if (byRiver) riverLife(ctx.currentTime);
     if (inPub) {
       const t = ctx.currentTime;
       for (const talker of talkers) {
@@ -192,10 +245,13 @@ export function createSound() {
       tone(t, 660, 0.12, 0.5, "triangle");
       tone(t + 0.14, 990, 0.1, 0.7, "triangle");
     },
-    // Outdoors = the open street; indoors = the murmur is muffled. pubVoices = we're in the Red Lion.
-    setOutdoors(value: boolean, pubVoices = false) {
+    // Outdoors = the open street; indoors = the murmur is muffled. pubVoices = we're in a pub.
+    // riverSide = we're on the wharf (water, ropes and a far-off bell).
+    setOutdoors(value: boolean, pubVoices = false, riverSide = false) {
       outdoors = value;
       inPub = pubVoices;
+      byRiver = riverSide;
+      if (ctx && riverSide) { nextLap = ctx.currentTime; nextCreak = ctx.currentTime + 3; nextBell = ctx.currentTime + 8; }
       applyPlace(0.4);
     },
     // The traveller's footsteps, every frame: speed in m/s. One step per half stride, the same stride the legs

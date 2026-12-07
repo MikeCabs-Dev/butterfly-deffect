@@ -79,6 +79,32 @@ export const createMatchGirl = (scene: Scene, m: Materials, x: number, z: number
 export const createSailor = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
   createPerson(scene, { name: "sailor", coat: c(m.peaCoat), coatLength: "short", buttons: BRASS, hat: "cap", hatColour: c(m.peaCoat), beard: true, moustache: true, hair: GREY_HAIR, old: true, size: 0.95, build: 1.05 }, x, z, facing);
 
+// ---- The Lantern & Oar (chapter two) ----
+// Mrs. Bess Rook, the Lantern & Oar's landlady: a dark green dress, sleeves rolled, a long apron, black hair, stout.
+export const createRiverLandlady = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "river landlady", coat: c(m.uniform).scale(0.6).add(new Color3(0.02, 0.1, 0.05)), coatLength: "dress", woman: true, hairStyle: "bun", hair: BLACK_HAIR, apron: c(m.apron), skin: RUDDY_SKIN, size: 0.97, build: 1.12 }, x, z, facing);
+
+// Old Josiah Marr, a lighterman: a pea coat, a cap, a long white beard, small and bent.
+export const createLighterman = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "lighterman", coat: c(m.peaCoat).scale(0.75), coatLength: "short", hat: "cap", hatColour: c(m.jacket), beard: true, moustache: true, hair: new Color3(0.82, 0.8, 0.76), old: true, size: 0.92 }, x, z, facing);
+
+// A young waterman: a jacket, shirt sleeves showing, a cap, ginger.
+export const createWaterman = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "waterman", coat: c(m.costerJacket).scale(0.7), coatLength: "short", hat: "cap", hatColour: c(m.overcoat), hair: GINGER, skin: FAIR_SKIN, size: 1.03, build: 0.95 }, x, z, facing);
+
+// ---- Cutter's Wharf (chapter two) ----
+// Pip, a mudlark: a boy in a muddy, too-big jacket, a cap and a ragged scarf.
+export const createMudlark = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "mudlark", coat: new Color3(0.3, 0.25, 0.18), coatLength: "short", trousers: new Color3(0.22, 0.2, 0.17), hat: "cap", hatColour: new Color3(0.2, 0.18, 0.15), scarf: new Color3(0.38, 0.14, 0.1), hair: GINGER, skin: FAIR_SKIN, size: 0.72, build: 0.85 }, x, z, facing);
+
+// THE LEGACY's man on the quay: a dove-grey coat, a black bowler, a neat grey moustache. Clean, which nobody else here is.
+export const createWatcher = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "watcher", coat: new Color3(0.42, 0.42, 0.44), coatLength: "long", trousers: new Color3(0.14, 0.14, 0.16), hat: "bowler", hatColour: new Color3(0.06, 0.06, 0.07), moustache: true, hair: new Color3(0.3, 0.28, 0.27), eyes: new Color3(0.35, 0.45, 0.5), size: 1.05 }, x, z, facing);
+
+// Ada Finch: fifteen, thin, a worn grey dress and a dark shawl, her dark hair hacked short.
+export const createAda = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "ada", coat: new Color3(0.3, 0.29, 0.28), coatLength: "dress", woman: true, shawl: new Color3(0.16, 0.14, 0.15), hairStyle: "short", hair: BLACK_HAIR, skin: FAIR_SKIN, size: 0.84, build: 0.82 }, x, z, facing);
+
 // Someone walking slowly back and forth between two points (e.g. a constable on his rounds).
 // They stop and turn to you when you're close, and walk on when you leave.
 // obstacle = their collision circle, kept in step with them.

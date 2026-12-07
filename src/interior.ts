@@ -1,7 +1,7 @@
 // The indoor rooms, described as recipes for buildRoom() (see rooms.ts).
 // Positions inside a room are relative to its middle: x across (west → east), z deep (south → north).
 // Each room has its own spot far from the street (origin), 30 m apart, so they never overlap.
-import { Scene } from "@babylonjs/core";
+import { MeshBuilder, Scene, Vector3 } from "@babylonjs/core";
 import type { Materials } from "./scene";
 import { buildRoom } from "./rooms";
 
@@ -217,5 +217,104 @@ export function buildRedLion(scene: Scene, materials: Materials) {
     barmanSpot: pub.at(3.7, 0.1),       // behind the bar, facing the room
     drinkerSpot: pub.at(-0.35, 2.0),    // standing by the north table
     gossipSpot: pub.at(1.95, -2.4)      // at the south end of the bar (far enough from Sam that talking to him is easy)
+  };
+}
+
+// The Lantern & Oar, the watermen's pub on Cutter's Wharf (chapter two): one low room, 8 m × 6 m, with dark beams,
+// a fire on the west wall, a short bar in the north-east corner, nets, oars and a lifebuoy on the walls.
+// The door to the wharf is on the south wall.
+export function buildLanternAndOar(scene: Scene, materials: Materials) {
+  const pub = buildRoom(scene, materials, {
+    name: "lantern and oar",
+    location: "THE LANTERN & OAR · CUTTER'S WHARF · 1888",
+    origin: { x: 120, z: 100 },
+    width: 8, depth: 6, height: 2.75,
+    floor: materials.floorboards, walls: materials.plaster, ceiling: materials.ceiling,
+    skirting: ["north", "south", "east"],
+    doors: [{ side: "south", along: 1.2, arriveDistance: 2.6 }],   // out to the wharf
+    // One lamp over the tables, one at the bar.
+    lamps: [{ x: -0.6, z: -1.2, intensity: 0.75 }, { x: 2.4, z: 0.9, intensity: 0.8 }],
+    ambient: 0.32,
+    furnish: ({ box, block, add, at, materials: m, halfWidth: W, halfDepth: D, height: H }) => {
+      // Low, dark beams across the ceiling.
+      for (const z of [-2.1, -0.7, 0.7, 2.1]) box("beam", 0, H - 0.1, z, 2 * W, 0.2, 0.24, m.dark);
+      // The fireplace: a brick chimney breast, a sooty hearth, glowing coals and logs, a mantel shelf.
+      box("chimney breast", -W + 0.3, H / 2, 0.8, 0.6, H, 2.0, m.brick);
+      box("hearth", -W + 0.62, 0.5, 0.8, 0.06, 1.0, 1.1, m.soot);
+      box("hearth stone", -W + 0.85, 0.03, 0.8, 0.5, 0.06, 1.5, m.pavement);
+      for (const dz of [-0.2, 0.15]) box("log", -W + 0.75, 0.16, 0.8 + dz, 0.16, 0.14, 0.6, m.dark, { rotY: dz * 2 });
+      box("coals", -W + 0.75, 0.1, 0.8, 0.3, 0.08, 0.6, m.lamp);
+      box("flame", -W + 0.72, 0.32, 0.75, 0.06, 0.28, 0.32, m.lamp);
+      box("flame", -W + 0.72, 0.26, 0.98, 0.06, 0.18, 0.2, m.lamp);
+      box("mantel", -W + 0.68, 1.25, 0.8, 0.22, 0.08, 1.9, m.dark);
+      box("mantel clock", -W + 0.66, 1.42, 0.8, 0.12, 0.26, 0.2, m.wood);
+      block(-W, -W + 1.1, -0.25, 1.85);
+      // The bar: a short counter in the north-east corner, with the landlady's space behind it.
+      box("bar counter", 2.75, 0.5, 1.4, 2.5, 1.0, 0.55, m.wood);
+      box("bar top", 2.75, 1.03, 1.38, 2.6, 0.05, 0.7, m.dark);
+      block(1.45, W, 1.1, D);
+      for (let shelf = 0; shelf < 2; shelf++) {
+        box("bottle shelf", 2.75, 1.35 + shelf * 0.5, D - 0.15, 2.3, 0.04, 0.3, m.dark);
+        for (let i = 0; i < 7; i++) {
+          const h = 0.2 + (i % 3) * 0.05;
+          box("bottle", 1.85 + i * 0.3, 1.37 + shelf * 0.5 + h / 2, D - 0.15, 0.08, h, 0.08, i % 3 === 0 ? m.paper : m.bottle);
+        }
+      }
+      box("cask", 3.6, 1.28, 1.45, 0.5, 0.45, 0.45, m.wood);
+      box("cask tap", 3.6, 1.2, 1.2, 0.05, 0.12, 0.08, m.gold);
+      for (const x of [2.1, 2.5, 3.0]) box("tankard", x, 1.12, 1.35, 0.1, 0.13, 0.1, m.plaster);
+      // Two tables with stools, and a settle against the south wall.
+      for (const [x, z] of [[-0.6, -1.3], [-2.3, -0.1]]) {
+        box("table top", x, 0.72, z, 0.8, 0.06, 0.8, m.wood);
+        box("table leg", x, 0.35, z, 0.12, 0.7, 0.12, m.dark);
+        block(x - 0.42, x + 0.42, z - 0.42, z + 0.42);
+        for (const dx of [-0.65, 0.65]) box("stool", x + dx, 0.23, z, 0.34, 0.46, 0.34, m.dark, { solid: true });
+        box("tankard", x + 0.12, 0.81, z - 0.1, 0.1, 0.12, 0.1, m.plaster);
+      }
+      box("settle seat", -2.4, 0.24, -D + 0.3, 2.0, 0.48, 0.5, m.dark, { solid: true });
+      box("settle back", -2.4, 0.85, -D + 0.08, 2.0, 1.2, 0.08, m.dark);
+      // Barrels by the door.
+      for (const z of [-D + 0.45, -D + 1.25]) {
+        const barrel = MeshBuilder.CreateCylinder("barrel", { height: 0.9, diameterTop: 0.6, diameterBottom: 0.6, tessellation: 12 }, scene);
+        barrel.position = at(W - 0.45, z).add(new Vector3(0, 0.45, 0)); barrel.material = m.wood; add(barrel);
+        for (const y of [0.15, 0.75]) {
+          const hoop = MeshBuilder.CreateCylinder("barrel hoop", { height: 0.05, diameter: 0.63, tessellation: 12 }, scene);
+          hoop.position = at(W - 0.45, z).add(new Vector3(0, y, 0)); hoop.material = m.dark; add(hoop);
+        }
+        block(W - 0.8, W - 0.1, z - 0.35, z + 0.35);
+      }
+      // A fishing net hung on the north wall: crossing cords, with cork floats along the top.
+      for (let i = -4; i <= 4; i++) {
+        for (const tilt of [0.55, -0.55]) {
+          const cord = MeshBuilder.CreateBox("net cord", { width: 0.02, height: 1.5, depth: 0.015 }, scene);
+          cord.position = at(-1.6 + i * 0.28, 0).add(new Vector3(0, 1.75, D - 0.03));
+          cord.rotation.z = tilt; cord.material = m.dark; add(cord);
+        }
+      }
+      for (let i = 0; i < 6; i++) box("cork float", -2.6 + i * 0.4, 2.42, D - 0.05, 0.12, 0.08, 0.06, m.paper);
+      // Two oars crossed on the east wall, and a lifebuoy on the south wall.
+      for (const tilt of [0.5, -0.5]) {
+        const oar = MeshBuilder.CreateBox("oar", { width: 0.04, height: 2.3, depth: 0.06 }, scene);
+        oar.position = at(W - 0.04, -1.4).add(new Vector3(0, 1.5, 0)); oar.rotation.x = tilt; oar.material = m.wood; add(oar);
+        const blade = MeshBuilder.CreateBox("oar blade", { width: 0.03, height: 0.55, depth: 0.15 }, scene);
+        blade.position = at(W - 0.04, -1.4 + Math.sin(tilt) * 0.95).add(new Vector3(0, 1.5 + Math.cos(tilt) * 0.95, 0));
+        blade.rotation.x = tilt; blade.material = m.paper; add(blade);
+      }
+      const buoy = MeshBuilder.CreateTorus("lifebuoy", { diameter: 0.6, thickness: 0.12, tessellation: 20 }, scene);
+      buoy.position = at(-0.4, -D + 0.08).add(new Vector3(0, 1.6, 0)); buoy.rotation.x = Math.PI / 2; buoy.material = m.brick; add(buoy);
+      // A ship's lantern on the bar and a model boat on the mantel: the watermen's pub.
+      box("ship lantern", 1.75, 1.2, 1.4, 0.18, 0.26, 0.18, m.lamp);
+      box("model hull", -W + 0.66, 1.36, 0.25, 0.12, 0.1, 0.5, m.dark);
+      box("model mast", -W + 0.66, 1.55, 0.25, 0.02, 0.32, 0.02, m.wood);
+    }
+  });
+  const wharfDoor = pub.doors[0];
+  return {
+    area: pub.area,
+    entrance: wharfDoor.arrive, entranceFacing: wharfDoor.facing,
+    exitDoor: wharfDoor.use,
+    landladySpot: pub.at(2.8, 2.35),     // behind the bar
+    lightermanSpot: pub.at(-2.9, 2.4),   // in the corner by the fire
+    watermanSpot: pub.at(-1.15, -2.05)   // by the table near the door
   };
 }

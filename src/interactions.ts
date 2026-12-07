@@ -186,5 +186,9 @@ export function createInteractions(scene: Scene, player: TransformNode, interact
   const speaking = (node: TransformNode, time: number) =>
     active && talker === node ? { into: time - talkStart, length: talkLength } : null;
 
-  return { interact, choose, update, isBusy, speaking };
+  // Which conversation is open, and which page of it (0 = first); undefined when none.
+  // (Ada only steps out once her door opens, on the third page.) "Not yet" conversations don't count.
+  const activeId = () => (notYet ? undefined : active?.id);
+  const activePage = () => page;
+  return { interact, choose, update, isBusy, speaking, activeId, activePage };
 }
