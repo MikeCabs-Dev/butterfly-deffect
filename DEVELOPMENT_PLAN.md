@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 0.8 ("Polish, part three"): all 4 tasks done, uploaded 2026-12-07 (section 17; test pass and evaluation in section 18).** It includes 0.7 (chapter two, sections 15–16). Next: the owner's phone check, then chapter three. |
+| Version | **Prototype 0.9 ("The book of names", chapter three): all 7 tasks done locally, not uploaded yet (section 19; test pass and evaluation in section 20).** The first mission, The Missing Witness, can now be played to the end. Online: Prototype 0.8 (uploaded 2026-12-07, the owner's phone check: "all good and tested"). Next: **upload 0.9 when the owner says so, then the owner's phone check.** |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -529,13 +529,13 @@ The owner found the picture squashed after turning the phone. That was fixed and
 - [x] **Each new feature was checked in its own task** (1–3): the watcher's sight and both distractions, one run per ending for Ada, and walking to every new spot. **Not done:** a full replay of both paths from a new game. The owner dropped it to save time and tokens.
 - [x] **Performance (dev PC, 2.5 s in each place, from a new game):** 60 FPS, worst single frame 18–19 ms. Draw calls: street 17 (looking down the pavement), Cutter's Wharf 25 (up from 21, with the watcher walking), Lantern & Oar 15. All under the 35 target. The street with Ada at the lamp (Nell ending) wasn't measured; she's one more person, a few draw calls at most. The other rooms are unchanged since 0.7.
 - [x] **Labels:** the corner label and the browser tab say Prototype 0.8.
-- [ ] **Type check:** runs in the online build after the upload (result checked on the Actions page after this file was uploaded; see the chat).
+- [x] **Type check and online build:** passed on GitHub (build #23 for the game code, #25 for the last upload; #24 was cancelled only because #25 replaced it). The play link loads Prototype 0.8 with no console errors (checked in Claude's browser).
 - [x] No errors on the test page. (Its earlier progress was put back afterwards.)
 
-### Phone: needs the owner (after the upload)
-- [ ] **On the wharf:** watch the gentleman walk, and try knocking behind his back or after asking Hale or Pip for help.
-- [ ] **After the ending:** talk to people again (Pip, Mrs. Rook, Nell; and Ada at the lamp if you took her to Nell).
-- [ ] **Your existing save** should carry on.
+### Phone: checked by the owner (iPhone, home-screen app, landscape, 2026-12-07): "all good and tested"
+- [x] **On the wharf:** watch the gentleman walk, and try knocking behind his back or after asking Hale or Pip for help.
+- [x] **After the ending:** talk to people again (Pip, Mrs. Rook, Nell; and Ada at the lamp if you took her to Nell).
+- [x] **Your existing save** should carry on.
 
 ### Evaluation
 **What works:**
@@ -549,6 +549,83 @@ The owner found the picture squashed after turning the phone. That was fixed and
 - **The phone hasn't seen 0.7 or 0.8 yet.**
 
 **Recommended next step:** upload 0.8, then your phone check, then **chapter three**, following on from where Ada went, whether the watcher saw, and the book of names with dates that haven't happened yet.
+
+---
+
+## 19. Prototype 0.9 plan: "The book of names" (chapter three, approved by the owner 2026-12-07 with the default answers)
+
+**Goal:** finish the mission. Chapter three takes you into the house on Commercial Street that Ada described, to the room with the mark and the book of names. **The three ways chapter two can end lead to three different ways in, all to the same house.** Whether the watcher saw you decides what's waiting upstairs. A last choice about the book ends **The Missing Witness**, with a card summing up your decisions: the first small version of the brief's "living timeline". Same rules: everything made in code, reusing what we have, light enough for the phone.
+
+**The story, in short:**
+- **Same night, a little later.** The book has to be found before THE LEGACY moves it. Keeping it night means no new lighting.
+- **The way in depends on where Ada went.** Ada cleaned at the house, so she knows the servants' door.
+  - **With Nell:** Ada, at the lamp, gives you the back-door key she kept, and tells you which stair creaks.
+  - **With Hale:** Ada is gone, but Pip brings a message Hale sent back up the river with a lighterman: the house, the door and where the key is hidden.
+  - **With the police:** the constable has read her statement. The inspector has done nothing ("orders from above"), so he gives you the address himself and says he'll keep his beat at the corner.
+- **The house:** a side door at the north end of the street ("through to Commercial Street"). Inside are two rooms: the **servants' passage and kitchen** (dark, a clue or two about who lives here), and **the room at the top**, with the long table, six chairs, the circle-and-line mark on the wall and **the book**.
+- **The book:** names of girls who went missing, with dates beside them. Some dates haven't happened yet.
+  - **Ada's own entry depends on what you did:** it is crossed out, or rewritten with a new date, or blank. The book changes when you change history. That's the game's title made visible.
+  - One last page carries a date in **2048**, the year of Chronos. It's a hint, not an explanation.
+- **Who's waiting:**
+  - **If the watcher saw you,** he is sitting at the head of the table when you come in. It's a quiet, polite, frightening conversation. He knows things he shouldn't ("You weren't born yet, were you? Not for a long while."). This is the first real scene with the **Observer** from the brief: the man who looked no older in '88 than in '71. He doesn't fight you; he lets you choose, and he remembers.
+  - **If he didn't see you,** the room is empty. Then footsteps sound on the stairs, and you have to decide quickly.
+- **The last choice: what to do with the book.**
+  - **Take it:** proof for Hale and the newspapers, but THE LEGACY will hunt you.
+  - **Tear out the page of names:** you save the girls on it, and leave the rest.
+  - **Burn it:** nobody can use it, including you.
+  - The journal and the save record it. A **MISSION COMPLETE** card sums up the main decisions (Pike, Hale, Ada, seen or not, the book).
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 ✅ | **The way in** | Chapter three begins after the chapter-two card: a new objective, and the person who gives you the way in (Ada and Nell, Pip with Hale's message, or the constable), with their lines and the key or address. | One quick check per ending: the right person gives the right lead. |
+| 2 ✅ | **The house, downstairs** | A new door at the north end of the street, locked until you have the way in. The servants' passage and kitchen, made with the room recipe (range, table, copper pans, a bell board), with a couple of things to examine. | Walk in and out; the door stays shut without the lead. |
+| 3 ✅ | **The room at the top** | The top room: long table, six chairs, the mark on the wall, candles, the book on its stand. Moody and lit, and light on draw calls. | Walk round it. 60 FPS, draw calls under 35. |
+| 4 ✅ | **The book** | Reading the book page by page. Ada's entry and some lines change with your choices; the 2048 page. Clues in the journal. | Each Ada ending gives its own entry. |
+| 5 ✅ | **Who's waiting** | Seen: the Observer at the table, his conversation. Not seen: the empty room and the footsteps. | One check for each. |
+| 6 ✅ | **The book's fate and the mission's end** | The three-way choice, the journal decision, the save, and the MISSION COMPLETE card with your decisions listed. | Each choice gives its own card text and survives a reload. |
+| 7 ✅ | **0.9 test pass** | Speed and draw calls in the new rooms, labels to 0.9, a short evaluation, upload (when you say so), your phone check. Paths are not replayed (your rule). | Decide what comes after the first mission. |
+
+**Questions for you (answered 2026-12-07: all defaults):**
+1. **Same night (default), or the next morning?** The morning would need new daylight for the street and the wharf: nicer, but a whole extra task.
+2. **The Observer's scene:** OK to show him properly here (default), or keep him a mystery for later missions?
+3. **The 2048 page:** OK as a small hint at Chronos (default), or too early?
+4. **Is this the end of the first mission (default),** with a MISSION COMPLETE card, or should it carry on?
+
+**Names and details are suggestions;** any can be changed before we build them.
+
+---
+
+## 20. Prototype 0.9 test pass and evaluation (task 7, 2026-12-07)
+
+### PC checklist: checked by Claude (local test page)
+- [x] **Each new feature was checked in its own task** (1–6), from test saves: each way in for each ending; the gate and the kitchen; the stairs and the room; Ada's three book entries; the Observer (seen) and the footsteps (not seen); two of the three book choices played, then a reload. **Not done:** a full replay of both paths from a new game (your rule).
+- [x] **Performance (dev PC, 2 s, window in view):** room at the top with the Observer: **60 FPS, 18 draw calls**. Kitchen (task 2): 60 FPS, 15 draw calls. Without the Observer, the top room is 12–14. All under the 35 target. The street, wharf and other rooms are unchanged since 0.8 (the passage gate adds a few small pieces to the street).
+- [x] **Labels:** the corner label and the browser tab say Prototype 0.9.
+- [x] **The MISSION COMPLETE card at iPhone-landscape size (844 × 390, in Claude's browser):** it fits, with the five decisions listed. With the PC text sizes it needs a small scroll to reach the button; the phone uses smaller text, so it should fit better there. Not seen on a real phone.
+- [ ] **Type check and online build:** happen on GitHub when 0.9 is uploaded.
+- [x] No errors on the test page. (Its earlier progress was put back afterwards.)
+
+### Phone: to be checked by the owner after the upload (iPhone, home-screen app, landscape)
+- [ ] **Your existing save** should carry on: after chapter two's card, a new objective tells you who has the way in.
+- [ ] **Play chapter three:** get the lead, go through the passage gate, the kitchen, the back stairs, the room, the book, and your choice.
+- [ ] **The MISSION COMPLETE card:** can you read it and tap CONTINUE EXPLORING?
+- [ ] **Speed** in the room at the top (candles, the fire, the Observer if he saw you).
+
+### Evaluation
+**What works:**
+- **The first mission has an ending.** The Missing Witness can be played from the newspaper office to the MISSION COMPLETE card, and the card sums up five decisions from all three chapters.
+- **Choices carry forward:** where Ada went changes who gives you the way in, what the Observer says, and Ada's entry in the book. Being seen at the barge changes the whole last scene (the Observer, or the footsteps). Lying to Pike in chapter one still shows up in the book.
+- **The book makes the title visible:** Ada's line is in fresh ink, changed by what you did, and the 2048 page hints at Chronos without explaining it.
+- **Light on the phone:** the new rooms are 12–18 draw calls.
+
+**What's weak:**
+- **The Observer stands rather than sits.** The figures have no sitting pose yet.
+- **The book stays on its stand** after you take or burn it.
+- **The footsteps are only text;** there's no sound for them.
+- **Chapter three has never been played from start to finish,** only in pieces from test saves. Your phone run will be the first full playthrough.
+- **The bright yellow fire** in the top room looks like a block close up.
+
+**Recommended next step:** upload 0.9, then your phone check. After that, decide what comes after the first mission. Options: (a) a polish pass on what's weak above (a sitting pose, the book disappearing, footsteps sound, the fire); (b) the brief's next big pieces, such as Chronos HQ in 2048 and the first time jump; (c) a second mission in another period. The brief says to evaluate before the wider campaign, so (a) and then a go / no-go look at the brief's checklist would be the careful order.
 
 ---
 
@@ -1145,4 +1222,94 @@ The owner found the picture squashed after turning the phone. That was fixed and
   - (The test page's earlier progress was put back afterwards.)
 - **2026-12-07 (0.8, task 4, test pass, local only):** speed measured (street, wharf, Lantern & Oar: 60 FPS); labels changed to 0.8 (`index.html`). At the owner's request, test passes no longer replay both paths from a new game. Results and evaluation in section 18.
 - **2026-12-07 (0.8 uploaded):** uploaded at the owner's request, in three commits through the GitHub website: the game code (`src/`: world, wharf (new), watcher (new), story, main, sound, interior, people, interactions), then `index.html` and this file, then `tools/make-test-page.ps1`. The play link rebuilds on its own; see section 18 for the online build result.
-- **Files changed since the last upload:** none.
+- **2026-12-07 (0.8 phone check):** the owner played 0.8 on the iPhone: "all good and tested". Prototype 0.8 is closed.
+- **2026-12-07 (0.9 planned):** chapter three, "The book of names", planned and approved with the default answers (same night, the Observer shown, the 2048 page, ends the first mission). Section 19.
+- **2026-12-07 (0.9, task 1, the way in, local only):**
+  - **Chapter three starts after the END OF CHAPTER TWO card.** The card now ends: "But Ada told you where THE LEGACY meet: a house on Commercial Street, with their book of names. It won't stay there long."
+  - **New objective:** "Find a way into the house on Commercial Street…", with a hint that depends on where Ada went.
+  - **Three ways in:**
+    - **Nell:** Ada, at the lamp, gives you her key to the servants' door and warns you about the creaking stair. Afterwards she has a short "go tonight" line.
+    - **Hale:** Pip has a message Hale sent up the river with a lighterman: the house, the door, the key under the boot scraper, the stair. It ends with Ada's "sorry she never said goodbye".
+    - **Police:** the constable takes you aside. The inspector buried Ada's statement ("orders from above"), so he gives you the address himself and will keep his beat at the corner. If the watcher saw you, he adds that a gentleman with a gold ring left the station with a copy.
+    - **Either way,** there's a journal clue, and the objective moves on to "Get into the house… by the servants' door, through the passage at the top of the street." The door itself comes in task 2.
+  - **How:** `story.ts` only (objectives, the card text, three new conversations: `ada-key`, `pip-message`, `constable-address`).
+  - **Checked on PC:** one quick check per ending, set directly in the save (Nell + seen, Hale + not seen, police + seen). The right person gives the right lead, the "seen" lines appear where they should, the objective moves on, and talking again gives the short line. No errors. After the check I changed the constable's repeat line; that change wasn't re-run. (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (0.9, task 2, the house downstairs, local only):**
+  - **The passage gate:** the barricade at the top of the street now has a gate like the river one, under a painted sign "PASSAGE · TO COMMERCIAL STREET". It's chained until someone has told you the way in. Before that, a "not yet" line, which depends on whether you've met Ada. With the lead, the gate stands open. The first time through, three lines: the narrow passage, the tall dark house with one lit window at the top, and the servants' door (key, or unbolted on the police path).
+  - **The servants' kitchen** (new room, 9 × 5.5 m, stone floor, dim):
+    - A black iron range in a brick chimney breast, copper pans on a rail, a scrubbed table with benches, a dresser of plates, a stone sink with a pump and coats on hooks.
+    - A door to the back stairs, which leads nowhere yet (task 3).
+  - **Two things to examine:**
+    - **The tray:** a decanter and seven glasses ("Six men at the table, Ada said. And him at the head of it. Seven."), and a card with the mark: "The usual room. Half past eleven. The book will be read." If the watcher saw you, the clock says twenty past and a floorboard creaks overhead. If not, ten past and silence.
+    - **The bell board:** the last bell has no name, only the mark. Its wire runs to the top of the house.
+  - **Objectives:** "Get into the house…" is completed by going through. The new last one: "Find the room at the top of the house, where THE LEGACY meet. The back stairs are by the bells."
+  - **How:** `world.ts` (the top gate and its sign; the two gates now share one recipe), `interior.ts` (the kitchen), `main.ts` (wiring, the gate opening), `story.ts` (the door, the way out, the tray, the bells, objectives), `interactions.ts` ("not yet" lines can now depend on the story).
+  - **Checked on PC, walking:** from a Nell-ending save the gate was chained. After Ada's key it stood open (checked with a picture), and going through gave the three lines and arrived in the kitchen. Walking in the kitchen: the tray, the bells and the door all show their prompt, and you come back out in front of the gate, facing down the street. Speed: 60 FPS, 15 draw calls. No errors. Afterwards the glasses were made pale (they looked like black blocks); not re-checked. (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (0.9, task 3, the room at the top, local only):**
+  - **The back stairs:** the kitchen's stairs door now goes up. The first time, three lines: the narrow black stairs; the ninth stair creaks (with Ada's key you step over it, because she warned you; otherwise it groans and you freeze); the door at the top with the mark painted on it, candlelight underneath. After that, straight up. A door at the top takes you back down to the kitchen.
+  - **The room at the top** (new room, 8 × 6 m, oxblood panelling, floorboards, one dim lamp):
+    - A long polished table on a rug, six chairs (three each side), and the high-backed chair at the head with brass finials. Seven blotters laid.
+    - Behind the head, on the end wall, **the mark in brass**: the circle crossed by a small line.
+    - Two candelabra with three candles each, a low fire on the south wall with a clock on the mantel, a sideboard, a locked cabinet, and the one lit window with heavy curtains.
+    - **The book**, open on a stand at the foot of the table (reading it is task 4).
+  - **One thing to examine:** the mark (three lines, and a journal clue describing the room and the book).
+  - **Objectives:** "Find the room at the top…" is completed by going up. The new last one: "The book of names is on its stand at the foot of the table. Read it, before anyone comes."
+  - **How:** `interior.ts` (the room), `main.ts` (wiring), `story.ts` (the stairs, the way down, the mark, objectives).
+  - **Checked on PC, walking:** from a Nell-ending save in the kitchen, the stairs door gave its three lines (with Ada's creaking-stair line) and arrived in the room. Walked to the mark (its three lines read correctly), to the book stand and back to the door, then down to the kitchen. Picture checked: table, candles, chairs and the mark all show. **12–14 draw calls** (limit 35). No errors. **FPS not measured:** the Claude window was in the background, so the browser wasn't drawing by itself; the frames were stepped by hand. (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (0.9, task 4, the book, local only):**
+  - **Reading the book** at its stand gives up to ten pages: the red leather book with the mark; girls' names with dates and ticks (made-up names, real streets); the ticks stop at tonight, but the names go on to dates that haven't happened yet; then Ada's entry, in fresher ink than the rest.
+  - **Ada's entry depends on where you sent her:**
+    - **Nell:** the line is struck through, with a margin note: "Gone to ground among her own. Not worth the noise." They've let her go, for now.
+    - **Hale:** her date is scratched out and rewritten: "Gravesend. April 1889." They know where Hale took her.
+    - **Police:** no date, only, in pencil: "Leman Street. Our friend will advise." (The police station: orders from above.)
+  - **Other lines that change:** if the watcher saw you, a newest line with the ink still wet describes you ("The stranger who asks after the missing. Watch. Do not touch. Not yet."). A note from Pike is tucked in: "a reporter from The Star" if you lied to him, "an honest face… harmless, I think" if you didn't.
+  - **The last page:** only "1st January 2048" and the mark. "2048. The year you left. Nobody in 1888 should know it." A hint at Chronos, no more.
+  - **Journal:** one clue summing up the book, with Ada's entry for your ending and the 2048 page. Reading again gives a two-line reminder.
+  - **Objectives:** "Read it…" is completed by reading. The new last one: "You've read the book of names. Now decide what to do with it." (tasks 5 and 6).
+  - **How:** `story.ts` (the book, Ada's three entries, objectives), `main.ts` (the stand's position).
+  - **Checked on PC:** from a Nell-ending save in the room, the book read page by page in the game, with the struck-through entry and the honest Pike note. Reading it to the end recorded it in the save, with its clue. The Hale and police entries, the clue texts, and the "seen" and "lied to Pike" lines were checked by asking the game for the pages with those choices, not by playing them. No errors. (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (0.9, task 5, who's waiting, local only):**
+  - **If the watcher saw you at the barge:**
+    - At the top of the stairs, a mild voice says "Come in. It isn't locked."
+    - **The Observer** (the gentleman from the quay) is in the room. **He stands** at the head of the table, beside the high chair, facing the door. The plan said "sitting", but the people can't sit yet; that would need new poses.
+    - He speaks first. Trying the book before talking to him gets "Manners, please… We haven't been introduced."
+    - **His conversation** (seven pages): how you got in (Ada's key, Hale's message or the constable, depending on your ending); "I'm not going to hurt you… not to people like you. It upsets things."; where Ada is, for your ending (Nell's friends, Gravesend, or "friends at Leman Street"); "You weren't born yet, were you? Not for a long while."; a man like you in '71, and he hasn't changed; "Read the book… I'll remember what you choose. I remember everything." A journal clue, and short repeat lines.
+    - After the book, a last page: he's watching you, patient and polite. Objective: "He is waiting for you to decide what to do with it."
+  - **If he didn't see you:**
+    - At the top of the stairs, candlelight and not a sound. The room is empty.
+    - After the book, a last page: a door far below, and slow footsteps on the back stairs, coming up. The way back down is now shut ("Not that way. Not now."). Objective: "Footsteps on the back stairs! Decide what to do with the book, quickly."
+    - There's no footstep sound yet, only the text.
+  - **The mark** has a different repeat line when he's there.
+  - **How:** `main.ts` (the Observer figure: the quay man's look, a second copy, shown only in the top room when you were seen), `story.ts` (his conversation, the stairs and book lines, the shut door, objectives).
+  - **Checked on PC:**
+    - **Seen (Nell ending):** the book refused first; then I walked round the north side of the table to him, his seven pages read with the Nell lines, and the book opened and ended on him watching. A picture shows him at the head of the table. 18 draw calls.
+    - **Not seen (police ending):** no Observer; the book ended on the footsteps, and the door down then refused with its line.
+    - No new errors.
+    - Not checked: the two new objective lines (the test saves skip chapter two, so an earlier objective showed), and FPS (the browser was in the background).
+    - (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (0.9, task 6, the book's fate and the mission's end, local only):**
+  - **The last choice:** once you've read the book, the stand offers "DECIDE WHAT TO DO WITH THE BOOK", with three answers:
+    1. **Take it:** proof, for Hale and the newspapers.
+    2. **Tear out the names still to come**, and leave the rest.
+    3. **Burn it** in the grate.
+  - **What happens depends on whether you were seen:**
+    - **Seen:** he answers each choice ("Proof… People will come for it." / "Mercy is very particular, isn't it?" / "We've had books before. We'll have books again."), then steps aside: "Goodnight."
+    - **Not seen:** the footsteps reach the door. You blow out the candles, hide behind the door and slip past whoever comes in (for "burn", a man beating at the flames).
+    - Either way you then go down the stairs to the kitchen. The way down, shut by the footsteps, opens again.
+  - **The journal** records the decision and a clue. The save keeps the choice, and the stand gives a line for each choice when you go back.
+  - **The MISSION COMPLETE card** has two parts:
+    - A paragraph for your choice, ending "He watched you do it, and he will remember." if you were seen, or "You were down the stairs and away before anyone saw your face." if not.
+    - A short list of your main decisions: Pike, Hale (from the river if you talked there, otherwise from chapter one), Ada, seen or not, the book. On the phone the list is smaller, and the card scrolls if it's too tall.
+  - **The last objective:** "The Missing Witness is over. Walk Whitechapel as long as you like; your decisions are in the journal." The Observer's goodbye: "Goodnight. Mind the ninth stair."
+  - **Not done:** the book still shows on its stand after you take or burn it (the room is drawn as one merged piece).
+  - **How:** `story.ts` (the choice, the card texts, the decisions list, objectives), `main.ts` (the card, going down after the choice), `ui.ts`, `index.html`, `style.css` (the decisions list on the card).
+  - **Checked on PC:**
+    - **Not seen, police ending:**
+      - **Burn:** the three answers were offered; burn gave its two lines, then the card showed the right paragraph and five decisions.
+      - **Take:** gave its lines and its paragraph, put you in the kitchen, and saved the choice, the card having been shown, and the journal decision.
+    - **Reload:** after reloading, the card didn't show again and the choice was kept.
+    - **Not played:** the seen replies and "tear" were checked by asking the game for the texts.
+    - **Not checked:** the card on the phone, and the final objective line (the test saves skip chapter two).
+    - (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (0.9, task 7, test pass, local only):** labels changed to Prototype 0.9 (corner label and browser tab). Speed in the room at the top with the Observer: 60 FPS, 18 draw calls. The MISSION COMPLETE card was checked at iPhone-landscape size in Claude's browser. The test pass and evaluation are in section 20. Not uploaded yet.
+- **Files changed since the last upload:** this file (the build result, the phone check, the 0.9 plan and the 0.9 test pass), `src/story.ts`, `src/world.ts`, `src/interior.ts`, `src/main.ts`, `src/interactions.ts`, `src/ui.ts`, `src/style.css`, `index.html`.
