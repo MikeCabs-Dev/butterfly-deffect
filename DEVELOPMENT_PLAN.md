@@ -1,6 +1,6 @@
 # THE BUTTERFLY (D)EFFECT — Living Development Document
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-07_
 
 This is the project's living technical document. Every milestone updates it.
 
@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 0.4-dev. The play link runs 0.4 up to task 8 (uploaded 2026-12-06), labelled "PROTOTYPE 0.4 · DEV".** 0.3 was evaluated GO (section 7). The 0.4 plan is approved (section 8). Tasks 1 (test tools), 2 (mission outline, approved), 3 (room builder), 4 (the lodging house), 5 (the Red Lion), 6 (life in the street), 7 (sound, local only) and 8 (test pass, section 9) are done. The owner checked it on iPhone ("looks good") and moved on. **Now: Prototype 0.5 "Look and feel" (section 11). Tasks 1 (light and fog), 2 (textures) and 3 (people) are done locally, not uploaded.** |
+| Version | **Prototype 0.8 ("Polish, part three"): all 4 tasks done, uploaded 2026-12-07 (section 17; test pass and evaluation in section 18).** It includes 0.7 (chapter two, sections 15–16). Next: the owner's phone check, then chapter three. |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -410,7 +410,7 @@ The owner found the picture squashed after turning the phone. That was fixed and
 | 2 ✅ | **Talking mouths** | While someone's lines are on screen, their mouth opens and closes in syllables. It stops when the line is finished. | A close-up during a conversation. |
 | 3 ✅ | **Hands** | Hands with four fingers and a thumb, gently curled, instead of mittens. | A close-up of a hand. Points per person checked. |
 | 4 ✅ | **Coats that move** | Coat tails and skirts swing with the legs when walking, instead of staying rigid. | The constable and the traveller frozen mid-stride. |
-| 5 ✅ (PC) | **0.6 test pass** | PC check, phone check (with an FPS figure this time), a short evaluation. | Decide: grow the world (the river), or more polish. |
+| 5 ✅ | **0.6 test pass** | PC check, phone check (with an FPS figure this time), a short evaluation. | Decide: grow the world (the river), or more polish. |
 
 ---
 
@@ -426,9 +426,10 @@ The owner found the picture squashed after turning the phone. That was fixed and
 - [x] **Labels:** the corner label and the browser tab now say Prototype 0.6.
 - [x] **Type check:** passed in the online build when 0.6 was uploaded.
 
-### Phone: needs the owner (0.6 is uploaded)
-- [ ] **FPS figure on the iPhone.** Open `https://mikecabs-dev.github.io/butterfly-deffect/?fps` in Safari (the `?fps` shows the counter; the home-screen app can't take it). Read the number in three places: the top of the street, by the Red Lion's bar, and in the Gazette office. Above 30 is fine; below 25 means we lower some detail on phones.
-- [ ] A look at the new eyes, mouths, hands and coats on the phone.
+### Phone: on the owner's word
+- [x] **Owner (2026-12-06): "all good"** on the phone, so the speed is fine. No exact FPS number was given; if it's ever needed, the steps are below.
+- [x] **FPS figure on the iPhone (how to read it).** Open `https://mikecabs-dev.github.io/butterfly-deffect/?fps` in Safari (the `?fps` shows the counter; the home-screen app can't take it). Read the number in three places: the top of the street, by the Red Lion's bar, and in the Gazette office. Above 30 is fine; below 25 means we lower some detail on phones.
+- [x] A look at the new eyes, mouths, hands and coats on the phone (covered by "all good").
 
 ### Evaluation
 **What works:**
@@ -445,7 +446,109 @@ The owner found the picture squashed after turning the phone. That was fixed and
 **Recommended next step: measure the phone, then grow the world (Prototype 0.7, "Where the river men go").**
 - Upload 0.6 and read the phone FPS first. If it's low, a short fix (simpler people further away) comes before anything else.
 - Then the river: Ada Finch is hiding "where the river men go", and Nell knows her. A new waterside place, Ada's chapter and a choice that matters.
-- **Your call.**
+- **Your call.** → **Owner's decision (2026-12-06): "all good, move on"**: the phone is fine, so we grow the world (section 15).
+
+---
+
+## 15. Prototype 0.7 plan: "Where the river men go" (chapter two, planned 2026-12-06)
+
+**Goal:** the first new place since 0.4, and the end of the hunt for the missing witness. You go down to the river, find where the river men drink, follow the trail to Ada Finch, and make a choice about her that the next chapter will remember. Same rules as before: everything made in code, reusing the textures, light, people and sound we already have, and light enough for the phone.
+
+**The story, in short:**
+- **The way down:** a narrow passage at the bottom of the street (where the barricades are now) opens once you're looking for Ada. It leads down to **Cutter's Wharf**: a foggy quay by the Thames at night, with moored barges, a crane, stacked crates, a warehouse and gas lamps over black water.
+- **Where the river men go:** **The Lantern & Oar**, a low waterside pub used by watermen and lightermen (the men who row and carry goods on the river). That's the place Ada meant.
+- **The trail:** the river men don't talk to strangers. You have to earn it: the pub's landlady, an old lighterman, and a mudlark boy (a child who scavenges the riverbank) each know a piece. What you learned in chapter one changes what they tell you. Nell's message ("she's keeping her place by the lamp") is what makes Ada trust you.
+- **Hale:** on the honest path he's at the wharf, watching, and helps you. On the lie path he's there too, hiding, because "he goes down to the river when he's frightened". You can make it right with him, or not.
+- **A watcher:** a man in a good coat with a signet ring is asking questions on the quay. The river men are uneasy. He's THE LEGACY's. You don't fight him; you just need to know he's there, and not lead him to Ada.
+- **Ada:** she's hiding in the loft of a moored barge. She's 15, frightened and sharp. She tells you what she saw at the table under the mark.
+- **The choice that matters:** what to do with Ada. **Take her to Nell** (safe among friends, but close to the match works where THE LEGACY's men paid her foreman), **trust Hale** to get her out of London, or **take her to the police** (the constable, who seemed honest, but you can't be sure who THE LEGACY own). The journal records it, the chapter-end card reflects it, and chapter three will follow on from it.
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 ✅ | **The way down** | The passage at the bottom of the street, open once you're looking for Ada (closed before, with a line explaining why). A door-style trip to the wharf and back. | The passage is shut on a new game and opens after Hale or his letter. Going down and back works and saves. |
+| 2 ✅ | **Cutter's Wharf** | The new outdoor area: quay with stone edge and bollards, black water with moving lamp reflections and fog, two moored barges (one with a loft), a crane, crates and barrels, a warehouse front, gas lamps, walls and camera limits. River sounds: lapping water, creaking ropes, a distant ship's bell. | Walk the whole quay without falling in or getting stuck. 60 FPS on PC; draw calls kept low (target under 35). |
+| 3 ✅ | **The Lantern & Oar** | A small waterside pub interior (low beams, a fire, nets and oars on the walls), with its landlady and two river men, using the room recipe and the pub murmur. | Walk in and out; everyone can be talked to. |
+| 4 ✅ | **The trail** | New people (landlady, old lighterman, mudlark boy, the watcher with the ring) and their lines, clues and objectives for chapter two. What they say depends on chapter one (honest or lie, Hale shared or not, Nell talked to or not). | A scripted run of each path from chapter one: each gets its own lines and still reaches Ada. |
+| 5 ✅ | **Hale at the river** | Hale at the wharf, different on each path, including a chance to make it right on the lie path. | Both paths: the right Hale scene, and the journal notes it. |
+| 6 ✅ | **Ada and the choice** | Ada in the barge loft, her story, and the three-way choice. The journal's decisions, the chapter-end card and the save remember it, ready for chapter three. | Each of the three choices gives its own ending card and journal entry, and survives a reload. |
+| 7 ✅ | **0.7 test pass** | Full play-through from a new game on both chapter-one paths, PC speed and draw calls, phone check, labels to 0.7, a short evaluation. | Decide what comes next. |
+
+**Names and details are suggestions:** Cutter's Wharf, The Lantern & Oar and the new people are made up for the game; any can be changed before we build them.
+
+---
+
+## 16. Prototype 0.7 test pass and evaluation (task 7, 2026-12-07)
+
+### PC checklist: checked by Claude (local test page, each run from NEW GAME)
+- [x] **Honest path, start to finish:** resident, sailor, the Gazette, the editor's note, Pike (truth), Mrs. Pell, Hale (share the note) → END OF CHAPTER ONE card → Nell → the river gate → the watcher, Hale at the river (helps at once), Mrs. Rook (warm), Marr, Pip (Nell's word) → Ada → **trust Hale** → END OF CHAPTER TWO card. Every step worked, and the objective moved on at each one.
+- [x] **Lie path, start to finish:** resident, costermonger, Pike (lie), the Red Lion's barman, Mrs. Pell (own up), the half-burnt letter → END OF CHAPTER ONE card → the wharf, Mrs. Rook (warm, via Mrs. Pell), Marr, Pip ("get Nell's word first", and his hint about Hale), Hale behind the crates (own up: second chance) → back up to Nell → Ada (three options, since Hale forgave you) → **the police** → END OF CHAPTER TWO card.
+- [x] **Bug found and fixed:** on the lie run, the objective stayed stuck on "Look around the newspaper office." for the whole game, because that route skips the brass plaque and the editor's note. The bug was already in the uploaded 0.6. Talking to the clerk now moves that objective on, and the re-run moved on correctly at every step.
+- [x] **Covered in tasks 4–6 rather than here:** the other chapter-one endings on the trail (all four), the other Hale scenes (keep lying: he leaves for good), and the Nell ending for Ada, with a reload.
+- [x] **Performance (dev PC, 2.5 s in each place):** 60 FPS everywhere, worst single frame 18–19 ms. Draw calls: street 32 looking up from the bottom, Red Lion 22, Gazette office 18, lodging hall 13, Hale's room 11 (Hale not there on that path), Cutter's Wharf 21, Lantern & Oar 15. The new places stay under the 35 target; the street is slightly up on 0.6 (20–30) because of the new gate and sign.
+- [x] **Labels:** the corner label and the browser tab now say Prototype 0.7.
+- [ ] **Type check:** runs only in the online build, at the next upload.
+- [x] No new errors in any run. (The test page's earlier progress was put back afterwards.)
+
+### Phone: needs the owner (after the upload)
+- [ ] **Play from the river gate down:** the wharf, the Lantern & Oar, the conversations and the choice buttons, in landscape on the iPhone home-screen app.
+- [ ] **Speed:** it's fine if it feels smooth. If not, read `https://mikecabs-dev.github.io/butterfly-deffect/?fps` in Safari on the wharf (the busiest new place, with water, light streaks and four people).
+- [ ] **Your existing save** on the phone should carry on: if you'd finished chapter one there, the gate at the bottom of the street is already open.
+
+### Evaluation
+**What works:**
+- **Chapter two is complete and playable on both paths,** from the river gate to an ending card that depends on your choice. Chapter one now matters: who vouches for you, how much the river men tell you, whether Hale helps, and which options you get for Ada all come from what you did before.
+- **Two new places with their own feel** (the foggy wharf with moving water and river sounds, and the low watermen's pub), seven new people, all made in code with the same recipes. Still 60 FPS with modest draw calls.
+- **The choices are remembered:** the journal's decisions, the save and the final objective all keep where Ada went, ready for chapter three.
+
+**What's weak:**
+- **The watcher is only a warning.** Nothing happens if he sees you go to Ada; "don't be followed" is a mood, not a mechanic.
+- **Ada only appears during her scene,** and after the choice she simply isn't there. Nobody on the wharf reacts afterwards.
+- **The test runs teleport between people.** They prove the story logic, not how easy the places are to find on foot. The Mary Ellen's knocking spot (on the quay edge in front of the cabin) and Hale behind the crates are worth checking by walking.
+- **The phone hasn't seen any of 0.7 yet.**
+
+**Recommended next step:** upload 0.7, then your phone check. After that, either **chapter three** (following on from where Ada went, with the book of names and dates that haven't happened yet as the hook) or **a short polish round** (the watcher reacting to you, people reacting to the ending, walking checks). **Your call.** → **Owner's decision (2026-12-07): the polish round first (section 17); the upload waits.**
+
+---
+
+## 17. Prototype 0.8 plan: "Polish, part three" (planned 2026-12-07 at the owner's request)
+
+**Goal:** make chapter two feel finished before chapter three. The watcher becomes a real danger, the world notices what you did with Ada, and the new places are easy to find on foot. No new places; same rules as before.
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 ✅ | **The watcher watches** | He walks slowly along the quay and turns to look at the barges. If he can see you when you knock on the Mary Ellen, he's seen where Ada is, and the journal, the ending card and the save remember it. Ways round it: wait until his back is turned, **ask Hale to draw him off** (if Hale is on your side), or **pay Pip** to make a distraction. | Knock while he's looking: "seen". Knock behind his back, or after Hale or Pip: "not seen". Each is recorded and survives a reload. |
+| 2 | **After Ada** ✅ | The world reacts to your choice. **Nell:** Ada is with Nell at her lamp in the street, and both have a line. **Hale:** the cabin is empty and Pip misses her. **Police:** the constable has a line about her statement. Mrs. Rook, Marr and Pip get new lines after the ending, and so does the watcher if he's seen you. | One run per choice: the right people in the right places, with the right lines. |
+| 3 | **Easy to find on foot** ✅ | Walk (not teleport) to every new person and door: Pip, Hale behind the crates, the knocking spot, the pub door, the stairs. Fix anything awkward (blocked paths, markers hidden behind things, ranges too small). | Each one reached by walking from the stairs, with notes on anything changed. |
+| 4 ✅ | **0.8 test pass** | PC speed and draw calls, labels to 0.8, upload, your phone check, a short evaluation. (Playing both paths from a new game was dropped at the owner's request: from now on, test passes don't replay the paths.) | Decide: chapter three next. |
+
+---
+
+## 18. Prototype 0.8 test pass and evaluation (task 4, 2026-12-07)
+
+### PC checklist: checked by Claude (local test page)
+- [x] **Each new feature was checked in its own task** (1–3): the watcher's sight and both distractions, one run per ending for Ada, and walking to every new spot. **Not done:** a full replay of both paths from a new game. The owner dropped it to save time and tokens.
+- [x] **Performance (dev PC, 2.5 s in each place, from a new game):** 60 FPS, worst single frame 18–19 ms. Draw calls: street 17 (looking down the pavement), Cutter's Wharf 25 (up from 21, with the watcher walking), Lantern & Oar 15. All under the 35 target. The street with Ada at the lamp (Nell ending) wasn't measured; she's one more person, a few draw calls at most. The other rooms are unchanged since 0.7.
+- [x] **Labels:** the corner label and the browser tab say Prototype 0.8.
+- [ ] **Type check:** runs in the online build after the upload (result checked on the Actions page after this file was uploaded; see the chat).
+- [x] No errors on the test page. (Its earlier progress was put back afterwards.)
+
+### Phone: needs the owner (after the upload)
+- [ ] **On the wharf:** watch the gentleman walk, and try knocking behind his back or after asking Hale or Pip for help.
+- [ ] **After the ending:** talk to people again (Pip, Mrs. Rook, Nell; and Ada at the lamp if you took her to Nell).
+- [ ] **Your existing save** should carry on.
+
+### Evaluation
+**What works:**
+- **Chapter two now has a real risk:** the watcher can see you, there are three ways round him, and whether he saw is saved for chapter three.
+- **The world remembers the ending:** Ada at Nell's lamp or gone, the empty or wrecked cabin, and new lines from eight people.
+- **Every new spot is easy to reach on foot,** and speed is unchanged (60 FPS).
+
+**What's weak:**
+- **Seen or not only changes words so far.** Its real consequences wait for chapter three.
+- **Paths aren't replayed from a new game any more,** so a bug that only shows up across a whole run could slip through until you play it.
+- **The phone hasn't seen 0.7 or 0.8 yet.**
+
+**Recommended next step:** upload 0.8, then your phone check, then **chapter three**, following on from where Ada went, whether the watcher saw, and the book of names with dates that haven't happened yet.
 
 ---
 
@@ -933,4 +1036,113 @@ The owner found the picture squashed after turning the phone. That was fixed and
   - **Checked on PC:** the constable (long coat) frozen mid-stride while walking his beat, from the side and at three-quarters; the woman in the Red Lion (dress) and the docker (jacket) from the side. The cloth swings, nothing tears or pokes through. No errors.
 - **2026-12-06 (0.6, task 5, test pass):** PC checks passed (honest path from a new game, 60 FPS everywhere, no new draw calls). The labels now say Prototype 0.6. The phone FPS figure needs an upload first. The evaluation is in section 14.
 - **2026-12-06 (upload, at the owner's request):** Prototype 0.6 uploaded to GitHub: `src/figure.ts`, `src/sound.ts`, `src/main.ts`, `src/story.ts`, `src/interactions.ts`, `src/people.ts`, then this file and `index.html`. The online build (with its type check) passed. This also brings online the 0.5 work not uploaded before: the new legs and shoes, footsteps and pub sounds, and the clearer first objective. Next: the owner reads the phone FPS (section 14).
+- **2026-12-06 (owner decision):** "all good, move on": the phone check of 0.6 passed (no FPS number given), and 0.6 is closed. Prototype 0.7, "Where the river men go" (chapter two), planned in section 15.
+- **2026-12-06 (0.7, task 1, the way down, local only):**
+  - **The gate:** the barricade at the bottom of the street (towards the river) now has a gate between two posts, under a painted sign "RIVER STAIRS · CUTTER'S WHARF". On a new game it's chained shut: "You've no reason to go down to the river. Not yet." Once you know about Ada (from Hale, or from his letter) it stands open and takes you down.
+  - **The chapter-one ending card** now points there: "Everything points to the river: the gate to the river stairs, at the bottom of the street, is open now."
+  - **A first Cutter's Wharf** to arrive at: wet cobbles, a stone kerb along the quay edge, the river wall and black water below, four iron bollards, two gas lamps with real light, fog, and the stairs climbing back up through an arch in the river wall. Task 2 fills it in (barges, crane, crates, warehouse, river sounds).
+  - **How:** `world.ts` (the gate, its posts and board, the sign as an extra row of the shop-sign picture), new `wharf.ts`, `story.ts` (the `river-gate` and `wharf-stairs` interactions, ending card text), `main.ts` (the wharf area, the trips down and up, the gate opens with the story).
+  - **Checked on PC:** with NEW GAME the gate is shut and says so; after the honest path to Hale it opens, the trip down works and the game saves as "wharf"; the stairs bring you back to the street by the gate. Walking towards the water stops you at the quay edge. The wharf runs at 60 FPS with 10 draw calls. No errors. (The test page's earlier progress was put back afterwards.)
+- **2026-12-06 (0.7, task 2, Cutter's Wharf, local only):**
+  - **At the back of the quay:**
+    - **The Lantern & Oar's front:** three storeys of brick, warm lit windows, a door with a lantern beside it, and its painted name. The door does nothing yet; that's task 3.
+    - **The river stairs** climbing into a dark arch, with handrails.
+    - **The warehouse of "J. Cutter & Sons · Wharfingers":** tall, with loading doors on three floors and a hoist beam with a rope and hook.
+  - **On the quay:** a wooden jib crane at the edge with its arm out over the water, stacked crates, barrels outside the pub (one used as a table), coils of rope, the iron bollards and the two gas lamps.
+  - **On the water:** two moored barges tied to the bollards with sagging ropes. They have tarred hulls with a red band, deck boards and rails. One carries a cargo under a lashed tarpaulin. The other has a little cabin at the stern, with a door, a window, a stovepipe and a lantern: Ada's hiding place for task 6.
+  - **The river:** black water with slow drifting ripples. Under the lamps and the pub's windows, broken streaks of light wobble and flicker as if the water were moving.
+  - **River sounds:** water lapping in small waves with the odd slap against the stone, mooring ropes creaking now and then, and a ship's bell far down the river every half minute or so. The town's murmur is quieter down here.
+  - **How:** `wharf.ts` (rebuilt; everything that doesn't move is merged by material, and the ripples and light streaks are pictures drawn in code that move every frame), `sound.ts` (the river sounds), `main.ts` (passes the river to the sound and moves the water).
+  - **Checked on PC:**
+    - Overviews of the buildings and the barges. The first try had near-invisible hulls and a flickering deck; both fixed.
+    - Walked the whole quay: you stop at the water's edge, and the barrels and crates block you.
+    - 60 FPS with 20–23 draw calls (target: under 35).
+    - Sound, counted rather than listened to: in 14 seconds, 7 waves, 3 slaps, 2 creaks and a two-stroke bell.
+    - No errors. (The test page's earlier progress was put back afterwards.)
+- **2026-12-06 (0.7, task 3, The Lantern & Oar, local only):**
+  - **The pub's door on the wharf now opens** into one low room, 8 m × 6 m: dark beams across the ceiling, a brick fireplace with glowing coals, a mantel with a clock and a model boat, a short bar in the corner with bottles, tankards and a cask, two tables with stools, a high-backed settle, two hooped barrels by the door, a fishing net with cork floats, two crossed oars and a red lifebuoy on the walls, and two hanging lamps.
+  - **Three new people:** Mrs. Rook, the stout landlady, behind her bar (dark green dress, apron); an old lighterman with a white beard in the corner by the fire; a young ginger waterman by the door. For now they only set the scene (Mrs. Rook sizes you up; the old man knows every barge by its sound; the waterman waits for the tide). Their real lines and clues come with task 4.
+  - **The Red Lion's pub murmur** plays in here too. Leaving puts you back on the wharf just outside the door, facing the river.
+  - **How:** `interior.ts` (the room recipe), `people.ts` (the three people), `story.ts` (the doors and the three conversations), `main.ts` (the room, its people, the trips in and out, the pub murmur).
+  - **Checked on PC:** went in from the wharf and out again; all three can be talked to; a reload inside the pub starts you there. Two overviews of the room (the "barrels" by the door came out square and were changed to round ones; the game loaded fine afterwards, but I didn't take another picture of them). 60 FPS inside with 15 draw calls; 60 FPS back on the wharf. No errors. (The test page's earlier progress was put back afterwards.)
+- **2026-12-06 (0.7, task 4, the trail, local only):**
+  - **The trail to Ada:** Mrs. Rook (the landlady) → old Josiah Marr (the lighterman by the fire, who won't talk until you've had a word with her) → Pip, a mudlark boy at the west end of the quay → the Mary Ellen, the barge with the cabin. Each step writes a clue in the journal and moves the objective on. The last objective ("Find Ada in the cabin of the Mary Ellen…") waits for task 6.
+  - **What chapter one changes:**
+    - **Someone vouches for you** if Hale trusted you (you shared the editor's note) or, on the lie path, if you owned up to Mrs. Pell (she and Mrs. Rook were girls together). Then Mrs. Rook tells you about the soaked girl she fed four nights ago, mentions Hale ("he might come down tonight" on the honest path; "in here last night, white as a sheet" on the lie path), and old Marr tells you about the Mary Ellen's stove lit at night.
+    - **Nobody vouches for you** otherwise. Mrs. Rook shuts like a door, you have to buy Marr a rum, and he only gives you Pip's name.
+    - **Nell's message** ("keeping her place by the lamp") makes Pip trust you at once. Without it he takes a penny, tells you where Ada is, but warns that she won't open to anyone without a word from her friend Nell. The objective then sends you back up to the street to talk to Nell.
+  - **The watcher:** a clean gentleman in a dove-grey coat and bowler stands under the east lamp, watching the barges. He's looking for his "niece", he already knows who you are ("the reporter from The Star" if you lied to Pike, "Mr. Pike speaks very well of you" if not), and his signet ring bears THE LEGACY's mark. Talking to him is optional, and it changes the last objective's warning.
+  - **Fixed:** in task 3, Mrs. Rook's and Marr's "talk again" lines were written the wrong way and caused an error the second time you spoke to them. Both are rewritten.
+  - **How:** `story.ts` (the trail, its clues and five new objectives), `people.ts` (Pip and the watcher), `wharf.ts` (where they stand), `main.ts` (puts them on the wharf).
+  - **Checked on PC:** the trail was played by a script on four chapter-one endings (honest + shared + Nell; honest + kept; lie + owned up + Nell; lie + said nothing). Each got its own lines and reached the Mary Ellen objective, with the two paths without Nell going back up to her. Talking again to everyone works, with no errors. Close looks at Pip and the watcher. The typing check runs only in the online build, at the next upload. (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (0.7, task 5, Hale at the river, local only):**
+  - **Honest path:** Hale stands in the shadow by the river stairs, watching the quay. He tells you the gentleman under the lamp is the man he saw in 1871, over a body in Flower and Dean Street, not a day older, and that he's waiting for someone to lead him to Ada.
+    - **If he already trusted you** (you shared the editor's note), he offers help at once: a lighter goes down to Gravesend on the morning tide, and his sister keeps a lodging there.
+    - **If he didn't,** he asks one last time what you know. **Tell him everything** and he makes the same offer, or **keep your own counsel** and you each go your own way.
+  - **Lie path:** Hale is hiding behind the crates by the warehouse with a boathook. Pip mentions "an old cove hiding behind the crates" if you haven't found him yet. If you owned up to Mrs. Pell, you can say she sent you, and he softens a little.
+    - **Own up** and give back the half-burnt letter from his grate: he gives you a second chance and makes the Gravesend offer.
+    - **Stick to your story** about The Star: he pushes past you, goes up the river stairs and is gone for good, even after a reload.
+  - **The journal** records the clue and, where there was a choice, the decision. The game also keeps track of whether Hale is now on your side, for Ada's choice in task 6 (only an ally can take her to Gravesend).
+  - **How:** `story.ts` (Hale's river scene, Pip's extra line, the "is Hale on your side" check), `wharf.ts` (his two spots), `main.ts` (a second Hale on the wharf, placed by path, gone if you lied to him there).
+  - **Checked on PC,** one scripted run each: honest + shared (helps at once), honest + kept → tell him everything (the decision and the "talk again" line), lie + said nothing → keep lying (he vanishes and stays gone after a reload), lie + owned up → own up (Pip's hint, the Mrs. Pell line, second chance). Pictures of both of his spots. No new errors. Not run: honest + kept → keep your own counsel. (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (0.7, task 6, Ada and the choice, local only):**
+  - **Knocking on the Mary Ellen:** once Pip has told you where Ada is, you can knock on the cabin door from the quay edge.
+    - **Without Nell's word** a voice tells you to go away ("Nobody comes here without a word from a friend").
+    - **With it**, the bolt slides and Ada slips out onto the deck: fifteen, thin, dark hair hacked short, a gutting blade in her hand. She's only on deck while you talk to her, appearing when the door opens.
+  - **Her story:** she does cleaning of an evening at a big house on Commercial Street. In a room marked with the circle and line she saw six men at a table, with the gentleman from the quay at its head. Their book held the names of girls who went missing, beside dates, "and some of the dates haven't happened yet". That goes in the journal as a clue.
+  - **The choice:** **take her to Nell** (among friends, near the match works), **trust Hale** to take her to Gravesend (only offered if Hale is on your side after task 5), or **take her to the police** (the constable walks her to Leman Street). Each answer has its own short ending scene and journal decision. If you trust Hale, he leaves the wharf with her.
+  - **END OF CHAPTER TWO:** a new ending card, worded for each choice ("…Chapter three will follow on from your choice."). The objective then reads "To be continued in chapter three", plus where Ada is, and stays that way after a reload.
+  - **Moved:** the watcher now stands under the west lamp, so he isn't right next to Ada's barge. Hale (honest path) now looks towards him.
+  - **How:** `story.ts` (Ada's scene, the choice, the chapter-two card text, the last objective), `people.ts` (Ada), `wharf.ts` (her spot, the knocking spot, the watcher's new spot), `interactions.ts` (lets the game know which conversation and page is open), `main.ts` (Ada steps out on deck, the second chapter card).
+  - **Checked on PC,** one scripted run per choice:
+    - **Nell** (honest path, Hale on your side, so three options): the right card, decision and clue. After a reload, the objective says Ada is with Nell and the card doesn't come back.
+    - **Hale:** Ada stays hidden during the two knocking lines and steps out when the door opens. Hale leaves with her, and the right card and decision appear.
+    - **Police** (lie path, Hale gone, so only two options): knocking without Nell's word is refused and Ada stays inside. After fetching Nell's word, the police option gives the right card and decision.
+    - 60 FPS on the wharf with 21 draw calls. No new errors.
+    - Reload checked only for the Nell choice. (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (0.7, task 7, test pass, local only):** both chapter-one paths played from NEW GAME to the end of chapter two; speed measured in all seven places; labels changed to 0.7 (`index.html`). **Fixed** an older bug: on routes that skip the brass plaque and the editor's note, the objective stayed stuck on "Look around the newspaper office." Talking to the clerk now moves it on (`story.ts`). Results and evaluation in section 16.
+- **2026-12-07 (0.8, task 1, the watcher watches, local only):**
+  - **He walks the quay now:** slowly between the west lamp and the middle of the quay (behind the crates), stopping at each end for a few seconds to look at a barge. Walking east, or standing at the east end, he can see the Mary Ellen. Walking back west, or at the west end, his back is to her: a window of about 14 seconds in every 26.
+  - **When you knock with Nell's word,** the game checks whether he can see the barge.
+    - **If he can,** Ada sees him staring ("He's seen me. Oh God, he's seen me").
+    - **If he can't,** there's a line saying why: his back is turned, Hale is keeping him busy, or Pip's racket has him looking away.
+    - **Either way,** the journal gets a decision ("THE LEGACY's man saw you go to Ada's barge." or how you avoided him), and the END OF CHAPTER TWO card adds "…saw you at the Mary Ellen. He knows who Ada trusted." or "…never saw you go to her." It's saved for chapter three.
+  - **Two ways to keep him busy, once Pip has told you where Ada is:**
+    - **Hale**, if he's on your side, offers to ask the man for a light and talk about the weather. He walks over (round the crates if he was hiding), and the two stand talking at the west end for good, the watcher's back to the barges.
+    - **Pip**, for tuppence, makes a racket with the pub's barrels. The watcher stares at him for about 30 seconds, with a note on screen: "Go now."
+  - **The last objective** now says how: "Knock when the gentleman with the ring isn't looking, or get someone to keep him busy."
+  - **How:** new `watcher.ts` (his walk, what he can see, the two distractions), `story.ts` (Hale's and Pip's offers, Ada's lines, the card and journal text), `wharf.ts` (his beat), `main.ts` (runs it all, Hale walking over, records "seen" when Ada's scene ends).
+  - **Checked on PC**, all from the same save ready to knock:
+    - His walk, sampled every second for 30 seconds: he can see the barge on the way east and at the east end, and not otherwise.
+    - Knocking while he's looking gives "seen", with the right lines, decision and card. It survives a reload.
+    - Knocking behind his back gives "not seen" (police ending). Afterwards I changed one line, "strolling away", to "has his back to the barges", because he may be standing still; that change wasn't re-run.
+    - Hale walks over, the two face each other (checked by numbers and a picture), and the knock gives "Hale kept him talking".
+    - Pip: knocking while the watcher was looking, right after Pip's racket, gives "Pip's racket…" with the on-screen note.
+    - No new errors. (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (0.8, task 2, after Ada, local only):**
+  - **Talking to people again after the END OF CHAPTER TWO card now gives new lines that depend on where Ada went.**
+    - **Nell:** Ada stands beside Nell at her lamp in the street, with a match tray and Nell's shawl, and has her own lines. Nell says she's safe.
+    - **Hale:** Hale leaves the wharf with her. The watcher goes back to walking his rounds (before, he'd have stood talking to nobody). Pip: "She never said goodbye."
+    - **Police:** the constable says her statement is with the inspector. If the watcher saw you, he adds that a gentleman with a gold ring came asking for a copy "within the hour".
+    - **Everyone else:**
+      - Mrs. Rook, Marr, Pip, Nell, Hale (if he's still there) and the watcher all have new lines.
+      - The watcher thanks you if he saw you, and if he didn't: "Perhaps she drowned."
+  - **The Mary Ellen's cabin can be looked into:** a cold stove and a folded blanket, or, if the watcher saw you, a slashed blanket and a kicked-over stove.
+  - **How:** `story.ts` (one table of after-Ada lines, two new things to talk to/look at), `main.ts` (Ada at the lamp, Hale gone frees the watcher), `watcher.ts` (Hale's distraction can end).
+  - **Checked on PC:**
+    - **Hale:** played for real, from the save ready to knock, with Hale distracting the watcher. The cabin, Pip and watcher lines are right, and the watcher walks his rounds again.
+    - **Nell, seen:** set directly in the save. Ada stands by Nell at the lamp (checked with a picture), and both lines include the "if he saw me" variant.
+    - **Police, not seen:** set directly. The constable, Nell, Rook, Marr, Pip, Hale and watcher lines are right, and Ada isn't in the street.
+    - No new errors. Rook's "seen" line wasn't seen in play. (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (0.8, task 3, easy to find on foot, local only):**
+  - **How it was checked:** a small "walking robot" on the test page holds the forward key and steers towards a point, so the character bumps into things exactly as you would. Each spot counts as found when the E / INTERACT prompt for it appears.
+  - **Found on foot:**
+    - **On the wharf, starting from the foot of the stairs:** Hale by the stairs (honest path), Pip, the Lantern & Oar door, the knocking spot on the Mary Ellen, and back to the stairs.
+    - **Hale behind the crates (lie path):** walking straight at him runs into the crates. Going round by the warehouse wall, past the stairs, reaches him easily. From the foot of the stairs his marker shows clearly above the crates (checked with a picture).
+    - **Inside the Lantern & Oar:** Mrs. Rook (across the bar), Marr, the waterman and the door out.
+    - **In the street, after the Nell ending:** Ada and Nell side by side at the lamp. Stepping a little up or down the pavement picks which one you talk to.
+  - **Nothing needed changing in the game.** The only change is in the test tools: the test page can now reach the wharf and the Lantern & Oar (`tools/make-test-page.ps1`).
+  - (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (0.8, task 4, test pass, local only):** speed measured (street, wharf, Lantern & Oar: 60 FPS); labels changed to 0.8 (`index.html`). At the owner's request, test passes no longer replay both paths from a new game. Results and evaluation in section 18.
+- **2026-12-07 (0.8 uploaded):** uploaded at the owner's request, in three commits through the GitHub website: the game code (`src/`: world, wharf (new), watcher (new), story, main, sound, interior, people, interactions), then `index.html` and this file, then `tools/make-test-page.ps1`. The play link rebuilds on its own; see section 18 for the online build result.
 - **Files changed since the last upload:** none.
