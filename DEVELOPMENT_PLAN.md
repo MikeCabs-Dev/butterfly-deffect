@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08; waiting for the owner's phone check.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
+| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Waiting for the owner's word to upload, then the phone check.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -747,6 +747,63 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 - Speed is unchanged (60 FPS at HQ and during the jump).
 - **The whole-milestone way of working went well:** four tasks built and checked in one run, with two small problems found and fixed along the way (the camera inside the column of light, and bars too small to see).
 - **Recommendation: Go.** Upload 1.1 when you say so, then your phone check (mostly the jump and the cards). After that, the natural next step is still the second mission.
+
+**Owner's phone check (2026-12-08):** "check is good". **Owner's decision:** next is the **second mission, in Paris, 1889** (section 25).
+
+---
+
+## 25. Prototype 1.2 plan: "Paris, 1889" (the second mission, chapter one; approved by the owner 2026-12-08 with the default answers; tasks 1–5 done ✅, see section 26)
+
+**Goal:** prove the hub works for more than one mission. A new jump from HQ to a new city and year, with its own people, mystery and first choice. Like mission one, the second mission grows over several prototypes; **1.2 is its first chapter**. Same rules: everything made in code (no asset packs), light enough for the phone, the people and story are the game's own (the real exhibition and tower are only the backdrop).
+
+**The story, in short:**
+- **The anomaly.** Since Whitechapel, the circle and the line have turned up in the records of the next spring: Paris, May 1889, the great exhibition on the Champ de Mars, under the brand-new iron tower. A small pavilion is listed for an exhibitor nobody can trace, **the Société de l'Héritage** (THE LEGACY, in French). What it showed is missing from every catalogue. And the young engineer who built it, **Mademoiselle Céleste Vautrin**, vanishes from the record the week the exhibition opens.
+- **Your job:** find out what the Société showed the world, and what happened to Céleste, without changing more than you must.
+- **Who you meet in chapter one** (names are suggestions): a lamplighter who is losing his job to the new electric lights, a flower seller who sees everyone go by, a guard at the pavilion gates, a café owner, and a journalist from Le Figaro who smells a story, plus Céleste's landlady or brother as the first lead.
+- **The first choice** (like Pike in Whitechapel): how you get past the pavilion guard, by the truth, a bribe, or a lie about who you are. It changes who helps you later, and goes in the journal.
+- **Echoes of Whitechapel:** if THE LEGACY's man saw you at the barge, someone in Paris knows your face. And what you did with the book of names gets one line (if you took it, the Société is looking for it).
+
+**What 1.2 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **Two missions in the game** | The journal, objectives, save and mission cards learn about a second mission (until now there was only "The Missing Witness"). Mission one's last objective is completed by the new briefing. Old saves keep working. | An old finished save: mission one is still complete, and mission two begins. |
+| 2 | **The Paris briefing and the ring** | Shaw's new briefing (by what happened in Whitechapel), a word from Hayes, and the technician now asks **where to**: Paris 1889, or back to Whitechapel 1888. Arriving in Paris uses the 1.1 jump. A new outfit for Paris (a lighter coat and hat). | The briefing, then a jump to each city. |
+| 3 | **The Champ de Mars** | A new outdoor area: a wide avenue of exhibition pavilions with flags and glass, chestnut trees, benches, gas lamps and a few new electric arc lamps, a café terrace, and the iron tower rising at the end of the avenue (a code-built lattice, seen from below; you can't climb it in 1.2). A warm spring evening: a pink-gold sky, little fog. The Société's small pavilion, closed and guarded. | Walk it end to end; FPS at the busiest spot; draw calls. |
+| 4 | **The people of Paris** | 5–6 new people in 1889 Paris clothes (bustle dresses, straw boaters, workmen's caps, a guard's uniform), with their lines and clues. | Look at them; speed with everyone in. |
+| 5 | **Chapter one's story** | The objectives from arriving to getting into the Société's pavilion: who Céleste is, where she lived, what the guard will take. The first choice and its consequence. An END OF CHAPTER ONE card for Paris. | Each answer of the choice gives its own path to the pavilion door. |
+| 6 | **1.2 test pass** | PC check, labels to 1.2, a short evaluation, upload (when you say so), your phone check. Paths are not replayed (your rule). | |
+
+**How it's built (your choice):** after you approve this plan, tasks 1–5 are built in one go, with one focused check each, then a stop at task 6 with the results, before any upload. It's a larger milestone than 1.1 (closer to a whole Whitechapel chapter), so it will take longer.
+
+**Questions for you (defaults in bold):**
+1. **The mission's name: "The Impossible Machine" (default),** or another title?
+2. **The ring: the technician asks where to (Paris or Whitechapel) (default),** or Paris only once the first mission is done?
+3. **The tower: seen from the avenue, built in code, not climbable in 1.2 (default).** Climbing it could come in a later chapter.
+4. **Language: everyone speaks English, with a little French in names, signs and greetings (default),** or more French in the lines?
+5. **The name: "Prototype 1.2" (default).**
+
+**Owner's answer (2026-12-08):** approved with the defaults, to be built in one go.
+
+---
+
+## 26. Prototype 1.2 test pass and evaluation (task 6, 2026-12-08)
+
+**What was built and checked on PC (Claude's built-in browser), one focused check per task:**
+- **Task 1 ✅, two missions in the game.** Each objective now says which mission it belongs to, and the objective box and the journal show that mission's name. Mission one's last objective now reads "…And Dr. Shaw has something new for you" and is completed by the new briefing; mission two's objectives follow it. **Checked:** a finished mission-one save showed THE MISSING WITNESS and that objective; after Shaw's new briefing the box switched to THE IMPOSSIBLE MACHINE. An older save in the middle of mission one still showed its own objective (the lodging house).
+- **Task 2 ✅, the Paris briefing and the ring.** Shaw's new briefing (Céleste Vautrin, the Société de l'Héritage, and one line that depends on whether you hid or reported the 2048 page); a word from Hayes ("a franc opens more doors than a lie…"); and the ring now goes through the technician, who asks **where to: Paris, Whitechapel, or not yet**. A new Paris outfit: a short fawn coat, a pale shirt, a straw boater and the gold scarf. **Checked:** the briefing's six pages, the question and its three answers, the jump to Paris (the 1.1 jump, with the haze clearing), the outfit, and the objective moving on.
+- **Task 3 ✅, the Champ de Mars** (new `src/paris.ts`). A gravel promenade between two rows of chestnut trees in blossom, lawns, benches, gas lamps, electric arc lamps (cold white glow), a green poster column; pavilions on both sides with glass bays, cornices, flags and domes; the Café de la Tour with its red and white awning and marble tables; the Société's small green pavilion with gold trim, its windows lit cold white, THE LEGACY's mark in its pediment; the great glass hall of machines behind you; and **the iron tower** at the end of the avenue: four curved legs with cross-bracing, the great arches, three floors with rows of lamps, a lantern and a beacon. A painted evening sky (gold at the horizon, pink, lilac, blue overhead, brightest behind you), long pink clouds and a light warm haze. **Checked:** pictures from the arrival point, the Société's door and the café terrace; **60 FPS, 72 draw calls** at the arrival point (Whitechapel's street is about 50). Two problems found and fixed: at the normal camera angle the tower was hidden behind the tree tops, a lamp and a banner (trees moved out and raised, the arc lamps moved to the sides, the banner moved behind you, and **the camera now looks up the avenue when you arrive in Paris**), and the blossom looked like eggs (now small white candles).
+- **Task 4 ✅, the people of Paris.** Six people: Père Anselme the lamplighter, Margot the flower seller, Madame Fleury at the café, Lucien Bréval of Le Figaro, Jules Vautrin (Céleste's brother, a riveter on the tower) and Gaston the Société's guard, plus a couple looking at the tower. New clothes made in code: **bustle dresses, straw boaters, the guard's kepi** (and red trousers). **Checked:** pictures of the guard, the café owner and the couple.
+- **Task 5 ✅, chapter one's story** (new `src/paris-story.ts`). Ask two locals → find Jules → get past Gaston (**the first choice: the truth, a gold coin, or a lie** that you're an inspector) → go in → search the empty pavilion (a ring of sawn-off bolts round a scorched circle, like the Chronos ring; a torn blueprint signed C. Vautrin: "It isn't a steam engine") → **END OF CHAPTER ONE** card, under the mission's own name. Echoes of Whitechapel: if THE LEGACY's man saw you at the barge, Gaston says a gentleman in grey left word to expect your face (and the card says so); the journalist has one line for what you did with the book. **Checked:** the whole path with the truth answer and a "seen" save: every objective, the choice saved as a decision, the clue, the card's text and list. The pavilion was too dark at first and was brightened.
+- **Task 6:** labels changed to Prototype 1.2. Going home from Paris (arrive at HQ in the uniform), then the ring asks "Paris again, or Whitechapel?", and Whitechapel still works (1888 clothes, the street's news). The test page's own save was put back. No new errors.
+
+**Not checked:** the bribe and lie answers and the "not seen" lines (written, same code as the ones checked); the Paris card on a short phone screen (it's shorter than the MISSION COMPLETE card, which fits); the real phone, where Paris is the heaviest place so far; the build's type check (no Node on this PC; it runs on GitHub at upload).
+
+**Evaluation:**
+- The hub now works for more than one mission: one journal, two missions in order, a ring that asks where to, and old saves unaffected.
+- Paris looks clearly different from London: warm light and haze instead of fog, open sky, spring colour, and the tower. It costs more to draw (72 draw calls against about 50), still 60 FPS on PC. **The phone check matters most in Paris.**
+- The chapter is shorter than Whitechapel's chapter one (one choice, one place to get into), which suits a first chapter; the choice's consequences are set up for chapter two.
+- **Recommendation: Go.** Upload 1.2 when you say so, then your phone check (mostly Paris: speed, the tower, the card).
 
 ---
 
@@ -1485,5 +1542,9 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 - **2026-12-08 (1.0 phone check):** the owner played 1.0 on the phone: "looks good". 1.0 is closed.
 - **2026-12-08 (1.1 planned):** the owner chose **Polish, part four** as the next step, built as a whole milestone (all build tasks in one go, then a stop for the test pass and the upload). Plan in section 23: a better jump, a clearer timeline, cards that fit the phone, Whitechapel after the mission. Waiting for approval.
 - **2026-12-08 (1.1 built, local only):** the owner approved the 1.1 plan with the defaults and asked for it to be built in one go. Tasks 1–4 built and checked (a better jump, a clearer timeline, cards that fit the phone, Whitechapel after the mission), then task 5: labels to 1.1 and a fresh-game check. Details in section 24. **Go**; waiting for the owner's word to upload.
-- **2026-12-08 (1.1 uploaded):** on the owner's word, 8 files in two commits (the main folder, then `src`).
-- **Files changed since the last upload:** none.
+- **2026-12-08 (1.1 uploaded):** on the owner's word, 8 files in two commits (the main folder, then `src`). GitHub builds #30 and #31 passed; the play link shows Prototype 1.1 with no errors.
+- **2026-12-08 (1.1 phone check):** the owner played 1.1 on the phone: "check is good". 1.1 is closed.
+- **2026-12-08 (1.2 planned):** the owner chose the **second mission** as the next step, set in **Paris, 1889** (the great exhibition, under the new iron tower). Plan in section 25: 1.2 is its first chapter (two missions in the game, the Paris briefing and a ring that asks where to, the Champ de Mars, the people of Paris, chapter one's story and first choice). Waiting for approval.
+- **2026-12-08 (1.2 built, local only):** the owner approved the 1.2 plan with the defaults, built in one go. Tasks 1–5 built and checked (two missions in the game, the Paris briefing and the ring that asks where to, the Champ de Mars and its tower, the people of Paris, chapter one's story with the guard's choice), then task 6: labels to 1.2, going home from Paris and back to Whitechapel. Details in section 26. **Go**; waiting for the owner's word to upload.
+  - **How:** new `src/paris.ts` (the avenue, the tower, the sky, the Société's pavilion inside) and `src/paris-story.ts` (mission two's objectives, people, clues, the choice and the card); `story.ts` (mission one hands over to mission two), `journal.ts` (the mission name per objective), `main.ts` (Paris, its people, the ring's destination, the card), `people.ts` (the six Parisians and the couple), `figure.ts` (boater, kepi, bustle), `player.ts` (the Paris outfit), `scene.ts` and `areas.ts` (the warm evening), `world.ts` (lamp glows in any colour), `camera.ts` (it can be tilted, to look up at the tower on arrival), `ui.ts` (the card's mission name), `index.html` (labels).
+- **Files changed since the last upload:** `index.html`, this file, and in `src`: `paris.ts` (new), `paris-story.ts` (new), `main.ts`, `story.ts`, `journal.ts`, `ui.ts`, `scene.ts`, `areas.ts`, `world.ts`, `figure.ts`, `player.ts`, `people.ts`, `camera.ts` (15 files).
