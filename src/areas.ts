@@ -21,6 +21,9 @@ export type Area = {
   sun: boolean;                           // daylight from outside on/off
   cold?: boolean;                         // indoors with cool white light instead of warm (Chronos HQ, 2048)
   warm?: boolean;                         // outdoors on a warm spring evening, with a light haze (Paris, 1889)
+  night?: boolean;                        // outdoors after dark (Paris from chapter two; can change with the story)
+  fog?: number;                           // this place's own haze density at night (default: scene.ts)
+  viewDistance?: number;                  // how far the camera draws (default 150 m; the tower sees Paris far below)
   lights: Light[];                        // extra lights that are only on in this area
   nodes: TransformNode[];                 // its scenery and people: only drawn while you're in this area
 };

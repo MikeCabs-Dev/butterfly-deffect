@@ -10,6 +10,7 @@
 //   wharf.ts         Cutter's Wharf by the river (chapter two); its pub, the Lantern & Oar, is in interior.ts
 //   chronos.ts       Chronos HQ, London, 2048: the hub, the ring and the timeline wall
 //   paris.ts         Paris, May 1889: the Champ de Mars, the tower, and inside the Société's pavilion (mission two)
+//   paris-tower.ts   Paris, chapter two: Céleste's room, and the tower's first floor at night
 //   paris-story.ts   mission two's objectives, people and clues (story.ts has mission one)
 //   player.ts        the player character, movement and collisions
 //   people.ts        other people (NPCs)
@@ -33,9 +34,11 @@ import { buildGazetteOffice, buildLodgingHouse, buildRedLion, buildLanternAndOar
 import { buildWharf } from "./wharf";
 import { buildChronosHQ } from "./chronos";
 import { buildParis } from "./paris";
+import { buildCelesteRoom, buildTowerDeck } from "./paris-tower";
 import {
   createParisInteractables, PARIS_OBJECTIVES, PARIS_ARRIVED, PARIS_MISSION_TITLE, PARIS_CHAPTER_END, PARIS_CHAPTER_END_TITLE,
-  parisChapterComplete, parisChapterEndText, parisDecisions
+  parisChapterComplete, parisChapterEndText, parisDecisions,
+  parisNight, greyOnYourTrail, PARIS_CHAPTER_TWO_END, PARIS_CHAPTER_TWO_END_TITLE, parisChapterTwoComplete, parisChapterTwoEndText
 } from "./paris-story";
 import { createWatcherRounds, walkTowards, type WatcherSight } from "./watcher";
 import { createPlayer, createPlayerAnimator, movePlayer, keepPlayerInArea } from "./player";
@@ -44,7 +47,8 @@ import {
   createCostermonger, createConstable, createMatchGirl, createSailor, createPatrol,
   createRiverLandlady, createLighterman, createWaterman, createMudlark, createWatcher, createAda,
   createShaw, createHayes, createTechnician,
-  createLamplighter, createFlowerSeller, createGuard, createCafeOwner, createJournalist, createJules, createStrollerLady, createStrollerMan
+  createLamplighter, createFlowerSeller, createGuard, createCafeOwner, createJournalist, createJules, createStrollerLady, createStrollerMan,
+  createInspector, createLandladyRoux, createForeman, createCeleste, type Person
 } from "./people";
 import { createThirdPersonCamera } from "./camera";
 import { createControls } from "./controls";
@@ -79,8 +83,11 @@ const kitchen = buildHouseKitchen(scene, materials); // the house on Commercial 
 const topRoom = buildTopRoom(scene, materials);     // ...and the room at the top, where THE LEGACY meet
 const hq = buildChronosHQ(scene, materials);         // Chronos HQ, London, 2048: the player's hub (Prototype 1.0)
 const paris = buildParis(scene, materials);          // Paris, May 1889: the Champ de Mars, and the Société's pavilion (1.2)
+const celesteRoom = buildCelesteRoom(scene, materials); // (1.3) Céleste's room off the Avenue de Suffren
+const towerDeck = buildTowerDeck(scene, materials);     // (1.3) the tower's first floor, at night
 const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area, wharf.area, lantern.area, kitchen.area, topRoom.area, hq.area,
-  paris.area, paris.pavilion.area];
+  paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area];
+const parisAreas = [paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area];
 const player = createPlayer(scene, materials);
 const animatePlayer = createPlayerAnimator(player.rig);
 
@@ -168,11 +175,31 @@ const strollers = [
   createStrollerLady(scene, materials, paris.strollerSpots[0].x, paris.strollerSpots[0].z, Math.PI - 0.15),
   createStrollerMan(scene, materials, paris.strollerSpots[1].x, paris.strollerSpots[1].z, Math.PI + 0.1)
 ];
-const parisPeople = [lamplighter, flowerSeller, guard, cafeOwner, journalist, jules, ...strollers];
-paris.area.nodes.push(...parisPeople.map(p => p.root));
-for (const p of parisPeople) paris.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+// Always on the avenue, evening or night:
+const parisRegulars = [lamplighter, guard, cafeOwner, journalist];
+paris.area.nodes.push(...parisRegulars.map(p => p.root));
+for (const p of parisRegulars) paris.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+// (1.3) People who come and go with the night (see refreshStoryWorld): the flower seller and the couple go home,
+// Jules moves to the workmen's gate, and the man in grey, the inspector and Céleste's landlady come out.
+const grey = createWatcher(scene, materials, paris.greySpot.x, paris.greySpot.z, 1.4); // THE LEGACY's man, again
+const inspector = createInspector(scene, materials, paris.inspectorSpot.x, paris.inspectorSpot.z, 0.5);
+const roux = createLandladyRoux(scene, materials, paris.rouxSpot.x, paris.rouxSpot.z, 0.9);
+type Comer = { person: Person; area: Area; obstacle: Obstacle };
+const comer = (person: Person, area: Area): Comer => ({ person, area, obstacle: { x: person.root.position.x, z: person.root.position.z, r: 0.4 } });
+const parisComers = {
+  flowerSeller: comer(flowerSeller, paris.area), strollerLady: comer(strollers[0], paris.area), strollerMan: comer(strollers[1], paris.area),
+  jules: comer(jules, paris.area), grey: comer(grey, paris.area), inspector: comer(inspector, paris.area), roux: comer(roux, paris.area)
+};
+let julesAtNight = false, greyNear = true; // where Jules and the man in grey are now
+// Up on the tower: Jules (again), Baptiste the night foreman by his forge, and Céleste once he's knocked for her.
+const julesDeck = createJules(scene, materials, towerDeck.julesSpot.x, towerDeck.julesSpot.z, -Math.PI / 2 - 0.5);
+const foreman = createForeman(scene, materials, towerDeck.foremanSpot.x, towerDeck.foremanSpot.z, Math.PI / 2);
+const celeste = createCeleste(scene, materials, towerDeck.celesteSpot.x, towerDeck.celesteSpot.z, Math.PI);
+towerDeck.area.nodes.push(julesDeck.root, foreman.root);
+for (const p of [julesDeck, foreman]) towerDeck.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+const celesteComer = comer(celeste, towerDeck.area);
 const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable, riverLandlady, lighterman, waterman, mudlark, watcher, riverHale, ada, adaStreet, observer, shaw, hayes, technician,
-  ...parisPeople];
+  ...parisRegulars, flowerSeller, ...strollers, jules, grey, inspector, roux, julesDeck, foreman, celeste];
 // Each person belongs to a place and is only drawn while you're there. (Hale is handled by refreshStoryWorld.)
 street.area.nodes.push(resident.root, costermonger.root, sailor.root, nell.root, constable.root);
 office.area.nodes.push(clerk.root);
@@ -198,10 +225,12 @@ function applyArea(area: Area) {
   lights.ambient.intensity = area.ambient;
   lights.sun.setEnabled(area.sun);
   // The Chronos uniform at HQ, lighter spring clothes in Paris, the dark coat and top hat in 1888.
-  const inParis = area === paris.area || area === paris.pavilion.area;
+  const inParis = parisAreas.includes(area);
   player.setOutfit(area === hq.area ? "chronos" : inParis ? "1889" : "1888");
-  // Fog and cold sky outdoors (a warm haze in Paris), warm light and no fog indoors (cool white at HQ).
-  setAtmosphere(area.sun, area.cold, area.warm);
+  // Fog and cold sky outdoors (a warm haze in Paris, a thin blue one at night), warm light and no fog indoors
+  // (cool white at HQ).
+  setAtmosphere(area.sun, area.cold, area.warm, area.night, area.fog);
+  camera.setViewDistance(area.viewDistance ?? 150);
   setLocation(area.location);
 }
 // Fade to black, move the player to the other side of the door, fade back in.
@@ -318,7 +347,9 @@ const jumpHome = () => jump(hq.area, hq.fromRing.x, hq.fromRing.z, hq.fromRingFa
   "CHRONOS · 2048", "Clean air, white light, the hum of the ring dying away. Home.");
 // To Paris (1.2): you arrive at the top of the avenue, facing the tower. The first time is marked in the journal.
 const jumpToParis = () => jump(paris.area, paris.arrival.x, paris.arrival.z, paris.arrivalFacing,
-  "PARIS · MAY 1889", "A warm evening, chestnut blossom, a crowd in its Sunday best. And at the end of the avenue, the tower.",
+  "PARIS · MAY 1889", parisNight({ has: journal.hasFinished })
+    ? "Night on the Champ de Mars. The arc lamps hum, and the tower is lit from top to bottom."
+    : "A warm evening, chestnut blossom, a crowd in its Sunday best. And at the end of the avenue, the tower.",
   () => { if (!journal.hasFinished(PARIS_ARRIVED)) journal.recordFinished(PARIS_ARRIVED); });
 // From the second mission on, the technician asks where to; the answer only sets where the ring sends you.
 let ringDestination = "stay";
@@ -331,6 +362,11 @@ const jumpByRing = () => {
 // The Société's pavilion: in through its door on the avenue, and back out facing the avenue.
 const enterPavilion = () => travel(paris.pavilion.area, paris.pavilion.entrance, paris.pavilion.entranceFacing);
 const leavePavilion = () => travel(paris.area, paris.outsideDoor, paris.outsideFacing);
+// (1.3) Céleste's room, through the gate onto the Avenue de Suffren; and up the north pillar to the first floor.
+const enterLodgings = () => travel(celesteRoom.area, celesteRoom.entrance, celesteRoom.entranceFacing);
+const leaveLodgings = () => travel(paris.area, paris.outsideLodgings, paris.outsideLodgingsFacing);
+const climbTower = () => travel(towerDeck.area, towerDeck.arrival, towerDeck.arrivalFacing);
+const descendTower = () => travel(paris.area, paris.belowTower, paris.belowTowerFacing);
 
 // People who are only there in some versions of the story. Hale is in his room only if you were honest with Pike.
 function refreshStoryWorld() {
@@ -383,6 +419,40 @@ function refreshStoryWorld() {
   const observerIndex = topObstacles.indexOf(observerObstacle);
   if (observerHere && observerIndex < 0) topObstacles.push(observerObstacle);
   if (!observerHere && observerIndex >= 0) topObstacles.splice(observerIndex, 1);
+  // (1.3) Paris: night falls once you've searched the Société's pavilion, and people come and go with it.
+  const night = parisNight(view);
+  paris.setNight(night);
+  const place = (c: Comer, here: boolean) => {
+    c.person.root.setEnabled(here && currentArea === c.area);
+    const list = c.area.obstacles, i = list.indexOf(c.obstacle);
+    if (here && i < 0) list.push(c.obstacle);
+    if (!here && i >= 0) list.splice(i, 1);
+  };
+  // Jules moves to the workmen's gate at night (only when that changes, so he keeps facing you).
+  if (julesAtNight !== night) {
+    julesAtNight = night;
+    const spot = night ? paris.julesNightSpot : paris.julesSpot;
+    jules.root.position.set(spot.x, 0, spot.z);
+    jules.root.rotation.y = night ? 0 : 1.63; // up the avenue, or watching the Société's door
+    parisComers.jules.obstacle.x = spot.x; parisComers.jules.obstacle.z = spot.z;
+  }
+  // The man in grey: by the gate to Suffren if he's on your trail, otherwise far off beyond the hoarding, watching.
+  const trail = greyOnYourTrail(view);
+  if (greyNear !== trail) {
+    greyNear = trail;
+    const spot = trail ? paris.greySpot : paris.greyFarSpot;
+    grey.root.position.set(spot.x, 0, spot.z);
+    grey.root.rotation.y = trail ? 1.4 : 0; // facing the avenue (and you), or up the avenue from the far end
+    parisComers.grey.obstacle.x = spot.x; parisComers.grey.obstacle.z = spot.z;
+  }
+  place(parisComers.flowerSeller, !night);
+  place(parisComers.strollerLady, !night);
+  place(parisComers.strollerMan, !night);
+  place(parisComers.jules, true);
+  place(parisComers.grey, night);
+  place(parisComers.inspector, night && journal.choiceOf("guard") === "lie" && !journal.hasFinished("inspector"));
+  place(parisComers.roux, night);
+  place(celesteComer, journal.hasFinished("foreman"));
   // The five bars on the timeline wall at HQ follow your decisions.
   hq.setMeasures(timelineOf({ choice: journal.choiceOf, has: journal.hasFinished }).measures.map(m => m.value));
 }
@@ -414,6 +484,13 @@ function checkChapterEnd() {
     chapterCardOpen = true;
     const view = { choice: journal.choiceOf, has: journal.hasFinished };
     showChapterCard(PARIS_CHAPTER_END_TITLE, parisChapterEndText(view), parisDecisions(view), undefined, PARIS_MISSION_TITLE);
+  }
+  // (1.3) Chapter two in Paris: once you've found Céleste and told her (or not) who you are.
+  if (parisChapterTwoComplete(journal.hasFinished) && !journal.hasFinished(PARIS_CHAPTER_TWO_END)) {
+    journal.recordFinished(PARIS_CHAPTER_TWO_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(PARIS_CHAPTER_TWO_END_TITLE, parisChapterTwoEndText(view), parisDecisions(view), undefined, PARIS_MISSION_TITLE);
   }
 }
 function closeChapterCard() {
@@ -545,7 +622,24 @@ const interactables = [...createWhitechapelInteractables({
   pavilionExit: paris.pavilion.exitDoor,
   leavePavilion,
   ringMarks: paris.pavilion.ringSpot,
-  blueprint: paris.pavilion.blueprintSpot
+  blueprint: paris.pavilion.blueprintSpot,
+  grey: grey.root,
+  inspector: inspector.root,
+  roux: roux.root,
+  lodgingsGate: paris.lodgingsGate,
+  enterLodgings,
+  lodgingsExit: celesteRoom.exitDoor,
+  leaveLodgings,
+  letterSpot: celesteRoom.letterSpot,
+  notebookSpot: celesteRoom.notebookSpot,
+  ticketSpot: celesteRoom.ticketSpot,
+  climbTower,
+  towerStairs: towerDeck.stairsDown,
+  descendTower,
+  julesDeck: julesDeck.root,
+  foreman: foreman.root,
+  celeste: celeste.root,
+  towerView: towerDeck.viewSpot
 })];
 // Things already read in an earlier visit are marked done (dimmed markers, "repeat" lines, no second clue).
 for (const item of interactables) item.done = journal.hasFinished(item.id);

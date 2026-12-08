@@ -7,7 +7,9 @@
 //   - on the right, the Société de l'Héritage's small green pavilion: closed, guarded, lit all night;
 //   - at the end of the avenue, the iron tower (built in code, seen from the avenue, not climbable), and behind
 //     you the great glass hall of machines;
-//   - a warm pink-gold spring evening: a painted sky, a few lit clouds and a light haze (scene.ts, warm).
+//   - a warm pink-gold spring evening: a painted sky, a few lit clouds and a light haze (scene.ts, warm);
+//   - (1.3) night, from chapter two: a dark blue sky with stars and a moon, brighter lamps, the tower lit up
+//     (setNight); a gate onto the Avenue de Suffren, and the workmen's gate under the tower.
 // Scenery that never moves is merged into one mesh per material, so the whole avenue costs few draw calls.
 // The inside of the Société's pavilion is a room (buildRoom), at the bottom of this file.
 import {
@@ -148,6 +150,7 @@ export function buildParis(scene: Scene, materials: Materials) {
 
   // ---- Lamps: gas lanterns between the trees, and tall electric arc lamps down the middle ----
   const lights: Light[] = [];
+  const gasLights: PointLight[] = [], arcLights: PointLight[] = []; // brighter at night (setNight)
   const halos: Mesh[] = [];
   const haloMaterial = makeHaloMaterial(scene);
   // The arc lamps' glow: the same soft disc, but a cold blue-white.
@@ -168,7 +171,7 @@ export function buildParis(scene: Scene, materials: Materials) {
       const l = new PointLight("paris gas lamp", new Vector3(O.x + x, 3.1, O.z + z), scene);
       l.diffuse = new Color3(1, 0.72, 0.42); l.specular = new Color3(0.3, 0.22, 0.12);
       l.intensity = 1.1; l.range = 10;
-      lights.push(l);
+      lights.push(l); gasLights.push(l);
     }
   };
   for (const z of [14, -2, -18, -34, -50]) for (const side of [-1, 1]) gasLamp(side * TREE_X, z, (side === -1 && z === 14) || (side === 1 && z === -2));
@@ -186,7 +189,7 @@ export function buildParis(scene: Scene, materials: Materials) {
       const l = new PointLight("arc lamp", new Vector3(O.x + x, 5.2, O.z + z), scene);
       l.diffuse = new Color3(0.88, 0.93, 1); l.specular = new Color3(0.3, 0.32, 0.35);
       l.intensity = 1.0; l.range = 15;
-      lights.push(l);
+      lights.push(l); arcLights.push(l);
     }
   };
   arcLamp(-3.2, 4, false); arcLamp(3.2, -14, true); arcLamp(-3.2, -30, false); arcLamp(3.2, -46, false);
@@ -322,6 +325,29 @@ export function buildParis(scene: Scene, materials: Materials) {
   // A gravel path from the promenade to the door, through the lawn.
   box("société path", (TREE_X + FRONT) / 2, 0.01, soc.door, FRONT - TREE_X, 0.02, 4, gravel);
 
+  // ---- (1.3) A gate on the left, between the pavilions, onto the Avenue de Suffren, where Céleste lodges ----
+  const gate = { z: -3.75, x: -FRONT };
+  for (const dz of [-1.15, 1.15]) {
+    box("gate pier", gate.x - 0.2, 1.3, gate.z + dz, 0.45, 2.6, 0.45, paleStone);
+    ball("gate pier ball", gate.x - 0.2, 2.75, gate.z + dz, 0.38, paleStone);
+  }
+  for (let i = 0; i < 9; i++) line("gate bar", new Vector3(gate.x - 0.25, 0, gate.z - 0.85 + i * 0.21), new Vector3(gate.x - 0.25, 2.05 + (i % 2) * 0.12, gate.z - 0.85 + i * 0.21), 0.035, ironGreen, 4);
+  box("gate rail", gate.x - 0.25, 1.85, gate.z, 0.05, 0.06, 1.85, ironGreen);
+  box("gate path", -(TREE_X + FRONT) / 2, 0.01, gate.z, FRONT - TREE_X, 0.02, 2.4, gravel);
+  // Beyond the gate, the street: tall houses with a few lit windows, so the gap isn't empty.
+  box("suffren house", gate.x - 7, 7, gate.z, 4, 14, 8, ochre);
+  for (const [y, dz] of [[2.2, -1.2], [5.2, 1.3], [8.2, -1.2]]) box("suffren window", gate.x - 4.98, y, gate.z + dz, 0.04, 1.2, 0.7, litWindow);
+  solid(gate.x - 1.4, gate.z, 2.0, 2.4);
+
+  // ---- (1.3) The works at the end of the walk: a low wooden hoarding with a gate, where the riveters go in ----
+  const plank = plain("hoarding", new Color3(0.42, 0.33, 0.24));
+  box("hoarding", -4.2, 0.8, -23, 5.2, 1.6, 0.12, plank);
+  box("hoarding", 4.2, 0.8, -23, 5.2, 1.6, 0.12, plank);
+  box("works gate", 0, 0.85, -23.05, 3.2, 1.7, 0.1, plank);
+  box("works gate brace", 0, 0.85, -22.98, 3.4, 0.12, 0.04, materials.dark, 0, 0.45);
+  for (const x of [-6.8, -1.6, 1.6, 6.8]) box("hoarding post", x, 0.95, -23, 0.16, 1.9, 0.16, materials.dark);
+  for (const [x, m] of [[-4.6, flagColours[3]], [-3.2, flagWhite], [4.4, flagRed]] as [number, StandardMaterial][]) box("hoarding poster", x, 0.95, -22.93, 0.7, 0.95, 0.02, m);
+
   // ---- A banner across the top of the avenue, behind where you arrive ----
   for (const s of [-1, 1]) cylinder("banner pole", s * 5.0, 3.5, NORTH + 2.5, 0.16, 7.0, ironGreen, 8, 0.1);
 
@@ -401,14 +427,18 @@ export function buildParis(scene: Scene, materials: Materials) {
   // brightest behind you where the sun is going down. And a few long clouds lit pink from below. ----
   const SKY_R = 120;
   const sky = MeshBuilder.CreateSphere("paris sky", { diameter: SKY_R * 2, segments: 24, sideOrientation: Mesh.BACKSIDE }, scene);
-  {
+  // (1.3) At night: deep blue overhead, a faint warm glow low down from the lights of Paris.
+  const paintSky = (night: boolean) => {
     const pos = sky.getVerticesData(VertexBuffer.PositionKind)!;
     const colours = new Float32Array((pos.length / 3) * 4);
-    const stops: [number, Color3][] = [
+    const stops: [number, Color3][] = night ? [
+      [0, new Color3(0.2, 0.16, 0.2)], [0.06, new Color3(0.13, 0.13, 0.22)], [0.25, new Color3(0.06, 0.08, 0.18)],
+      [1, new Color3(0.02, 0.03, 0.08)]
+    ] : [
       [0, new Color3(0.8, 0.61, 0.55)], [0.08, new Color3(0.93, 0.68, 0.58)], [0.22, new Color3(0.88, 0.6, 0.62)],
       [0.45, new Color3(0.6, 0.52, 0.66)], [1, new Color3(0.22, 0.26, 0.44)]
     ];
-    const sunset = new Color3(1, 0.8, 0.52);
+    const sunset = night ? new Color3(0.13, 0.13, 0.22) : new Color3(1, 0.8, 0.52);
     for (let i = 0, j = 0; i < pos.length; i += 3, j += 4) {
       const t = Math.max(0, pos[i + 1] / SKY_R);
       let c = stops[stops.length - 1][1];
@@ -421,7 +451,8 @@ export function buildParis(scene: Scene, materials: Materials) {
       colours[j] = c.r; colours[j + 1] = c.g; colours[j + 2] = c.b; colours[j + 3] = 1;
     }
     sky.setVerticesData(VertexBuffer.ColorKind, colours);
-  }
+  };
+  paintSky(false);
   const skyMaterial = new StandardMaterial("paris sky", scene);
   skyMaterial.diffuseColor = new Color3(0, 0, 0); skyMaterial.specularColor = new Color3(0, 0, 0);
   skyMaterial.emissiveColor = new Color3(1, 1, 1); // the painted colours, as they are
@@ -443,7 +474,9 @@ export function buildParis(scene: Scene, materials: Materials) {
     { text: "PALAIS DES BEAUX-ARTS", paint: "#efe5cf", letters: "#6a4a22" },
     { text: "PALAIS DES ARTS LIBÉRAUX", paint: "#efe5cf", letters: "#6a4a22" },
     { text: "EXPOSITION UNIVERSELLE · 1889", paint: "#1c2a4a", letters: "#f0e2b8" },
-    { text: "GALERIE DES MACHINES", paint: "#efe5cf", letters: "#6a4a22" }
+    { text: "GALERIE DES MACHINES", paint: "#efe5cf", letters: "#6a4a22" },
+    { text: "AVENUE DE SUFFREN", paint: "#1c2a4a", letters: "#eee6d2" },
+    { text: "CHANTIER · ENTRÉE INTERDITE", paint: "#e8dcc0", letters: "#7a1d16" }
   ];
   const signTexture = new DynamicTexture("paris signs", { width: 1024, height: 1024 }, scene, true); // 8 rows of 128
   {
@@ -479,9 +512,43 @@ export function buildParis(scene: Scene, materials: Materials) {
   sign(4, 0, 6.2, NORTH + 2.5, 9.6, 1.0, 0); // faces down the avenue: you see it when you turn round
   sign(4, 0, 6.2, NORTH + 2.52, 9.6, 1.0, Math.PI); // and from behind
   sign(5, 0, 16.4, 35.7, 10, 1.1, Math.PI);
+  sign(6, gate.x - 0.05, 3.05, gate.z, 2.4, 0.3, -Math.PI / 2); // over the gate, facing the avenue
+  sign(7, 0, 1.4, -22.9, 2.9, 0.36, Math.PI);                   // on the works gate, facing you
+
+  // ---- (1.3) Night: stars and a moon, and the tower's floors lit up. Only shown after dark (setNight). ----
+  const nightOnly: Mesh[] = [];
+  const starMaterial = plain("star", new Color3(0, 0, 0), new Color3(0.9, 0.92, 1));
+  starMaterial.disableLighting = true; starMaterial.fogEnabled = false;
+  const starMeshes: Mesh[] = [];
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 260; i++) {
+    const a = rnd() * Math.PI * 2, up = 0.18 + 0.8 * Math.sqrt(rnd()); // spread over the sky, none near the horizon
+    const r = 110, flat = Math.cos(Math.asin(up)) * r;
+    const s = 0.3 + rnd() * 0.35;
+    const star = MeshBuilder.CreateBox("star", { size: s }, scene);
+    star.position.set(O.x + Math.sin(a) * flat, up * r, O.z - 1 + Math.cos(a) * flat);
+    star.material = starMaterial; starMeshes.push(star);
+  }
+  const stars = Mesh.MergeMeshes(starMeshes, true, true)!;
+  stars.isPickable = false; stars.freezeWorldMatrix(); nightOnly.push(stars);
+  const moonMaterial = makeHaloMaterial(scene, ["250,248,240", "225,230,245", "160,175,220"]);
+  moonMaterial.fogEnabled = false;
+  const moon = MeshBuilder.CreatePlane("moon", { size: 9 }, scene);
+  moon.position.set(O.x - 48, 58, O.z - 78); // up and to the left of the tower moon.billboardMode = Mesh.BILLBOARDMODE_ALL; moon.material = moonMaterial; moon.isPickable = false;
+  nightOnly.push(moon);
+  const towerGlow = makeHaloMaterial(scene, ["255,226,170", "255,196,120", "255,170,90"]);
+  towerGlow.fogEnabled = false;
+  for (const [y, size] of [[19.5, 14], [41, 9], [79, 6]]) for (const [sx, sz] of CORNERS) {
+    const s = hw(y) + 0.8;
+    const g = MeshBuilder.CreatePlane("tower glow", { size }, scene);
+    g.position.set(O.x + sx * s, y, O.z + TOWER_Z + sz * s); g.billboardMode = Mesh.BILLBOARDMODE_ALL;
+    g.material = towerGlow; g.isPickable = false; nightOnly.push(g);
+  }
+  for (const m of nightOnly) m.isVisible = false;
 
   const merged = mergeByMaterial(staticMeshes, "paris");
-  const nodes: TransformNode[] = [...merged, ...halos, sky];
+  const nodes: TransformNode[] = [...merged, ...halos, sky, ...nightOnly];
   for (const node of nodes) node.setEnabled(false);
 
   const area: Area = {
@@ -500,9 +567,38 @@ export function buildParis(scene: Scene, materials: Materials) {
     nodes
   };
 
+  // (1.3) Evening or night on the Champ de Mars (night falls once you've searched the Société's pavilion).
+  const dayGlass = glass.emissiveColor.clone(), dayCloud = cloudMaterial.emissiveColor.clone();
+  let isNight = false;
+  const setNight = (on: boolean) => {
+    if (on === isNight) return;
+    isNight = on;
+    paintSky(on);
+    cloudMaterial.emissiveColor = on ? new Color3(0.12, 0.13, 0.21) : dayCloud;
+    glass.emissiveColor = on ? new Color3(0.5, 0.36, 0.2) : dayGlass; // the pavilions lit from inside
+    for (const l of gasLights) l.intensity = on ? 1.6 : 1.1;
+    for (const l of arcLights) l.intensity = on ? 1.7 : 1.0;
+    for (const m of nightOnly) m.isVisible = on;
+    area.night = on;
+    area.ambient = on ? 0.28 : 0.6;
+  };
+
   return {
     area,
+    setNight,
     pavilion: buildSocietyPavilion(scene, materials),
+    // (1.3) Chapter two: the gate to Céleste's lodgings, the works gate under the tower, and night places for people.
+    lodgingsGate: at(gate.x + 1.3, gate.z),   // stand here to go through
+    outsideLodgings: at(gate.x + 2.4, gate.z), // where you come back
+    outsideLodgingsFacing: Math.PI / 2,       // facing the avenue
+    worksGate: at(0, -21.3),
+    belowTower: at(0, -19.6),                 // where you come back down
+    belowTowerFacing: 0,                      // facing up the avenue
+    julesNightSpot: at(1.6, -21.0),
+    rouxSpot: at(-8.1, -5.7),
+    greySpot: at(-6.6, -1.7),                 // between you and the gate to Suffren (if he's on your trail)
+    greyFarSpot: at(-1.6, -27),               // beyond the hoarding, watching (if he isn't)
+    inspectorSpot: at(7.0, soc.door - 1.4),
     arrival: at(0, NORTH - 3),        // where the ring puts you (and where you signal to go home), facing the tower
     arrivalFacing: Math.PI,
     societyDoor: at(FRONT - 0.7, soc.door),   // stand here to go in

@@ -52,7 +52,7 @@ export function createJournal(missionTitle: string, objectives: Objective[], sav
   // Called when you pick an answer in a conversation.
   function recordChoice(id: string, choice: string, decision: string) {
     progress.choices.set(id, choice);
-    decisions.push(decision);
+    if (decision) decisions.push(decision); // (1.3) a puzzle answer has no decision to write down
     refreshObjective(); // (some objectives' text depends on your choices)
     onChange();
   }

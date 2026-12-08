@@ -150,6 +150,23 @@ export const createStrollerLady = (scene: Scene, m: Materials, x: number, z: num
 export const createStrollerMan = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
   createPerson(scene, { name: "stroller man", coat: new Color3(0.16, 0.16, 0.2), coatLength: "long", hat: "boater", hatColour: STRAW, moustache: true, size: 1.03 }, x, z, facing);
 
+// ---- Paris, chapter two (Prototype 1.3) ----
+// Monsieur Dufresne, a real inspector from the Commission: a black frock coat, a top hat, grey side-whiskers, stiff.
+export const createInspector = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "inspector", coat: new Color3(0.08, 0.08, 0.09), coatLength: "long", trousers: new Color3(0.2, 0.2, 0.22), hat: "top", hatColour: new Color3(0.05, 0.05, 0.06), buttons: c(m.dark), beard: true, hair: GREY_HAIR, old: true, size: 1.05, build: 0.9 }, x, z, facing);
+
+// Madame Roux, Céleste's landlady: a black dress, a grey shawl, a lace cap of a bun, small and sharp.
+export const createLandladyRoux = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "madame roux", coat: new Color3(0.1, 0.09, 0.1), coatLength: "dress", woman: true, shawl: new Color3(0.45, 0.44, 0.42), hairStyle: "bun", hair: new Color3(0.78, 0.76, 0.72), old: true, size: 0.88 }, x, z, facing);
+
+// Baptiste, the riveters' night foreman on the tower: a leather apron over a blue smock, a cap, a black beard, big.
+export const createForeman = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "foreman", coat: new Color3(0.2, 0.27, 0.42), coatLength: "short", trousers: new Color3(0.24, 0.21, 0.17), apron: new Color3(0.32, 0.2, 0.12), hat: "cap", hatColour: new Color3(0.14, 0.13, 0.12), beard: true, moustache: true, hair: BLACK_HAIR, skin: RUDDY_SKIN, size: 1.08, build: 1.15 }, x, z, facing);
+
+// Céleste Vautrin, hiding among the riveters: a man's blue work jacket too big for her, trousers, a cap over her hair.
+export const createCeleste = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "celeste", coat: new Color3(0.18, 0.3, 0.52), coatLength: "short", trousers: new Color3(0.26, 0.23, 0.19), woman: true, hat: "cap", hatColour: new Color3(0.22, 0.2, 0.18), hairStyle: "bun", hair: new Color3(0.25, 0.16, 0.09), eyes: new Color3(0.32, 0.42, 0.36), skin: FAIR_SKIN, size: 0.93, build: 0.88 }, x, z, facing);
+
 // Someone walking slowly back and forth between two points (e.g. a constable on his rounds).
 // They stop and turn to you when you're close, and walk on when you leave.
 // obstacle = their collision circle, kept in step with them.

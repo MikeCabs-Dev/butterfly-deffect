@@ -120,5 +120,8 @@ export function createThirdPersonCamera(scene: Scene, canvas: HTMLCanvasElement,
     pointers.clear(); dragPointer = null;
   }
 
-  return { forward, right, update, snapTo };
+  // How far away things are still drawn (m). 150 everywhere, except on the tower (1.3), where Paris is far below.
+  const setViewDistance = (metres: number) => { camera.maxZ = metres; };
+
+  return { forward, right, update, snapTo, setViewDistance };
 }
