@@ -112,8 +112,10 @@ export function createThirdPersonCamera(scene: Scene, canvas: HTMLCanvasElement,
   }
 
   // Jump straight to the player (after going through a door), looking in the given direction.
-  function snapTo(newYaw: number) {
+  // newPitch (optional): also tilt the camera, e.g. low and looking up the avenue at the tower when you arrive in Paris.
+  function snapTo(newYaw: number, newPitch?: number) {
     yaw = newYaw;
+    if (newPitch !== undefined) pitch = clamp(newPitch, 0.05, 1.2);
     target.copyFrom(player.position.add(new Vector3(0, CAMERA_HEIGHT, 0)));
     pointers.clear(); dragPointer = null;
   }

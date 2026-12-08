@@ -20,6 +20,7 @@ export type Area = {
   ambient: number;                        // general light level
   sun: boolean;                           // daylight from outside on/off
   cold?: boolean;                         // indoors with cool white light instead of warm (Chronos HQ, 2048)
+  warm?: boolean;                         // outdoors on a warm spring evening, with a light haze (Paris, 1889)
   lights: Light[];                        // extra lights that are only on in this area
   nodes: TransformNode[];                 // its scenery and people: only drawn while you're in this area
 };

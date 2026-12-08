@@ -16,18 +16,23 @@ export function createJournal(missionTitle: string, objectives: Objective[], sav
   };
   let open = false;
 
+  // The objective shown, and the mission it belongs to (from 1.2 there are two missions, one after the other).
   function currentObjective() {
     const objective = objectives.find(o => !o.isComplete(progress)) ?? objectives[objectives.length - 1];
-    return typeof objective.text === "function" ? objective.text(progress) : objective.text;
+    return {
+      text: typeof objective.text === "function" ? objective.text(progress) : objective.text,
+      mission: objective.mission ?? missionTitle
+    };
   }
-  let shownObjective = currentObjective();
-  ui.showObjective(missionTitle, shownObjective, false);
+  let { text: shownObjective, mission: shownMission } = currentObjective();
+  ui.showObjective(shownMission, shownObjective, false);
 
   function refreshObjective() {
     const next = currentObjective();
-    if (next !== shownObjective) {
-      shownObjective = next;
-      ui.showObjective(missionTitle, next, true); // flashes to show it changed
+    if (next.text !== shownObjective || next.mission !== shownMission) {
+      shownObjective = next.text;
+      shownMission = next.mission;
+      ui.showObjective(shownMission, shownObjective, true); // flashes to show it changed
     }
   }
 
@@ -48,12 +53,13 @@ export function createJournal(missionTitle: string, objectives: Objective[], sav
   function recordChoice(id: string, choice: string, decision: string) {
     progress.choices.set(id, choice);
     decisions.push(decision);
+    refreshObjective(); // (some objectives' text depends on your choices)
     onChange();
   }
 
   function openJournal() {
     open = true;
-    ui.showJournalPanel(missionTitle, shownObjective, clues, decisions);
+    ui.showJournalPanel(shownMission, shownObjective, clues, decisions);
   }
   function closeJournal() {
     open = false;

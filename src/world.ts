@@ -7,14 +7,16 @@ import { ROAD_HALF, FRONT_X, STREET_END, PAVEMENT_HEIGHT, GROUND_LENGTH, STREET_
 
 // A soft round glow drawn around each gas lamp: a flat picture that always faces the camera and
 // adds light to what's behind it. Much cheaper than real glow effects.
-export function makeHaloMaterial(scene: Scene) {
+// colours = the glow's colour at the centre, a quarter of the way out, and at the edge ("r,g,b"): warm gas light
+// by default (Paris 1.2 also has cold electric arc lamps).
+export function makeHaloMaterial(scene: Scene, colours: [string, string, string] = ["255,214,150", "255,190,110", "255,170,90"]) {
   const size = 128;
   const texture = new DynamicTexture("lamp halo", size, scene, false);
   const ctx = texture.getContext() as unknown as CanvasRenderingContext2D;
   const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  gradient.addColorStop(0, "rgba(255,214,150,1)");
-  gradient.addColorStop(0.25, "rgba(255,190,110,0.45)");
-  gradient.addColorStop(1, "rgba(255,170,90,0)");
+  gradient.addColorStop(0, `rgba(${colours[0]},1)`);
+  gradient.addColorStop(0.25, `rgba(${colours[1]},0.45)`);
+  gradient.addColorStop(1, `rgba(${colours[2]},0)`);
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, size, size);
   texture.update();

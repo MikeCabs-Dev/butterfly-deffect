@@ -11,8 +11,9 @@ export const MISSION_TITLE = "THE MISSING WITNESS";
 export type Progress = { finished: Set<string>; choices: Map<string, string> };
 
 // The mission's objectives, in order. The one shown is the first that isn't complete yet.
-// The text can depend on your choices.
-export type Objective = { text: string | ((p: Progress) => string); isComplete: (p: Progress) => boolean };
+// The text can depend on your choices. mission = whose objective it is (shown above it; default: the first
+// mission's title). The second mission's objectives are in paris-story.ts and come after these.
+export type Objective = { text: string | ((p: Progress) => string); isComplete: (p: Progress) => boolean; mission?: string };
 // The first objective: talk to any 2 of the people on the street. Each of them points you to the Gazette.
 // (Going straight to the Gazette also moves it on, so nobody gets stuck.)
 const STREET_LOCALS = ["resident", "costermonger", "sailor", "constable", "nell-chat"];
@@ -117,11 +118,12 @@ export const OBJECTIVES: Objective[] = [
     isComplete: (p) => p.finished.has("jump-home")
   },
   { text: "Report to Dr. Shaw at her desk.", isComplete: (p) => p.finished.has("debrief") },
-  { text: "Professor Hayes is waiting for you in the archive.", isComplete: (p) => p.finished.has("hayes-question") },
+  // (If you go straight on to the Paris briefing, Hayes's question waits; the objective doesn't.)
+  { text: "Professor Hayes is waiting for you in the archive.", isComplete: (p) => p.finished.has("hayes-question") || p.finished.has("paris-briefing") },
   {
-    // The first mission is over: the last objective, never completed.
-    text: "The Missing Witness is over. See what changed on the timeline wall. The ring can take you back to Whitechapel whenever you like.",
-    isComplete: () => false
+    // The first mission is over. From 1.2 the second one starts with Shaw's new briefing (paris-story.ts).
+    text: "The Missing Witness is over. See what changed on the timeline wall. And Dr. Shaw has something new for you.",
+    isComplete: (p) => p.finished.has("paris-briefing")
   }
 ];
 const WAY_IN_HINT: Record<string, string> = {
@@ -480,6 +482,7 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       range: 1.4,
       markerHeight: 1.6,
       ready: (s) => s.has("shaw-briefing") || s.has("jump-home"), // (older saves come home without a briefing)
+      available: (s) => !s.has("paris-briefing"), // from the second mission on, the technician asks where to ("ring")
       notReadyPages: ["The technician looks up from the desk. \"Not without Dr. Shaw's say-so. She's at her desk, by the door.\""],
       pages: ["You step onto the pad. The ring begins to hum, then to sing, and the cold comes up through your boots. Somewhere behind you the technician counts down from five."],
       repeatPages: () => ["The ring hums. Whitechapel again."],
@@ -495,7 +498,7 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       range: 2.3,
       markerHeight: 2.6,
       turnToFace: places.shaw,
-      available: (s) => s.has("jump-home"),
+      available: (s) => s.has("jump-home") && !s.has("debrief"), // once done, the Paris briefing takes over at her desk
       pages: (s) => [
         "Dr. Shaw is on her feet before you reach the desk. \"Well? Sit down. No, don't. Tell me.\"",
         ({
@@ -553,7 +556,8 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       range: 2.2,
       markerHeight: 2.6,
       turnToFace: places.hayes,
-      available: (s) => s.has("jump-home"),
+      // After the Paris briefing (once you've heard this), his word about Paris takes over ("hayes-paris").
+      available: (s) => s.has("jump-home") && !(s.has("paris-briefing") && s.has("hayes-question")),
       pages: (s) => [
         "Hayes looks up from his book. \"You're back. And the record has moved again; three of my books disagree with each other this morning.\"",
         ...(s.has("debrief") ? [] : ["\"Go and see Shaw first, if you haven't. She'll want it from you before she hears it from me.\""]),

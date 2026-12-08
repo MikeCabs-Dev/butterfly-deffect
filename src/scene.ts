@@ -100,8 +100,17 @@ export function createScene(canvas: HTMLCanvasElement) {
   // Outdoors: an overcast dusk with a grey-brown fog that swallows the far end of the street,
   // and the sky the same colour as the fog so the two blend.
   // Indoors: no fog, and a warm light from above with dark floors and corners (cold = a cool, clean white, for 2048).
-  function setAtmosphere(outdoors: boolean, cold = false) {
-    if (outdoors) {
+  // warm = Paris, a spring evening in 1889: a low pink-gold sun, a light haze instead of London's fog.
+  function setAtmosphere(outdoors: boolean, cold = false, warm = false) {
+    sun.intensity = warm ? 0.62 : 0.32;
+    sun.diffuse = warm ? new Color3(1, 0.8, 0.62) : new Color3(0.72, 0.76, 0.86);
+    sun.direction = warm ? new Vector3(0.35, -0.55, -0.75) : new Vector3(-0.4, -1, 0.5);
+    if (outdoors && warm) {
+      ambient.diffuse = new Color3(0.95, 0.8, 0.74);
+      ambient.groundColor = new Color3(0.3, 0.24, 0.22);
+      scene.fogDensity = 0.011;
+      scene.fogColor = new Color3(0.78, 0.6, 0.55);
+    } else if (outdoors) {
       ambient.diffuse = new Color3(0.6, 0.63, 0.7);
       ambient.groundColor = new Color3(0.2, 0.18, 0.17);
       scene.fogDensity = 0.048;

@@ -7,6 +7,8 @@ import { clamp, turnTowards } from "./utils";
 import { buildFigure, makeContactShadow, blinkAt, type Rig } from "./figure";
 import { PLAYER_START_X, PLAYER_START_Z, PLAYER_START_FACING, PLAYER_RADIUS, WALK_SPEED, RUN_SPEED } from "./config";
 
+export type Outfit = "1888" | "chronos" | "1889";
+
 // The traveller is built like everyone else (figure.ts).
 // root = where the player is (moves and turns). visual = the visible body inside it, which bobs and leans.
 export function createPlayer(scene: Scene, materials: Materials) {
@@ -24,22 +26,31 @@ export function createPlayer(scene: Scene, materials: Materials) {
     name: "traveller", coat: new Color3(0.33, 0.35, 0.38), coatLength: "short", trousers: new Color3(0.17, 0.18, 0.2),
     shirt: new Color3(0.86, 0.88, 0.91), buttons: new Color3(0.55, 0.8, 1), ...face
   });
+  // Paris, spring 1889 (1.2): a lighter fawn coat, short, a pale waistcoat and a straw boater with the same gold scarf.
+  const paris = buildFigure(scene, {
+    name: "traveller", coat: new Color3(0.56, 0.48, 0.36), coatLength: "short", trousers: new Color3(0.3, 0.28, 0.25),
+    shirt: new Color3(0.9, 0.88, 0.82), hat: "boater", hatColour: new Color3(0.82, 0.7, 0.45),
+    scarf: materials.gold.diffuseColor, ...face
+  });
   period.mesh.parent = visual;
   uniform.mesh.parent = visual;
+  paris.mesh.parent = visual;
   uniform.mesh.setEnabled(false);
+  paris.mesh.setEnabled(false);
   visual.scaling.setAll(1.05);
   makeContactShadow(scene, 1.0).parent = root; // stays on the ground while the body bobs
   root.position.set(PLAYER_START_X, 0, PLAYER_START_Z);
   root.rotation.y = PLAYER_START_FACING;
-  // Both bodies move together, so changing clothes is just showing the other one.
-  const rig: Rig = { pose(p) { period.rig.pose(p); uniform.rig.pose(p); } };
-  let outfit: "1888" | "chronos" = "1888";
-  function setOutfit(which: "1888" | "chronos") {
+  // All the bodies move together, so changing clothes is just showing another one.
+  const rig: Rig = { pose(p) { period.rig.pose(p); uniform.rig.pose(p); paris.rig.pose(p); } };
+  let outfit: Outfit = "1888";
+  function setOutfit(which: Outfit) {
     outfit = which;
     period.mesh.setEnabled(which === "1888");
     uniform.mesh.setEnabled(which === "chronos");
+    paris.mesh.setEnabled(which === "1889");
   }
-  return { root, visual, rig, parts: [period.mesh, uniform.mesh], setOutfit, outfit: () => outfit };
+  return { root, visual, rig, parts: [period.mesh, uniform.mesh, paris.mesh], setOutfit, outfit: () => outfit };
 }
 
 // The traveller's movement, made in code: legs stride and knees bend, arms swing, the hips rise with each step,

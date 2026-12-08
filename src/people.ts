@@ -118,6 +118,38 @@ export const createHayes = (scene: Scene, m: Materials, x: number, z: number, fa
 export const createTechnician = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
   createPerson(scene, { name: "technician", coat: new Color3(0.12, 0.16, 0.25), coatLength: "short", trousers: new Color3(0.1, 0.12, 0.17), shirt: new Color3(0.55, 0.78, 0.95), buttons: new Color3(0.55, 0.8, 1), hair: GINGER, skin: FAIR_SKIN, size: 1.0, build: 0.92 }, x, z, facing);
 
+// ---- Paris, May 1889 (Prototype 1.2) ----
+const STRAW = new Color3(0.84, 0.72, 0.46);
+// Père Anselme, the lamplighter: a blue workman's smock, a cap, a white beard, old and a little bent.
+export const createLamplighter = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "lamplighter", coat: new Color3(0.2, 0.28, 0.46), coatLength: "long", trousers: new Color3(0.2, 0.18, 0.16), hat: "cap", hatColour: new Color3(0.16, 0.16, 0.2), beard: true, moustache: true, hair: new Color3(0.85, 0.83, 0.8), old: true, size: 0.94 }, x, z, facing);
+
+// Margot, a flower seller: a faded rose dress, a cream shawl and a tray of violets.
+export const createFlowerSeller = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "flower seller", coat: new Color3(0.55, 0.32, 0.34), coatLength: "dress", woman: true, shawl: new Color3(0.86, 0.8, 0.68), hairStyle: "bun", hair: new Color3(0.32, 0.2, 0.1), tray: new Color3(0.42, 0.3, 0.55), skin: FAIR_SKIN, size: 0.88, build: 0.9 }, x, z, facing);
+
+// Gaston, the Société's guard: a dark blue uniform coat with brass buttons, red trousers, a kepi and a soldier's moustache.
+export const createGuard = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "guard", coat: new Color3(0.12, 0.14, 0.26), coatLength: "long", trousers: new Color3(0.55, 0.12, 0.1), buttons: BRASS, hat: "kepi", hatColour: new Color3(0.12, 0.14, 0.26), moustache: true, hair: GREY_HAIR, old: true, size: 1.04, build: 1.08 }, x, z, facing);
+
+// Madame Fleury, who keeps the café: a plum dress with a bustle, a long white apron, black hair, stout.
+export const createCafeOwner = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "café owner", coat: new Color3(0.36, 0.18, 0.26), coatLength: "dress", woman: true, bustle: true, apron: new Color3(0.9, 0.88, 0.82), hairStyle: "bun", hair: BLACK_HAIR, skin: RUDDY_SKIN, size: 0.96, build: 1.12 }, x, z, facing);
+
+// Lucien Bréval, a journalist for Le Figaro: a light grey suit, a straw boater, a waxed moustache.
+export const createJournalist = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "journalist", coat: new Color3(0.58, 0.58, 0.56), coatLength: "short", trousers: new Color3(0.36, 0.36, 0.36), hat: "boater", hatColour: STRAW, moustache: true, hair: new Color3(0.2, 0.13, 0.08), skin: FAIR_SKIN, size: 1.02, build: 0.92 }, x, z, facing);
+
+// Jules Vautrin, Céleste's brother, a riveter on the tower: a blue work jacket, a cap, young and broad.
+export const createJules = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "jules", coat: new Color3(0.18, 0.3, 0.52), coatLength: "short", trousers: new Color3(0.28, 0.25, 0.2), scarf: new Color3(0.6, 0.15, 0.12), hat: "cap", hatColour: new Color3(0.22, 0.2, 0.18), hair: new Color3(0.25, 0.16, 0.09), size: 1.04, build: 1.06 }, x, z, facing);
+
+// A couple out for the evening, looking at the tower: she in a blue-grey dress with a bustle, he in a dark coat and boater.
+export const createStrollerLady = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "stroller lady", coat: new Color3(0.4, 0.46, 0.56), coatLength: "dress", woman: true, bustle: true, hairStyle: "bun", hair: new Color3(0.45, 0.3, 0.15), skin: FAIR_SKIN, size: 0.92 }, x, z, facing);
+export const createStrollerMan = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "stroller man", coat: new Color3(0.16, 0.16, 0.2), coatLength: "long", hat: "boater", hatColour: STRAW, moustache: true, size: 1.03 }, x, z, facing);
+
 // Someone walking slowly back and forth between two points (e.g. a constable on his rounds).
 // They stop and turn to you when you're close, and walk on when you leave.
 // obstacle = their collision circle, kept in step with them.

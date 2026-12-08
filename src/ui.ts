@@ -163,7 +163,8 @@ const missionKicker = chapterKicker.textContent ?? "";
 // Also used for the timeline wall at Chronos HQ: then it has the cold Chronos look, the five measures as bars
 // (value 0–100, 50 = where history stood; change = how far your decisions moved it) and a CLOSE button.
 export type CardBar = { name: string; value: number; change: number };
-export function showChapterCard(title: string, text: string, list: string[] = [], timeline?: { bars: CardBar[] }) {
+// kicker = the mission's name above the title (default: the first mission's, from index.html).
+export function showChapterCard(title: string, text: string, list: string[] = [], timeline?: { bars: CardBar[] }, kicker?: string) {
   el("chapter-title").textContent = title;
   el("chapter-text").textContent = text;
   const listBox = el("chapter-list");
@@ -190,7 +191,7 @@ export function showChapterCard(title: string, text: string, list: string[] = []
   }));
   el("chapter-bars").classList.toggle("hidden", bars.length === 0);
   chapterCard.classList.toggle("chronos", timeline !== undefined);
-  chapterKicker.textContent = timeline ? "CHRONOS · LONDON · 2048" : missionKicker;
+  chapterKicker.textContent = timeline ? "CHRONOS · LONDON · 2048" : kicker ?? missionKicker;
   el("chapter-continue").textContent = timeline ? "CLOSE" : "CONTINUE EXPLORING";
   chapterCard.classList.remove("hidden");
   document.body.classList.add("card-open"); // hides the hint and phone buttons behind it (see style.css)

@@ -10,7 +10,7 @@
 // does the bending (cheap, also on phones).
 import { Scene, Mesh, MeshBuilder, Vector3, Color3, Quaternion, StandardMaterial, VertexBuffer, VertexData, Skeleton, Bone, Matrix, DynamicTexture, Ray } from "@babylonjs/core";
 
-export type HatKind = "top" | "bowler" | "cap" | "helmet" | false;
+export type HatKind = "top" | "bowler" | "cap" | "helmet" | "boater" | "kepi" | false;
 export type FigureLook = {
   name: string;
   coat: Color3;                 // coat, jacket, waistcoat or bodice
@@ -29,6 +29,7 @@ export type FigureLook = {
   woman?: boolean;              // softer face, no lapels
   shawl?: Color3;
   apron?: Color3;
+  bustle?: boolean;             // a dress gathered up behind the hips (Paris, 1889)
   scarf?: Color3;
   buttons?: Color3;
   tray?: Color3;                // carries a tray in front (matches for sale)
@@ -491,6 +492,10 @@ export function buildFigure(scene: Scene, look: FigureLook) {
   if (dress) turned("hips", look.coat, [[0.16, 1.04], [0.2, 0.86], [0.27, 0.35], [0.31, 0.04], [0, 0.04]], 0.85, 28, swingWithLegs(0.9, 0.1, 0.5));
   else if (long) turned("hips", look.coat, [[0.175, 1.0], [0.205, 0.84], [0.25, 0.48], [0.23, 0.48]], 0.88, 28, swingWithLegs(0.92, 0.5, 0.6));
   else turned("hips", look.coat, [[0.165, 1.0], [0.19, 0.88], [0.198, 0.8], [0.185, 0.8]], 0.82, 20, swingWithLegs(0.95, 0.8, 0.3)); // jacket below the waist
+  if (dress && look.bustle) { // Paris, 1889: the dress gathered up behind the hips, and a fold falling from it
+    ball("hips", darker(look.coat, 0.92), 0, 0.9, -0.19, 0.36, 1.05, 0.8, 1.0, 12);
+    ball("hips", darker(look.coat, 0.85), 0, 0.68, -0.23, 0.3, 1.0, 1.1, 0.7, 10);
+  }
   // Pocket flaps
   if (!dress) for (const s of [-1, 1]) block("hips", darker(look.coat, 0.82), s * 0.1, 0.9, 0.152, 0.1, 0.035, 0.012, 0, s * 0.35);
   if (!dress && !look.woman) block("spine", darker(look.coat, 0.82), -0.1, 1.3, 0.125, 0.07, 0.02, 0.012, 0, -0.45); // breast pocket
@@ -740,6 +745,17 @@ export function buildFigure(scene: Scene, look: FigureLook) {
     for (let k = 0; k < 4; k++) block("head", metal, 0, H + 0.185, bz, 0.007, 0.042, 0.004, 0, 0, (k * Math.PI) / 4);
     ball("head", darker(metal, 0.8), 0, H + 0.185, bz + 0.002, 0.016, 1, 1, 0.3, 8);
     ball("head", metal, 0, H + 0.214, bz - 0.003, 0.016, 1, 0.6, 0.35, 6);
+  } else if (look.hat === "boater") {
+    // Straw boater (Paris, 1889): a flat crown and a wide flat brim, with a dark ribbon band. The straw has a fine weave.
+    const straw = (p: Vector3) => hc.scale(0.9 + 0.08 * Math.sin(angle(p) * 90) + 0.05 * Math.sin(p.y * 900));
+    hatShape(straw, [[0.094, 0.072], [0.165, 0.073], [0.167, 0.079], [0.102, 0.08], [0.101, 0.145], [0.097, 0.152], [0, 0.153]]);
+    hatShape(new Color3(0.08, 0.08, 0.12), [[0.1035, 0.082], [0.1035, 0.112], [0.102, 0.113]]); // ribbon
+  } else if (look.hat === "kepi") {
+    // A French guard's kepi: a stiff round cap, a little narrower at the top, a flat top, a band and a black peak.
+    hatShape(hc, [[0.096, 0.068], [0.1, 0.07], [0.098, 0.12], [0.091, 0.185], [0.087, 0.19], [0, 0.191]]);
+    hatShape(darker(hc, 0.5), [[0.1005, 0.07], [0.1, 0.098], [0.0985, 0.099]]); // band
+    ball("head", new Color3(0.05, 0.05, 0.05), 0, H + 0.068, 0.092, 0.17, 1, 0.07, 0.5, 14, 0.25); // peak
+    ball("head", new Color3(0.7, 0.55, 0.25), 0, H + 0.115, 0.1 * FIT, 0.022, 1, 1, 0.3, 8); // badge
   }
 
   // ---- Join everything into one mesh, and build the skeleton ----
