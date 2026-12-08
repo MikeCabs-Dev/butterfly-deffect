@@ -28,30 +28,33 @@ import type { Area } from "./areas";
 import { buildStreet } from "./world";
 import { buildGazetteOffice, buildLodgingHouse, buildRedLion, buildLanternAndOar, buildHouseKitchen, buildTopRoom } from "./interior";
 import { buildWharf } from "./wharf";
+import { buildChronosHQ } from "./chronos";
 import { createWatcherRounds, walkTowards, type WatcherSight } from "./watcher";
 import { createPlayer, createPlayerAnimator, movePlayer, keepPlayerInArea } from "./player";
 import {
   createResident, createClerk, createLandlady, createHale, createBarman, createDocker, createGossip, animateIdlePerson,
   createCostermonger, createConstable, createMatchGirl, createSailor, createPatrol,
-  createRiverLandlady, createLighterman, createWaterman, createMudlark, createWatcher, createAda
+  createRiverLandlady, createLighterman, createWaterman, createMudlark, createWatcher, createAda,
+  createShaw, createHayes, createTechnician
 } from "./people";
 import { createThirdPersonCamera } from "./camera";
 import { createControls } from "./controls";
 import { createInteractions } from "./interactions";
 import type { Obstacle } from "./areas";
-import { FRONT_X } from "./config";
+import { FRONT_X, PLAYER_START_X, PLAYER_START_Z, PLAYER_START_FACING } from "./config";
 import {
   createWhitechapelInteractables, MISSION_TITLE, OBJECTIVES, CHAPTER_END, CHAPTER_END_TITLE, CHAPTER_END_TEXT, chapterComplete,
   haleAtRiver, CHAPTER_TWO_END, CHAPTER_TWO_END_TITLE, chapterTwoComplete, chapterTwoEndText,
-  haleDistracting, SEEN_DECISIONS, hasWayIn, MISSION_END, MISSION_END_TITLE, missionComplete, missionEndText, missionDecisions
+  haleDistracting, SEEN_DECISIONS, hasWayIn, MISSION_END, MISSION_END_TITLE, missionComplete, missionEndText, missionDecisions, CHRONOS_START
 } from "./story";
+import { timelineOf } from "./timeline";
 import { createJournal } from "./journal";
 import { createStatsDisplay } from "./stats";
 import { setupFullscreenButton } from "./fullscreen";
 import { loadSave, writeSave, clearSave } from "./save";
 import { createSound } from "./sound";
 import {
-  hideLoading, onObjectiveClick, fadeScreen, setLocation, showNotice, onNewGame, showChapterCard, hideChapterCard, onChapterCardClose
+  hideLoading, onObjectiveClick, fadeScreen, flashScreen, setLocation, showNotice, onNewGame, showChapterCard, hideChapterCard, onChapterCardClose
 } from "./ui";
 
 const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement;
@@ -65,7 +68,8 @@ const wharf = buildWharf(scene, materials);
 const lantern = buildLanternAndOar(scene, materials);
 const kitchen = buildHouseKitchen(scene, materials); // the house on Commercial Street (chapter three)
 const topRoom = buildTopRoom(scene, materials);     // ...and the room at the top, where THE LEGACY meet
-const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area, wharf.area, lantern.area, kitchen.area, topRoom.area];
+const hq = buildChronosHQ(scene, materials);         // Chronos HQ, London, 2048: the player's hub (Prototype 1.0)
+const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area, wharf.area, lantern.area, kitchen.area, topRoom.area, hq.area];
 const player = createPlayer(scene, materials);
 const animatePlayer = createPlayerAnimator(player.rig);
 
@@ -136,7 +140,13 @@ observer.root.setEnabled(false);
 const observerObstacle: Obstacle = { x: observerSpot.x, z: observerSpot.z, r: 0.4 };
 const riverHaleObstacle: Obstacle = { x: wharf.haleWatchSpot.x, z: wharf.haleWatchSpot.z, r: 0.4 };
 let haleRoute: { x: number; z: number }[] | null = null; // where Hale still has to walk, once he's gone to distract the watcher
-const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable, riverLandlady, lighterman, waterman, mudlark, watcher, riverHale, ada, adaStreet, observer];
+// Chronos HQ, 2048: Dr. Shaw behind her desk, Professor Hayes by his reading table, a technician at the jump desk.
+const shaw = createShaw(scene, materials, hq.shawSpot.x, hq.shawSpot.z, Math.PI);
+const hayes = createHayes(scene, materials, hq.hayesSpot.x, hq.hayesSpot.z, -Math.PI / 2 - 0.4);
+const technician = createTechnician(scene, materials, hq.techSpot.x, hq.techSpot.z, -0.35);
+hq.area.nodes.push(shaw.root, hayes.root, technician.root);
+for (const person of [shaw, hayes, technician]) hq.area.obstacles.push({ x: person.root.position.x, z: person.root.position.z, r: 0.4 });
+const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable, riverLandlady, lighterman, waterman, mudlark, watcher, riverHale, ada, adaStreet, observer, shaw, hayes, technician];
 // Each person belongs to a place and is only drawn while you're there. (Hale is handled by refreshStoryWorld.)
 street.area.nodes.push(resident.root, costermonger.root, sailor.root, nell.root, constable.root);
 office.area.nodes.push(clerk.root);
@@ -161,7 +171,8 @@ function applyArea(area: Area) {
   sound.setOutdoors(area.sun, area === redLion.area || area === lantern.area, area === wharf.area);
   lights.ambient.intensity = area.ambient;
   lights.sun.setEnabled(area.sun);
-  setAtmosphere(area.sun); // fog and cold sky outdoors, warm light and no fog indoors
+  player.setOutfit(area === hq.area ? "chronos" : "1888"); // the Chronos uniform at HQ, period clothes in 1888
+  setAtmosphere(area.sun, area.cold); // fog and cold sky outdoors, warm light and no fog indoors (cool white at HQ)
   setLocation(area.location);
 }
 // Fade to black, move the player to the other side of the door, fade back in.
@@ -209,6 +220,40 @@ const goDownToKitchen = () => travel(kitchen.area, kitchen.fromUpstairs, kitchen
 // Straight after deciding the book's fate you go down the stairs (behind the MISSION COMPLETE card); not on later visits.
 let leavingWithBook = false;
 const afterBookFate = () => { if (leavingWithBook) { leavingWithBook = false; goDownToKitchen(); } };
+
+// A jump through time: the Chronos lights glow brighter and brighter, a hum rises, the screen fills with white
+// light, and it clears somewhere else (the clothes change with the place). Used both ways.
+async function jump(area: Area, x: number, z: number, facing: number, kicker: string, note: string) {
+  if (travelling) return;
+  travelling = true;
+  sound.jump();
+  const glow = materials.glow.emissiveColor;
+  const normalGlow = glow.clone();
+  const startTime = performance.now();
+  const brighten = scene.onBeforeRenderObservable.add(() => {
+    const k = Math.min(1, (performance.now() - startTime) / 1500);
+    glow.copyFrom(normalGlow.scale(1 + 2 * k)); // the ring (and every Chronos light) swells as it fires
+  });
+  await flashScreen(true);
+  scene.onBeforeRenderObservable.remove(brighten);
+  glow.copyFrom(normalGlow);
+  applyArea(area);
+  player.root.position.set(x, area.floorHeight(x, z), z);
+  player.root.rotation.y = facing;
+  camera.snapTo(facing);
+  await new Promise(resolve => window.setTimeout(resolve, 400));
+  await flashScreen(false);
+  travelling = false;
+  saveGame();
+  showNotice(kicker, note);
+}
+// To 1888 through the ring: you arrive at the top of the street, facing down it.
+const jumpTo1888 = () => jump(street.area, PLAYER_START_X, PLAYER_START_Z, PLAYER_START_FACING,
+  "WHITECHAPEL · 1888", "Fog, horses, coal smoke. The ring is a hundred and sixty years away.");
+// Home from where you arrived: you step out of the ring at HQ, facing down the hall.
+const arrivalSpot = new Vector3(PLAYER_START_X, 0, PLAYER_START_Z);
+const jumpHome = () => jump(hq.area, hq.fromRing.x, hq.fromRing.z, hq.fromRingFacing,
+  "CHRONOS · 2048", "Clean air, white light, the hum of the ring dying away. Home.");
 
 // People who are only there in some versions of the story. Hale is in his room only if you were honest with Pike.
 function refreshStoryWorld() {
@@ -261,6 +306,8 @@ function refreshStoryWorld() {
   const observerIndex = topObstacles.indexOf(observerObstacle);
   if (observerHere && observerIndex < 0) topObstacles.push(observerObstacle);
   if (!observerHere && observerIndex >= 0) topObstacles.splice(observerIndex, 1);
+  // The five bars on the timeline wall at HQ follow your decisions.
+  hq.setMeasures(timelineOf({ choice: journal.choiceOf, has: journal.hasFinished }).measures.map(m => m.value));
 }
 
 // The closing card for each chapter, shown once.
@@ -290,6 +337,12 @@ function closeChapterCard() {
   hideChapterCard();
 }
 onChapterCardClose(closeChapterCard);
+// The timeline wall at HQ: the same card, in the Chronos look, with what the records say now and the five measures.
+function showTimeline() {
+  const timeline = timelineOf({ choice: journal.choiceOf, has: journal.hasFinished });
+  chapterCardOpen = true;
+  showChapterCard("THE TIMELINE · 1888 → 2048", timeline.intro, timeline.records, { bars: timeline.measures });
+}
 
 // ---- Saving ----
 // Progress is saved in this browser whenever something is recorded in the journal, after going through a
@@ -364,6 +417,15 @@ const interactables = createWhitechapelInteractables({
   afterBookFate,
   theBook: topRoom.bookSpot,
   observer: observer.root,
+  shaw: shaw.root,
+  hayes: hayes.root,
+  technician: technician.root,
+  ringSpot: hq.ringSpot,
+  jumpTo1888,
+  arrivalSpot,
+  jumpHome,
+  timelineSpot: hq.timelineSpot,
+  showTimeline,
   enterLantern,
   leaveLantern,
   riverLandlady: riverLandlady.root,
@@ -420,9 +482,17 @@ const stats = createStatsDisplay(engine, scene);
 setupFullscreenButton();
 onNewGame(newGame);
 
-// Start where you left off, or at the beginning of the street.
+// Start where you left off, or (a new game) at Chronos HQ in 2048, in front of the ring, facing down the hall
+// towards Dr. Shaw. The CHRONOS_START marker turns on the HQ objectives (older saves don't have it).
 const savedArea = allAreas.find(a => a.name === saved?.area);
-if (saved && savedArea) {
+if (!saved) {
+  journal.recordFinished(CHRONOS_START);
+  applyArea(hq.area);
+  player.root.position.set(hq.fromRing.x, 0, hq.fromRing.z);
+  player.root.rotation.y = hq.fromRingFacing;
+  camera.snapTo(hq.fromRingFacing);
+  saveGame();
+} else if (savedArea) {
   applyArea(savedArea);
   player.root.position.set(saved.x, 0, saved.z);
   keepPlayerInArea(player.root, savedArea); // never start inside a wall, even if the room changed since

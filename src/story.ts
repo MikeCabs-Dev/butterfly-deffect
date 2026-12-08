@@ -18,7 +18,23 @@ export type Objective = { text: string | ((p: Progress) => string); isComplete: 
 const STREET_LOCALS = ["resident", "costermonger", "sailor", "constable", "nell-chat"];
 const LOCALS_NEEDED = 2;
 const localsTalkedTo = (p: Progress) => STREET_LOCALS.filter(id => p.finished.has(id)).length;
+// Games started from 1.0 on begin at Chronos HQ in 2048; this marker is recorded when a new game starts there.
+// Saves from before 1.0 don't have it, so they skip the HQ objectives and carry on in 1888 as before.
+export const CHRONOS_START = "chronos-start";
+const startedAtHQ = (p: Progress) => p.finished.has(CHRONOS_START);
 export const OBJECTIVES: Objective[] = [
+  // ---- Prologue: Chronos HQ, London, 2048 ----
+  {
+    text: "Report to Dr. Shaw. Her desk is at the east end of the hall, by the door.",
+    isComplete: (p) => !startedAtHQ(p) || p.finished.has("shaw-briefing")
+  },
+  {
+    text: (p) => p.finished.has("hayes-warning")
+      ? "Step into the ring at the west end of the hall. Whitechapel, 1888."
+      : "Step into the ring at the west end of the hall. Whitechapel, 1888. (Professor Hayes, in the archive, might have a word for you first.)",
+    isComplete: (p) => !startedAtHQ(p) || p.finished.has("jump-1888")
+  },
+  // ---- Chapter one: the missing witness ----
   {
     text: (p) => `Ask the locals about the stranger asking after the disappeared (${Math.min(localsTalkedTo(p), LOCALS_NEEDED)} of ${LOCALS_NEEDED}).`,
     isComplete: (p) => localsTalkedTo(p) >= LOCALS_NEEDED || p.finished.has("plaque") || p.finished.has("editor-note") || p.finished.has("clerk")
@@ -95,9 +111,16 @@ export const OBJECTIVES: Objective[] = [
       : "Footsteps on the back stairs! Decide what to do with the book, quickly.",
     isComplete: (p) => p.finished.has("book-fate")
   },
+  // ---- Home: back to Chronos HQ, and the debrief ----
+  {
+    text: "The mission is over. Go back to where you arrived, at the top of the street, and signal Chronos to bring you home.",
+    isComplete: (p) => p.finished.has("jump-home")
+  },
+  { text: "Report to Dr. Shaw at her desk.", isComplete: (p) => p.finished.has("debrief") },
+  { text: "Professor Hayes is waiting for you in the archive.", isComplete: (p) => p.finished.has("hayes-question") },
   {
     // The first mission is over: the last objective, never completed.
-    text: "The Missing Witness is over. Walk Whitechapel as long as you like; your decisions are in the journal.",
+    text: "The Missing Witness is over. See what changed on the timeline wall. The ring can take you back to Whitechapel whenever you like.",
     isComplete: () => false
   }
 ];
@@ -325,6 +348,16 @@ export type StoryPlaces = {
   afterBookFate: () => void; // after the last choice: you go down the stairs (only straight after choosing)
   theBook: Vector3;          // stand here, at the foot of the table, to read the book of names
   observer: TransformNode;   // THE LEGACY's man, waiting at the head of the table (only if he saw you at the barge)
+  // Chronos HQ, 2048: the people there, and the ring.
+  shaw: TransformNode;       // Dr. Shaw, behind her desk
+  hayes: TransformNode;      // Professor Hayes, in the archive
+  technician: TransformNode; // at the jump desk
+  ringSpot: Vector3;         // the middle of the ring's pad
+  jumpTo1888: () => void;    // the jump: the ring, the flash, and the street in 1888
+  arrivalSpot: Vector3;      // in 1888, where you arrive (and where you signal to go home)
+  jumpHome: () => void;      // the jump back: the flash, and the ring at HQ
+  timelineSpot: Vector3;     // in front of the timeline wall at HQ
+  showTimeline: () => void;  // opens the timeline card (what the records say now, and the five measures)
   watcherSight: () => WatcherSight; // can THE LEGACY's man see the Mary Ellen right now? (asked when you knock)
   pipDistraction: () => void;       // Pip makes a racket: the watcher looks the other way for a while
 };
@@ -332,6 +365,185 @@ export type StoryPlaces = {
 // Everyone and everything you can interact with. To add a new person or clue, add one entry to this list.
 export function createWhitechapelInteractables(places: StoryPlaces): Interactable[] {
   return [
+    // ---- Chronos HQ, 2048 ----
+    {
+      id: "shaw-briefing",
+      speaker: "CHRONOS · DR. SHAW, DIRECTOR",
+      prompt: "REPORT TO DR. SHAW",
+      position: places.shaw.position,
+      range: 2.3,
+      markerHeight: 2.6,
+      turnToFace: places.shaw,
+      pages: [
+        "Dr. Shaw doesn't look up from the glass tablet on her desk. \"You're late. Don't sit; you won't be here long.\"",
+        "\"Whitechapel, London. Autumn 1888. For a week now our record of it has been moving. People who disappeared that autumn are disappearing a second time: out of the registers, the papers, the census. As if someone were tidying them away.\"",
+        "\"Somebody was asking about those people at the time. A stranger, going up and down the street with questions. Find out who he was and what he found. If there's a witness, find the witness before whoever is doing the tidying does.\"",
+        "\"The rules haven't changed. Their clothes, their manners, and change as little as you can. Every choice you make there ends up on that wall.\" She nods past you at the timeline screen.",
+        "\"Wardrobe has left your 1888 things at the ring. Go when you're ready, and bring me back the truth.\""
+      ],
+      repeatPages: () => ["\"Still here? The ring is at the other end of the hall. Whitechapel has waited a hundred and sixty years; I'd rather it didn't wait for you.\""],
+      available: (s) => !s.has("jump-home"), // after the mission, the debrief takes over at her desk
+      clue: "Chronos briefing: people who disappeared in Whitechapel in the autumn of 1888 are vanishing from the record. A stranger was asking about them at the time. Find him, and any witness, before whoever is tidying them away.",
+      done: false
+    },
+    {
+      id: "hayes-warning",
+      speaker: "CHRONOS · PROFESSOR HAYES, ARCHIVIST",
+      prompt: "TALK TO PROFESSOR HAYES",
+      position: places.hayes.position,
+      range: 2.2,
+      markerHeight: 2.6,
+      turnToFace: places.hayes,
+      pages: [
+        "Professor Hayes closes a book older than both of you. \"Whitechapel. Shaw told me. I was a boy when I first read about that autumn, and I've been reading about it ever since.\"",
+        "\"Something you won't find in the briefing. The people there aren't records. The match girl, the landlady, the man behind the bar: they'll remember what you say to them, and what you do.\"",
+        "\"The truth opens doors slowly. A lie opens them quickly, and they close behind you. Neither is free.\"",
+        "He smiles. \"A butterfly, they say, can start a storm on the other side of the world. Mind where you put your feet.\""
+      ],
+      repeatPages: () => ["\"Go on. I'll be here when you come back. I always am.\""],
+      available: (s) => !s.has("jump-home"), // after the mission, his question takes over
+      clue: "Professor Hayes: the people of 1888 will remember what you say. The truth opens doors slowly; a lie opens them quickly, and they close behind you.",
+      done: false
+    },
+    {
+      id: "technician",
+      speaker: "CHRONOS · JUMP TECHNICIAN",
+      prompt: "TALK TO THE TECHNICIAN",
+      position: places.technician.position,
+      range: 2.0,
+      markerHeight: 2.5,
+      turnToFace: places.technician,
+      pages: [
+        "\"Coordinates are set: a quiet corner of Whitechapel Road, after dark. Nobody looks up in that fog.\"",
+        "\"Stand in the middle of the ring. You'll feel the cold first, then nothing at all. Then horses.\""
+      ],
+      repeatPages: () => ["\"The ring's warm whenever you are.\""],
+      done: false
+    },
+    {
+      id: "jump-1888",
+      speaker: "CHRONOS · THE RING",
+      prompt: "STEP INTO THE RING",
+      position: places.ringSpot,
+      range: 1.4,
+      markerHeight: 1.6,
+      ready: (s) => s.has("shaw-briefing") || s.has("jump-home"), // (older saves come home without a briefing)
+      notReadyPages: ["The technician looks up from the desk. \"Not without Dr. Shaw's say-so. She's at her desk, by the door.\""],
+      pages: ["You step onto the pad. The ring begins to hum, then to sing, and the cold comes up through your boots. Somewhere behind you the technician counts down from five."],
+      repeatPages: () => ["The ring hums. Whitechapel again."],
+      action: places.jumpTo1888,
+      done: false
+    },
+    {
+      // The debrief: Shaw reacts to what you did (Ada, whether you were seen, the book), then the 2048 page.
+      id: "debrief",
+      speaker: "CHRONOS · DR. SHAW, DIRECTOR",
+      prompt: "REPORT TO DR. SHAW",
+      position: places.shaw.position,
+      range: 2.3,
+      markerHeight: 2.6,
+      turnToFace: places.shaw,
+      available: (s) => s.has("jump-home"),
+      pages: (s) => [
+        "Dr. Shaw is on her feet before you reach the desk. \"Well? Sit down. No, don't. Tell me.\"",
+        ({
+          nell: "You tell her about Ada, and Nell's lamp. \"With the match girl. Among her own.\" She turns it over. \"Small. Quiet. The record barely noticed. That's how it should be done.\"",
+          hale: "You tell her about Ada, and the boat to Gravesend. \"Down the river with a policeman who left the force.\" Her mouth tightens. \"Gravesend has records too. We'll be watching them.\"",
+          police: "You tell her about Ada, and Leman Street. \"The police. In 1888.\" She nearly laughs. \"Well. Their ledgers have just become very interesting.\""
+        } as Record<string, string>)[s.choice("ada") ?? ""] ?? "You tell her about Ada Finch. She listens without a word.",
+        watcherSawYou(s)
+          ? "\"And you were seen.\" It isn't a question. \"By one of them, at the barge. Then they know your face, and they're patient people.\""
+          : "\"And nobody saw you go to her. Good.\" For the first time she sits down. \"Good.\"",
+        ({
+          take: "\"You took the book.\" She taps the desk. \"Then somewhere in 1888 there's proof, and somebody hunting for it. Books like that have a way of ending up in archives.\" She glances towards Hayes's shelves.",
+          tear: "\"You tore out the names still to come.\" She is quiet a moment, reading her tablet. \"Rose Marlow. Esther Lane. They're in the 1901 census now, both grown up. Two lines that weren't there this morning.\"",
+          burn: "\"Burned.\" She nods slowly. \"Clean. Nobody will use it again. Nobody will learn anything from it either.\""
+        } as Record<string, string>)[s.choice("book-fate") ?? ""] ?? "\"And the book?\" You tell her.",
+        "\"Anything else? Anything at all in that book?\" You tell her about the last page. \"1st January 2048.\" The circle and the line.",
+        "Shaw goes very still. For a long moment she says nothing. Then she reaches over and switches off the tablet on her desk.",
+        {
+          question: "\"Leave that page out of your report,\" she says quietly. \"Please. Not for my sake. Until I know who else would read it.\"",
+          options: [
+            {
+              label: "Leave it out, as she asks.",
+              id: "hide",
+              replies: [
+                "You nod. She lets out a breath you hadn't noticed she was holding.",
+                "\"Thank you. This stays between the two of us. For now.\" She switches the tablet back on, and she's the director again. \"Good work. Go and see Hayes; he's been pacing all morning.\""
+              ],
+              clue: "Dr. Shaw asked you to leave the 2048 page out of your report, and you agreed. She didn't say why.",
+              decision: "You left the 2048 page out of your report, as Dr. Shaw asked."
+            },
+            {
+              label: "Put it in the report. Chronos should know.",
+              id: "report",
+              replies: [
+                "\"Then put it in.\" Her voice is level, but her hand is flat on the desk, pressing down.",
+                "\"I hope you never find out why I asked.\" She switches the tablet back on. \"Go and see Hayes. He's been pacing all morning.\""
+              ],
+              clue: "Dr. Shaw asked you to leave the 2048 page out of your report. You put it in anyway.",
+              decision: "You reported the 2048 page, against Dr. Shaw's wish."
+            }
+          ]
+        }
+      ],
+      repeatPages: (s) => [s.choice("debrief") === "report"
+        ? "\"Your report's filed.\" She doesn't look up. \"All of it.\""
+        : "\"Rest. There'll be another jump soon enough.\" She doesn't mention the page. Neither do you."],
+      done: false
+    },
+    {
+      // Hayes's question, after the mission: the uncomfortable one the whole game is built on.
+      id: "hayes-question",
+      speaker: "CHRONOS · PROFESSOR HAYES, ARCHIVIST",
+      prompt: "TALK TO PROFESSOR HAYES",
+      position: places.hayes.position,
+      range: 2.2,
+      markerHeight: 2.6,
+      turnToFace: places.hayes,
+      available: (s) => s.has("jump-home"),
+      pages: (s) => [
+        "Hayes looks up from his book. \"You're back. And the record has moved again; three of my books disagree with each other this morning.\"",
+        ...(s.has("debrief") ? [] : ["\"Go and see Shaw first, if you haven't. She'll want it from you before she hears it from me.\""]),
+        "\"May I ask you something nobody else here will? Those girls in the book. You saved some of them, or you tried to.\"",
+        "\"Who decided they should be saved? You? Shaw? Or somebody who wrote a date on the last page of a book, a hundred and sixty years ago?\"",
+        "He opens the old book in front of him again. \"I don't know the answer. I'd only like somebody in this building to be asking.\""
+      ],
+      repeatPages: () => ["\"Still thinking about it? Good. Keep thinking.\""],
+      clue: "Professor Hayes: if you saved those girls, who decided they should be saved?",
+      done: false
+    },
+    {
+      // The timeline wall: always there at HQ. Touching it opens the card (see timeline.ts).
+      id: "timeline",
+      speaker: "CHRONOS · THE TIMELINE",
+      prompt: "READ THE TIMELINE",
+      position: places.timelineSpot,
+      range: 1.8,
+      markerHeight: 2.0,
+      pages: (s) => [s.has("book-fate")
+        ? "You touch the wall. The line from 1888 to 2048 lights up, and the records rearrange themselves around what you did."
+        : "You touch the wall. One line, from 1888 to 2048. Nothing on it has changed yet."],
+      repeatPages: () => ["The timeline wall lights up at your touch."],
+      action: places.showTimeline,
+      done: false
+    },
+    {
+      // In 1888, after the mission: back to where you arrived, and Chronos brings you home.
+      id: "jump-home",
+      speaker: "WHITECHAPEL · WHERE YOU ARRIVED",
+      prompt: "SIGNAL CHRONOS",
+      position: places.arrivalSpot,
+      range: 1.4,
+      markerHeight: 1.6,
+      available: (s) => s.has("book-fate"),
+      pages: ["You stand on the stones where you arrived and press the stud inside your cuff. The fog around you turns cold, then bright."],
+      repeatPages: () => ["You press the stud inside your cuff. The fog turns cold, then bright."],
+      action: places.jumpHome,
+      done: false
+    },
+
+    // ---- Whitechapel, 1888 ----
     {
       id: "resident",
       speaker: "WHITECHAPEL · LOCAL RESIDENT",

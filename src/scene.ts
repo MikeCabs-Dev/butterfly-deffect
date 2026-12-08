@@ -20,6 +20,15 @@ function createMaterials(scene: Scene) {
 function createPlainMaterials(mat: (name: string, color: Color3, roughness?: number) => StandardMaterial) {
   const lamp = mat("lamp glass", new Color3(0.95, 0.68, 0.31));
   lamp.emissiveColor = new Color3(0.95, 0.66, 0.3); // gas lamps and candles glow by themselves
+  // Chronos HQ, 2048: cold light panels and screens that glow by themselves too.
+  const glow = mat("chronos glow", new Color3(0.55, 0.8, 1));
+  glow.emissiveColor = new Color3(0.5, 0.78, 1);
+  const nightGlass = mat("night glass", new Color3(0.03, 0.05, 0.09));
+  nightGlass.emissiveColor = new Color3(0.03, 0.06, 0.12); // the night sky over 2048 London, through the window
+  const screen = mat("screen", new Color3(0.04, 0.06, 0.08));
+  screen.emissiveColor = new Color3(0.03, 0.07, 0.1);
+  const hqFloor = mat("chronos floor", new Color3(0.15, 0.17, 0.2), 0.5);
+  hqFloor.specularColor = new Color3(0.25, 0.27, 0.3); // polished: catches the light panels
   return {
     road: mat("wet cobblestone", new Color3(0.22, 0.25, 0.29)),
     pavement: mat("pavement", new Color3(0.38, 0.37, 0.34)),
@@ -61,7 +70,12 @@ function createPlainMaterials(mat: (name: string, color: Color3, roughness?: num
     brownShawl: mat("brown shawl", new Color3(0.36, 0.27, 0.2)),
     peaCoat: mat("navy pea coat", new Color3(0.13, 0.16, 0.24)),
     greyHair: mat("grey hair", new Color3(0.62, 0.6, 0.56)),
-    apple: mat("apples", new Color3(0.55, 0.12, 0.08))
+    apple: mat("apples", new Color3(0.55, 0.12, 0.08)),
+    // Chronos HQ, 2048
+    hqPanel: mat("chronos panel", new Color3(0.72, 0.75, 0.79)),
+    hqCeiling: mat("chronos ceiling", new Color3(0.5, 0.53, 0.57)),
+    steel: mat("brushed steel", new Color3(0.4, 0.43, 0.48), 0.5),
+    hqFloor, glow, nightGlass, screen
   };
 }
 export type Materials = ReturnType<typeof createMaterials>;
@@ -85,13 +99,17 @@ export function createScene(canvas: HTMLCanvasElement) {
 
   // Outdoors: an overcast dusk with a grey-brown fog that swallows the far end of the street,
   // and the sky the same colour as the fog so the two blend.
-  // Indoors: no fog, and a warm light from above with dark floors and corners.
-  function setAtmosphere(outdoors: boolean) {
+  // Indoors: no fog, and a warm light from above with dark floors and corners (cold = a cool, clean white, for 2048).
+  function setAtmosphere(outdoors: boolean, cold = false) {
     if (outdoors) {
       ambient.diffuse = new Color3(0.6, 0.63, 0.7);
       ambient.groundColor = new Color3(0.2, 0.18, 0.17);
       scene.fogDensity = 0.048;
       scene.fogColor = new Color3(0.2, 0.2, 0.21);
+    } else if (cold) {
+      ambient.diffuse = new Color3(0.78, 0.86, 0.95);
+      ambient.groundColor = new Color3(0.1, 0.12, 0.15);
+      scene.fogDensity = 0;
     } else {
       ambient.diffuse = new Color3(0.9, 0.76, 0.6);
       ambient.groundColor = new Color3(0.12, 0.1, 0.09);

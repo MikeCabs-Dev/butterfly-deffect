@@ -13,18 +13,33 @@ export function createPlayer(scene: Scene, materials: Materials) {
   const root = new TransformNode("player", scene);
   const visual = new TransformNode("player visual", scene);
   visual.parent = root;
-  // The traveller: a long dark coat, a top hat and a gold scarf (the scarf shows which way they face).
-  const { mesh, rig } = buildFigure(scene, {
+  // Two outfits, the same person. In 1888: a long dark coat, a top hat and a gold scarf (the scarf shows which way
+  // they face). At Chronos HQ in 2048: the grey Chronos uniform, no hat.
+  const face = { hair: new Color3(0.12, 0.09, 0.07), eyes: new Color3(0.25, 0.35, 0.45) };
+  const period = buildFigure(scene, {
     name: "traveller", coat: materials.coat.diffuseColor, coatLength: "long", hat: "top",
-    hatColour: materials.hat.diffuseColor, scarf: materials.gold.diffuseColor, hair: new Color3(0.12, 0.09, 0.07),
-    eyes: new Color3(0.25, 0.35, 0.45)
+    hatColour: materials.hat.diffuseColor, scarf: materials.gold.diffuseColor, ...face
   });
-  mesh.parent = visual;
+  const uniform = buildFigure(scene, {
+    name: "traveller", coat: new Color3(0.33, 0.35, 0.38), coatLength: "short", trousers: new Color3(0.17, 0.18, 0.2),
+    shirt: new Color3(0.86, 0.88, 0.91), buttons: new Color3(0.55, 0.8, 1), ...face
+  });
+  period.mesh.parent = visual;
+  uniform.mesh.parent = visual;
+  uniform.mesh.setEnabled(false);
   visual.scaling.setAll(1.05);
   makeContactShadow(scene, 1.0).parent = root; // stays on the ground while the body bobs
   root.position.set(PLAYER_START_X, 0, PLAYER_START_Z);
   root.rotation.y = PLAYER_START_FACING;
-  return { root, visual, rig, parts: [mesh] };
+  // Both bodies move together, so changing clothes is just showing the other one.
+  const rig: Rig = { pose(p) { period.rig.pose(p); uniform.rig.pose(p); } };
+  let outfit: "1888" | "chronos" = "1888";
+  function setOutfit(which: "1888" | "chronos") {
+    outfit = which;
+    period.mesh.setEnabled(which === "1888");
+    uniform.mesh.setEnabled(which === "chronos");
+  }
+  return { root, visual, rig, parts: [period.mesh, uniform.mesh], setOutfit, outfit: () => outfit };
 }
 
 // The traveller's movement, made in code: legs stride and knees bend, arms swing, the hips rise with each step,

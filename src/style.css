@@ -42,6 +42,25 @@ html, body, #game-root { margin: 0; width: 100%; height: 100%; height: 100dvh; o
 #chapter-text { font-family: Georgia, serif; font-size: 15px; line-height: 1.55; color: #ddd3c4; }
 #chapter-list { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(198,155,88,.35); font-family: Georgia, serif; font-size: 13px; line-height: 1.5; color: #c9b796; }
 #chapter-card { max-height: calc(100% - 24px); overflow-y: auto; }
+/* The timeline wall at Chronos HQ: the same card, in cold white and blue, with the five measures as bars. */
+#chapter-card.chronos { width: min(780px, calc(100% - 32px)); text-align: left; background: rgba(10,16,24,.96); border-color: rgba(130,200,255,.75);
+  display: grid; grid-template-columns: 1.5fr 1fr; column-gap: 22px; align-items: start; }
+/* Two columns: the records on the left, the five measures on the right; the rest across the whole card. */
+#chapter-card.chronos > * { grid-column: 1 / -1; }
+#chapter-card.chronos > #chapter-list { grid-column: 1; }
+#chapter-card.chronos > #chapter-bars { grid-column: 2; margin-top: 14px; }
+#chapter-card.chronos #chapter-title { color: #bfe3ff; font-family: system-ui, sans-serif; font-weight: 800; font-size: 18px; text-align: center; }
+#chapter-card.chronos #chapter-text { color: #cfdbe6; font-family: system-ui, sans-serif; font-size: 13px; }
+#chapter-card.chronos #chapter-list { color: #e3ecf4; font-family: system-ui, sans-serif; border-top-color: rgba(130,200,255,.3); }
+#chapter-card.chronos #chapter-list li { margin-bottom: 6px; padding-left: 12px; border-left: 2px solid rgba(130,200,255,.6); }
+#chapter-card.chronos #chapter-continue { background: #7fc4f5; display: block; margin-left: auto; margin-right: auto; }
+#chapter-bars { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(130,200,255,.3); }
+.bar-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; margin: 6px 0 10px; font-family: system-ui, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: .08em; color: #9fc4e0; }
+.bar-name { width: 100%; margin-bottom: 3px; } /* the name on its own line, the bar and the change under it */
+.bar-track { position: relative; flex: 1; height: 8px; background: rgba(130,200,255,.12); border-radius: 4px; overflow: hidden; }
+.bar-track::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.5); } /* where history stood */
+.bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #4e9fd8, #bfe3ff); border-radius: 4px; }
+.bar-change { width: 26px; flex: none; text-align: right; color: #e3ecf4; }
 #chapter-continue { margin-top: 20px; background: #b48a50; color: #17191d; border: 0; padding: 10px 18px; border-radius: 4px; font-weight: 800; letter-spacing: .1em; font-size: 10px; cursor: pointer; }
 .card-open #hint, .card-open #mobile-controls { visibility: hidden; }
 .journal-buttons { display: flex; justify-content: space-between; align-items: end; gap: 12px; }
@@ -53,6 +72,10 @@ html, body, #game-root { margin: 0; width: 100%; height: 100%; height: 100dvh; o
 /* Black screen used when going through doors. */
 #fade { position: absolute; inset: 0; z-index: 8; background: #07090c; opacity: 0; pointer-events: none; transition: opacity .38s ease; }
 #fade.on { opacity: 1; pointer-events: auto; }
+/* The jump through the ring: a cold white light that fills the screen and slowly clears on the other side. */
+#jump-flash { position: absolute; inset: 0; z-index: 8; background: radial-gradient(circle at 50% 50%, #ffffff 0%, #e6f3ff 45%, #b9dcff 100%); opacity: 0; pointer-events: none; transition: opacity 1.4s ease-in; }
+#jump-flash.on { opacity: 1; pointer-events: auto; }
+#jump-flash:not(.on) { transition: opacity 1.2s ease-out; }
 #sound-button { position: absolute; top: 50px; right: calc(max(24px, env(safe-area-inset-right)) + 104px); padding: 6px 10px; border: 1px solid rgba(255,255,255,.3); border-radius: 4px; background: rgba(15,19,25,.68); color: #e4d8c6; font-size: 9px; font-weight: 800; letter-spacing: .12em; cursor: pointer; }
 #fullscreen-button { position: absolute; top: 50px; right: max(24px, env(safe-area-inset-right)); padding: 6px 10px; border: 1px solid rgba(255,255,255,.3); border-radius: 4px; background: rgba(15,19,25,.68); color: #e4d8c6; font-size: 9px; font-weight: 800; letter-spacing: .12em; cursor: pointer; }
 /* Shown only on phones held upright (see the media query below). */
@@ -98,6 +121,10 @@ html, body, #game-root { margin: 0; width: 100%; height: 100%; height: 100dvh; o
   #chapter-text { font-size: 13px; }
   #chapter-list { font-size: 11.5px; line-height: 1.4; margin-top: 8px; padding-top: 8px; }
   #chapter-continue { margin-top: 12px; }
+  #chapter-card.chronos #chapter-title { font-size: 15px; }
+  #chapter-card.chronos #chapter-text { font-size: 12px; }
+  #chapter-bars { margin-top: 8px; padding-top: 6px; }
+  .bar-row { font-size: 9px; margin: 4px 0 7px; }
   .choice-button { font-size: 13px; padding: 9px 12px; }
   #journal-decisions { font-size: 12px; }
   #journal-toast { top: 92px; left: auto; right: max(14px, env(safe-area-inset-right)); transform: none; width: min(360px, calc(100% - 270px)); padding: 8px 12px; }

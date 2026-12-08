@@ -43,7 +43,9 @@ export type RoomRecipe = {
   ceiling: StandardMaterial;
   skirting?: Side[];               // walls that get a dark skirting board
   doors: RoomDoor[];
-  lamps?: { x: number; z: number; intensity?: number }[]; // hanging lamps with a warm light
+  // Hanging lamps with a warm light; panel = a flat light panel in the ceiling with a cool white light instead (2048).
+  lamps?: { x: number; z: number; intensity?: number; panel?: boolean }[];
+  cold?: boolean;                  // cool white ambient light instead of warm (see scene.ts)
   ambient?: number;                // general light level inside (default 0.4)
   furnish?: (kit: RoomKit) => void;
 };
@@ -134,12 +136,15 @@ export function buildRoom(scene: Scene, materials: Materials, recipe: RoomRecipe
 
   // ---- Hanging lamps with a warm light ----
   const lights = (recipe.lamps ?? []).map(l => {
-    const cord = MeshBuilder.CreateCylinder("lamp cord", { height: 0.7, diameter: 0.03 }, scene);
-    cord.position.set(l.x + ox, height - 0.35, l.z + oz); cord.material = materials.dark; meshes.push(cord);
-    box("hanging lamp", l.x, height - 0.85, l.z, 0.36, 0.34, 0.36, materials.lamp);
+    if (l.panel) box("light panel", l.x, height - 0.02, l.z, 1.6, 0.03, 0.5, materials.glow);
+    else {
+      const cord = MeshBuilder.CreateCylinder("lamp cord", { height: 0.7, diameter: 0.03 }, scene);
+      cord.position.set(l.x + ox, height - 0.35, l.z + oz); cord.material = materials.dark; meshes.push(cord);
+      box("hanging lamp", l.x, height - 0.85, l.z, 0.36, 0.34, 0.36, materials.lamp);
+    }
     const light = new PointLight(`${recipe.name} lamp`, new Vector3(l.x + ox, height - 1.0, l.z + oz), scene);
-    light.diffuse = new Color3(1, 0.7, 0.42); // warm gas or oil light
-    light.range = 7;                          // falls off before the far walls, leaving darker corners
+    light.diffuse = l.panel ? new Color3(0.8, 0.9, 1) : new Color3(1, 0.7, 0.42); // cool panel light, or warm gas or oil light
+    light.range = l.panel ? 9 : 7;            // falls off before the far walls, leaving darker corners
     light.specular = new Color3(0.2, 0.15, 0.1);
     light.intensity = l.intensity ?? 1.1;
     light.setEnabled(false); // only on while you're inside (see Area.lights)
@@ -166,6 +171,7 @@ export function buildRoom(scene: Scene, materials: Materials, recipe: RoomRecipe
     camera: { minX: -halfW + 0.25 + ox, maxX: halfW - 0.25 + ox, minZ: -halfD + 0.25 + oz, maxZ: halfD - 0.25 + oz, maxY: height - 0.3 },
     ambient: recipe.ambient ?? 0.4,
     sun: false,
+    cold: recipe.cold,
     lights,
     nodes: merged
   };

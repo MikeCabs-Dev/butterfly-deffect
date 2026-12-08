@@ -238,6 +238,24 @@ export function createSound() {
       burst(t, 450, 0.25, 0.12);
       tone(t, 70, 0.35, 0.3);
     },
+    // The ring: a hum that rises and swells for a second and a half, a rush of air, then silence.
+    jump() {
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      for (const [start, end, type] of [[55, 440, "sawtooth"], [110, 880, "sine"]] as [number, number, OscillatorType][]) {
+        const osc = ctx.createOscillator();
+        osc.type = type;
+        osc.frequency.setValueAtTime(start, t);
+        osc.frequency.exponentialRampToValueAtTime(end, t + 1.5);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(type === "sine" ? 0.12 : 0.05, t + 1.3);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
+        osc.connect(gain).connect(master);
+        osc.start(t); osc.stop(t + 1.8);
+      }
+      for (let i = 0; i < 6; i++) burst(t + 1.2 + i * 0.05, 600 + i * 300, 0.08, 0.4);
+    },
     // A new clue in the journal: two soft notes, rising.
     journal() {
       if (!ctx) return;

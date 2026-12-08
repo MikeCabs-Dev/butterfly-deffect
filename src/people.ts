@@ -105,6 +105,19 @@ export const createWatcher = (scene: Scene, m: Materials, x: number, z: number, 
 export const createAda = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
   createPerson(scene, { name: "ada", coat: new Color3(0.3, 0.29, 0.28), coatLength: "dress", woman: true, shawl: new Color3(0.16, 0.14, 0.15), hairStyle: "short", hair: BLACK_HAIR, skin: FAIR_SKIN, size: 0.84, build: 0.82 }, x, z, facing);
 
+// ---- Chronos HQ, 2048 (Prototype 1.0) ----
+// Dr. Evelyn Shaw, who runs the Chronos programme: a long white coat over a dark suit, grey-streaked hair in a bun.
+export const createShaw = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "shaw", coat: new Color3(0.86, 0.87, 0.89), coatLength: "long", trousers: new Color3(0.13, 0.14, 0.17), shirt: new Color3(0.2, 0.22, 0.27), woman: true, hairStyle: "bun", hair: new Color3(0.36, 0.34, 0.33), eyes: new Color3(0.38, 0.45, 0.5), skin: FAIR_SKIN, size: 0.97 }, x, z, facing);
+
+// Professor Arthur Hayes, the historian: an old tweed jacket, a grey beard, the only person at HQ who looks like 1888 might suit him.
+export const createHayes = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "hayes", coat: new Color3(0.4, 0.33, 0.24), coatLength: "short", trousers: new Color3(0.26, 0.22, 0.18), buttons: c(m.dark), beard: true, moustache: true, hair: GREY_HAIR, old: true, size: 0.98, build: 1.05 }, x, z, facing);
+
+// A Chronos technician at the jump desk: the navy version of the uniform.
+export const createTechnician = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "technician", coat: new Color3(0.12, 0.16, 0.25), coatLength: "short", trousers: new Color3(0.1, 0.12, 0.17), shirt: new Color3(0.55, 0.78, 0.95), buttons: new Color3(0.55, 0.8, 1), hair: GINGER, skin: FAIR_SKIN, size: 1.0, build: 0.92 }, x, z, facing);
+
 // Someone walking slowly back and forth between two points (e.g. a constable on his rounds).
 // They stop and turn to you when you're close, and walk on when you leave.
 // obstacle = their collision circle, kept in step with them.

@@ -80,6 +80,13 @@ export function fadeScreen(toBlack: boolean) {
   return new Promise<void>(resolve => window.setTimeout(resolve, 400));
 }
 
+// The jump through the ring: the screen slowly fills with cold white light (true), then clears (false).
+const flash = el("jump-flash");
+export function flashScreen(on: boolean) {
+  flash.classList.toggle("on", on);
+  return new Promise<void>(resolve => window.setTimeout(resolve, on ? 1500 : 1300));
+}
+
 // The place name at the top right.
 export function setLocation(text: string) { document.querySelector(".location")!.textContent = text; }
 
@@ -150,13 +157,35 @@ export function onJournalClose(callback: () => void) { el("close-journal").addEv
 
 // The card shown at the end of a chapter.
 const chapterCard = el("chapter-card");
+const chapterKicker = chapterCard.querySelector(".dialogue-kicker")!; // the small line above the title
+const missionKicker = chapterKicker.textContent ?? "";
 // list = optional short lines shown under the text (the mission's decisions).
-export function showChapterCard(title: string, text: string, list: string[] = []) {
+// Also used for the timeline wall at Chronos HQ: then it has the cold Chronos look, the five measures as bars
+// (value 0–100, 50 = where history stood; change = how far your decisions moved it) and a CLOSE button.
+export type CardBar = { name: string; value: number; change: number };
+export function showChapterCard(title: string, text: string, list: string[] = [], timeline?: { bars: CardBar[] }) {
   el("chapter-title").textContent = title;
   el("chapter-text").textContent = text;
   const listBox = el("chapter-list");
   listBox.replaceChildren(...list.map(line => { const li = document.createElement("li"); li.textContent = line; return li; }));
   listBox.classList.toggle("hidden", list.length === 0);
+  const bars = timeline?.bars ?? [];
+  el("chapter-bars").replaceChildren(...bars.map(bar => {
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    const name = document.createElement("span"); name.className = "bar-name"; name.textContent = bar.name;
+    const track = document.createElement("span"); track.className = "bar-track";
+    const fill = document.createElement("span"); fill.className = "bar-fill"; fill.style.width = `${bar.value}%`;
+    track.append(fill);
+    const change = document.createElement("span"); change.className = "bar-change";
+    change.textContent = bar.change === 0 ? "·" : bar.change > 0 ? `+${bar.change}` : `${bar.change}`;
+    row.append(name, track, change);
+    return row;
+  }));
+  el("chapter-bars").classList.toggle("hidden", bars.length === 0);
+  chapterCard.classList.toggle("chronos", timeline !== undefined);
+  chapterKicker.textContent = timeline ? "CHRONOS · LONDON · 2048" : missionKicker;
+  el("chapter-continue").textContent = timeline ? "CLOSE" : "CONTINUE EXPLORING";
   chapterCard.classList.remove("hidden");
   document.body.classList.add("card-open"); // hides the hint and phone buttons behind it (see style.css)
 }
