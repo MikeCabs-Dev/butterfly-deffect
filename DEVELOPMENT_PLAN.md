@@ -1,6 +1,6 @@
 # THE BUTTERFLY (D)EFFECT — Living Development Document
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 This is the project's living technical document. Every milestone updates it.
 
@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 0.9 ("The book of names", chapter three): all 7 tasks done locally, not uploaded yet (section 19; test pass and evaluation in section 20).** The first mission, The Missing Witness, can now be played to the end. Online: Prototype 0.8 (uploaded 2026-12-07, the owner's phone check: "all good and tested"). Next: **upload 0.9 when the owner says so, then the owner's phone check.** |
+| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08; waiting for the owner's phone check.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -602,14 +602,14 @@ The owner found the picture squashed after turning the phone. That was fixed and
 - [x] **Performance (dev PC, 2 s, window in view):** room at the top with the Observer: **60 FPS, 18 draw calls**. Kitchen (task 2): 60 FPS, 15 draw calls. Without the Observer, the top room is 12–14. All under the 35 target. The street, wharf and other rooms are unchanged since 0.8 (the passage gate adds a few small pieces to the street).
 - [x] **Labels:** the corner label and the browser tab say Prototype 0.9.
 - [x] **The MISSION COMPLETE card at iPhone-landscape size (844 × 390, in Claude's browser):** it fits, with the five decisions listed. With the PC text sizes it needs a small scroll to reach the button; the phone uses smaller text, so it should fit better there. Not seen on a real phone.
-- [ ] **Type check and online build:** happen on GitHub when 0.9 is uploaded.
+- [x] **Type check and online build:** passed on GitHub (build #27; #26 was cancelled only because #27 replaced it). The play link loads Prototype 0.9 with no console errors (checked in Claude's browser).
 - [x] No errors on the test page. (Its earlier progress was put back afterwards.)
 
-### Phone: to be checked by the owner after the upload (iPhone, home-screen app, landscape)
-- [ ] **Your existing save** should carry on: after chapter two's card, a new objective tells you who has the way in.
-- [ ] **Play chapter three:** get the lead, go through the passage gate, the kitchen, the back stairs, the room, the book, and your choice.
-- [ ] **The MISSION COMPLETE card:** can you read it and tap CONTINUE EXPLORING?
-- [ ] **Speed** in the room at the top (candles, the fire, the Observer if he saw you).
+### Phone: checked by the owner (iPhone, home-screen app, landscape, 2026-12-07): "looks good"
+- [x] **Your existing save** should carry on: after chapter two's card, a new objective tells you who has the way in.
+- [x] **Play chapter three:** get the lead, go through the passage gate, the kitchen, the back stairs, the room, the book, and your choice.
+- [x] **The MISSION COMPLETE card:** can you read it and tap CONTINUE EXPLORING?
+- [x] **Speed** in the room at the top (candles, the fire, the Observer if he saw you).
 
 ### Evaluation
 **What works:**
@@ -626,6 +626,82 @@ The owner found the picture squashed after turning the phone. That was fixed and
 - **The bright yellow fire** in the top room looks like a block close up.
 
 **Recommended next step:** upload 0.9, then your phone check. After that, decide what comes after the first mission. Options: (a) a polish pass on what's weak above (a sitting pose, the book disappearing, footsteps sound, the fire); (b) the brief's next big pieces, such as Chronos HQ in 2048 and the first time jump; (c) a second mission in another period. The brief says to evaluate before the wider campaign, so (a) and then a go / no-go look at the brief's checklist would be the careful order.
+
+**Owner's decision (2026-12-07):** (b), Chronos HQ in 2048. Plan in section 21.
+
+---
+
+## 21. Prototype 1.0 plan: "Chronos" (headquarters, 2048, and the first jump; approved by the owner 2026-12-07 with the default answers)
+
+**Goal:** give the game its frame. In the brief, Chronos is a future organisation (2048) that sends people back in time, and its headquarters is **the player's hub**. So far the game starts and ends in 1888 with no explanation of who you are. 1.0 adds:
+- **Chronos HQ**, a small, clean, cold place, the opposite of foggy Whitechapel.
+- **The jump** to 1888, and back.
+- **A debrief that reacts to what you did.**
+- **The first small version of the living timeline.**
+
+It also plants the brief's big question: Chronos may not be what it seems. Same rules: everything made in code, light enough for the phone.
+
+**The story, in short:**
+- **2048, Chronos HQ, London.** You are one of Chronos's travellers. **Dr. Evelyn Shaw**, who runs the programme, briefs you. An anomaly has turned up in the records of 1888: witnesses to something in Whitechapel vanish from history, and a symbol (the circle and the line) keeps turning up beside them. Your job is to find out what happened, and not to change more than you must.
+- **Professor Arthur Hayes**, the historian, catches you before the jump: "Every question you ask back there is a pebble in a pond. Ask fewer." He's uneasy about the whole programme.
+- **The jump:** you step into the ring in the jump chamber. Light, a roar, white, and then you're in the fog at the end of the street in 1888. The mission plays exactly as it does now.
+- **Coming back:** after MISSION COMPLETE, a new objective sends you back to where you arrived. The jump home brings you to the chamber.
+- **The debrief:**
+  - Shaw asks what you found, and her reaction depends on your decisions (Ada, the book, whether you were seen).
+  - Hayes asks the uncomfortable question the brief is built on: if you saved those girls, who decided they should be saved?
+  - If you saw the 2048 page, Shaw goes very quiet, and asks you to **leave it out of your report**. It's your first choice about Chronos itself: report it, or leave it out.
+- **The timeline wall:** a big screen at HQ shows 1888 as the first point on a line. Under it are your decisions and "what the records say now": short lines, for example about Ada's life after 1888, or the book. Also the brief's five measures (political stability, technology, public freedom, global conflict, Chronos influence) as simple bars, nudged a little by what you did. All of it is clearly the game's own alternate history, never presented as real.
+
+**Chronos HQ** is one compact hub, made with the room recipe and new cold materials (white panels, steel, blue-white light), split into a few areas:
+- **The jump chamber:** the ring, on a raised platform with a control desk.
+- **The atrium:** a tall window over a 2048 London skyline, built in code, out in the night.
+- **Shaw's office**, and **Hayes's archive**, which is full of old books, something from every century.
+- **The timeline wall.**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 ✅ | **Chronos HQ** | The hub: jump chamber with the ring, atrium with the 2048 skyline, Shaw's office, Hayes's archive, the timeline wall (still blank). New cold materials and lighting. | Walk round it. 60 FPS, draw calls under 35. |
+| 2 ✅ | **Shaw, Hayes and the 2048 look** | The two of them as code-built figures in 2048 clothes, plus a technician at the desk. Your own Chronos clothes at HQ, changing into the 1888 coat and hat for the jump (see question 2). | Look at them; check speed with everyone in. |
+| 3 ✅ | **The briefing and the jump** | New games start at HQ: Shaw's briefing, Hayes's warning, the ring, a jump effect made in code, and arriving in 1888 with the first objective. | One new game from HQ to the street. |
+| 4 ✅ | **The way home and the debrief** | After MISSION COMPLETE: "return to where you arrived", the jump home, Shaw's debrief by your decisions, Hayes's question, the 2048-page choice. Existing saves: if you've already finished, the way home is waiting; if you're mid-mission, you carry on as now. | One check per Ada ending for Shaw's lines; an old finished save gets the way home. |
+| 5 ✅ | **The timeline wall** | The first living timeline: the 1888 point, your decisions, "what the records say now", the five measures as bars. Readable on the phone. | Each book choice changes its lines; the bars move. |
+| 6 ✅ | **1.0 test pass** | Speed and draw calls at HQ, labels to 1.0, a short evaluation, upload (when you say so), your phone check. Paths are not replayed (your rule). | Then the go / no-go look at the brief. |
+
+**Questions for you (answered 2026-12-07: all defaults):**
+1. **Where the game starts: new games start at HQ (default),** with the briefing and the jump; or keep starting in the 1888 street and visit HQ only after the mission?
+2. **Clothes: a grey Chronos uniform at HQ, changing into the 1888 coat and hat before the jump (default).** That needs a second outfit for your character. Or the same clothes in both places?
+3. **The first hint about Chronos: Shaw asks you to leave the 2048 page out of your report (default).** Or keep Chronos clearly on your side for now?
+4. **The timeline: text lines and the five measures as bars (default),** or text lines only for now?
+5. **The name: "Prototype 1.0" (default),** because it closes the first full loop (HQ, jump, mission, debrief). Or carry on as 0.10?
+
+**Names and details are suggestions;** any can be changed before we build them.
+
+---
+
+## 22. Prototype 1.0 test pass and evaluation (task 6, 2026-12-08)
+
+**PC check (Claude's built-in browser), one fresh new game:**
+- The labels say "Prototype 1.0" (the page title and the top-left brand).
+- The new game starts at HQ ("CHRONOS · LONDON · 2048") in the uniform. **60 FPS at HQ (worst frame 19 ms).**
+- The timeline wall before the mission: "Nothing has changed yet", with the five bars.
+- Shaw's briefing (five pages), then the ring: arrived in the street in 1888 with the first objective ("Ask the locals…", 0 of 2). **60 FPS in the street (worst frame 29 ms).**
+- The test page's own older save (mid chapter one, in the Red Lion) still loads where it was, with no HQ objectives.
+- No new errors. (Four old errors in the browser's log came from a page load in an earlier session; the code they point to no longer exists.)
+- **Checked in tasks 3–5 and not repeated (your rule):** Hayes and the technician, the jump home, Shaw's debrief and the 2048-page choice, Hayes's question, the timeline card with a finished save, and the card at phone size.
+- **Never played:** the debrief and timeline lines for the other endings (Ada with Nell, taking or burning the book, "leave it out"). They're written and use the same code as the ones that were played.
+- **Not checked by Claude:** sound (the jump), and the real phone. **Your phone check is needed after the upload.**
+- **The build check:** there's no Node on this PC, so the strict TypeScript check only runs on GitHub when it's uploaded. The new code was read through by hand for type errors.
+
+**Evaluation:**
+- **What 1.0 gives the game:** its frame. You now know who you are (a Chronos traveller), why you're in 1888, and you come home to a debrief and a wall that shows what changed. The first mission is a full loop: HQ, the jump, the mission, home, the debrief, the timeline.
+- **The brief's big question is planted:** the 2048 page, Shaw asking you to hide it, Hayes asking who decided the girls should be saved, and a report "opened twice before you had finished writing it".
+- **Speed:** HQ is the lightest place in the game (60 FPS, under 35 draw calls even at the timeline wall).
+- **Weak spots to know about:**
+  - The jump effect is a white screen and a glow, which is simple.
+  - The measures move only a few points, so the bars on the wall change only a little (the numbers on the card are clearer).
+  - The timeline card needs a short scroll on the phone to reach CLOSE.
+  - Coming back to Whitechapel after the mission is allowed, but nothing new happens there yet.
+- **Recommendation: Go.** Upload 1.0, then your phone check. After that, the natural next step is the second mission (a new jump from HQ to another time), using the hub as it is now.
 
 ---
 
@@ -1312,4 +1388,53 @@ The owner found the picture squashed after turning the phone. That was fixed and
     - **Not checked:** the card on the phone, and the final objective line (the test saves skip chapter two).
     - (The test page's earlier progress was put back afterwards.)
 - **2026-12-07 (0.9, task 7, test pass, local only):** labels changed to Prototype 0.9 (corner label and browser tab). Speed in the room at the top with the Observer: 60 FPS, 18 draw calls. The MISSION COMPLETE card was checked at iPhone-landscape size in Claude's browser. The test pass and evaluation are in section 20. Not uploaded yet.
-- **Files changed since the last upload:** this file (the build result, the phone check, the 0.9 plan and the 0.9 test pass), `src/story.ts`, `src/world.ts`, `src/interior.ts`, `src/main.ts`, `src/interactions.ts`, `src/ui.ts`, `src/style.css`, `index.html`.
+- **2026-12-07 (0.9 uploaded):** the game code (`src/story.ts`, `world.ts`, `interior.ts`, `main.ts`, `interactions.ts`, `ui.ts`, `style.css`), `index.html` and this plan uploaded to GitHub through the website. Build #27 passed (#26 was cancelled because #27 replaced it). The play link loads Prototype 0.9 with no console errors.
+- **2026-12-07 (0.9 phone check):** the owner played 0.9 on the iPhone: "looks good". Prototype 0.9 is closed.
+- **2026-12-07 (1.0 planned):** the owner chose Chronos HQ in 2048 as the next step. Prototype 1.0 "Chronos" planned: the HQ hub, Shaw and Hayes, the briefing and the jump, the way home and the debrief, the first timeline wall. Section 21. Approved the same day with the default answers: new games start at HQ, a Chronos uniform at HQ, Shaw asks you to hide the 2048 page, the timeline with text and five bars, named Prototype 1.0. Nothing built yet.
+- **2026-12-07 (1.0, task 1, Chronos HQ, local only):**
+  - **The hub:** one big, cold, clean room (16 × 10 m, 4 m high), made with the same room recipe as the 1888 interiors. White panels, a dark polished floor, steel trim, light strips along the foot of the walls, three flat light panels in the ceiling. A new "cold" lighting mode gives it cool white light instead of the warm 1888 light.
+  - **The jump chamber (west end):** a low steel platform with a glowing pad, and the ring standing across it (glowing inner ring, steel housing, two feet), cables to the wall, and an angled control desk with two screens.
+  - **The atrium window (north wall):** a 7 m window over 2048 London at night: dark towers of different heights with lit windows (mostly cool, a few warm), one tall tower with a beacon, steel mullions, and a long steel bench facing the view. The skyline is drawn on the glass in code, which is cheap on the phone.
+  - **The timeline wall (south wall):** a big dark screen in a steel frame, with one faint line across it. It stays blank until task 5.
+  - **Dr. Shaw's desk (north-east):** white desk, screen, a glass tablet, a chair; a low steel partition.
+  - **Professor Hayes's archive (south-east):** two walls of shelves with old books, a reading table with an open book, a magnifier and a green-shaded lamp (the one warm light in the room), a reading chair and a globe.
+  - **A staff door** on the east wall, under the Chronos mark (a glowing ring with a notch: theirs, not THE LEGACY's). It does nothing yet.
+  - Nobody is there yet (task 2), and there's no way in from the game yet (task 3).
+  - **How:** new `src/chronos.ts` (the room). `scene.ts` (new materials: panels, steel, the glow, night glass, screens, the polished floor; the cold lighting), `rooms.ts` (flat ceiling light panels, the cold option), `areas.ts`, `main.ts` (wiring).
+  - **Checked on PC:** loaded straight into HQ from a test save. Walked to the ring, the window and the archive, with pictures of each. **60 FPS (worst frame 18 ms), 12–20 draw calls.** No new errors. Not looked at closely: Shaw's desk and the timeline wall. (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (1.0, task 2, Shaw, Hayes and the 2048 look, local only):**
+  - **Dr. Evelyn Shaw** stands behind her desk: a long white coat over a dark suit, grey-streaked hair in a bun.
+  - **Professor Arthur Hayes** stands by his reading table in the archive: an old tweed jacket, grey hair and beard. He's the only one at HQ who looks as if 1888 might suit him.
+  - **A technician** stands at the jump desk, facing its screens, in the navy version of the uniform with glowing buttons.
+  - All three are made with the same people builder as 1888. They turn to look at you when you come close, but they don't talk yet (task 3).
+  - **Your two outfits:** at HQ you wear the grey Chronos uniform (short grey jacket, pale shirt, no hat). Everywhere else, the 1888 coat, top hat and gold scarf. Both bodies move together; changing clothes just shows the other one. It changes automatically with the place you're in.
+  - **How:** `people.ts` (the three new people), `player.ts` (the second outfit), `main.ts` (placing them, switching outfits), `chronos.ts` (the technician's spot).
+  - **Checked on PC:** pictures of you in the uniform, Shaw at her desk, Hayes in the archive and the technician at the desk. 60 FPS, 13–22 draw calls. Going from HQ to the street switched you back to the coat and top hat. No new errors. (The test page's earlier progress was put back afterwards.)
+- **2026-12-07 (1.0, task 3, the briefing and the jump, local only):**
+  - **New games start at HQ,** standing in front of the ring and facing down the hall, in the Chronos uniform. Two new objectives come first: "Report to Dr. Shaw" and "Step into the ring" (the second suggests a word with Hayes until you've had one).
+  - **Dr. Shaw's briefing** (five pages): the record of Whitechapel in the autumn of 1888 is moving; people who disappeared then are disappearing again from the registers and papers, as if someone were tidying them away. A stranger was asking about them at the time: find him, and any witness. Change as little as you can. It adds a journal clue.
+  - **Professor Hayes** (optional, four pages): the people of 1888 will remember what you say; the truth opens doors slowly, a lie opens them quickly and they close behind you; mind where you put your feet. A journal clue too.
+  - **The technician** (two lines): where you'll land, and what the jump feels like.
+  - **The ring:** it won't send you until Shaw has briefed you (the technician stops you). Step onto the pad and the jump starts: every Chronos light swells brighter, a hum rises and ends in a rush of air, the screen fills slowly with cold white light, and it clears on the street in 1888, in the coat and top hat, with the first objective ("Ask the locals…") and a short note: "Fog, horses, coal smoke."
+  - **Old saves aren't affected:** a new game records a "chronos-start" marker. Saves without it skip the two HQ objectives and load where they were, as before.
+  - For now the ring can be used again (it just sends you to the street), so nobody can get stuck at HQ. The way home comes in task 4.
+  - **How:** `story.ts` (the HQ objectives, Shaw, Hayes, the technician, the ring), `main.ts` (the new-game start at HQ, the jump), `ui.ts`, `index.html` and `style.css` (the white light), `sound.ts` (the jump sound).
+  - **Checked on PC:** one new game from the start. The ring refused before the briefing; Shaw, Hayes and the technician all talked; the jump flash showed (picture taken in the street afterwards); arrived at the top of the street in the 1888 clothes with the first street objective; the save said "street". Then the test page's own save was put back, and it still loads in the Red Lion with no HQ objectives. No new errors. **Not checked:** the jump sound (heard by nobody), how it looks on the phone, and the speed during the flash.
+- **2026-12-07 (1.0, task 4, the way home and the debrief, local only):**
+  - **The way home:** after MISSION COMPLETE, a new objective sends you back to where you arrived, at the top of the street. A marker there ("SIGNAL CHRONOS"): you press the stud in your cuff, the same white light, and you step out of the ring at HQ in the uniform. It works for old finished saves too, since it only needs the book's fate to be decided; saves still in the middle of the mission carry on as before.
+  - **Shaw's debrief** (new objective "Report to Dr. Shaw"): she reacts to where Ada went (Nell: "small, quiet, that's how it should be done"; Hale: "Gravesend has records too"; police: "their ledgers have just become very interesting"), to whether you were seen, and to the book (taken: proof somebody is hunting; torn: Rose Marlow and Esther Lane are in the 1901 census now, grown up; burned: nobody will use it, or learn from it).
+  - **The 2048 page:** you tell her about the last page, she goes very still, switches off her tablet, and asks you to leave it out of your report. **Your first choice about Chronos itself:** leave it out (she thanks you: "between the two of us, for now") or put it in ("I hope you never find out why I asked"). It goes in the journal as a decision and a clue.
+  - **Hayes's question** (new objective): if you saved those girls, who decided they should be saved? A journal clue.
+  - **Then** the last objective: the mission is over, and the ring can take you back to Whitechapel whenever you like. Shaw's and Hayes's first lines are replaced by their after-mission ones. The ring works for old saves that never had the briefing.
+  - **How:** `story.ts` (the new objectives, the debrief with the choice, Hayes's question, the signal point), `main.ts` (one jump used both ways, the way home).
+  - **Checked on PC:** with a test save (Ada with Hale, not seen, the book torn): signalled from the top of the street and arrived at HQ in the uniform; Shaw's debrief gave the Hale, not-seen and torn lines and the choice; chose "put it in", which was saved as a choice and a decision; Hayes asked his question; the last objective showed; the ring sent this save (which never had a briefing) back to 1888. The test page's own save was put back afterwards. No new errors. **Not checked:** the Nell and police lines, the seen line, the take and burn lines, and "leave it out" (written, not played).
+- **2026-12-08 (1.0, task 5, the timeline wall, local only):**
+  - **On the wall itself:** the line now runs from a bright square for 1888 (left) to a taller one for 2048 (right), with a tick every twenty years. Under it, five glowing bars for the five measures, standing on a faint midline that marks where history stood. They grow or shrink with your decisions (each point shows as 3 cm, so small nudges are visible).
+  - **Reading it:** a "READ THE TIMELINE" marker in front of the wall opens a card in the cold Chronos look (blue and white, "CHRONOS · LONDON · 2048" above the title). Before the mission: "Nothing has changed yet." After it: one line per decision about **what the records say now**: Pike's paper, where Ada's life went, whether THE LEGACY saw you, what became of the book, and what your report said about 2048. On the right, the five measures as bars, each with its change (+4, −3, or · for none).
+  - **The measures and the nudges** (all small, starting at 50): political stability, technology, public freedom, global conflict, Chronos influence. For example, taking Ada to the police: stability +3, freedom −3; burning the book: technology −2, stability +2; reporting the 2048 page: Chronos influence +5. All the game's own made-up history.
+  - The last objective now says: "See what changed on the timeline wall."
+  - **How:** new `src/timeline.ts` (the record lines and the nudges), `chronos.ts` (the points, ticks and the five bars), `ui.ts`, `index.html`, `style.css` (the card's Chronos look and bars, two columns), `story.ts` (the wall's marker, the last objective), `main.ts` (opening the card, the bars following your decisions).
+  - **Checked on PC:** with a finished test save (Pike told the truth, Ada to the police, seen, the book taken, the page reported): the card showed the five right lines and the sums were right (stability: police +3, book −3 = ·). At phone size (844 × 390) the records and all five bars fit side by side; only the last line and the CLOSE button need a short scroll. The first look at the wall showed it mirrored (2048 on the left); fixed and looked at again. **60 FPS** at the wall, under 35 draw calls. No new errors. The test page's own save was put back. **Not checked:** the other endings' lines (written, not played) and the card on the real phone.
+- **2026-12-08 (1.0, task 6, the test pass, local only):** labels changed to Prototype 1.0 (index.html). PC check of a fresh new game: HQ, the timeline wall before the mission, the briefing, the jump, the street; 60 FPS at HQ and in the street; an older save still loads where it was; no new errors. Evaluation in section 22: **Go**. Waiting for the owner's word to upload, then the phone check.
+- **2026-12-08 (1.0 uploaded):** the owner confirmed the upload of the 14 changed files, in two commits (the main folder, then `src`).
+- **Files changed since the last upload:** none.
