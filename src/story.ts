@@ -234,6 +234,58 @@ function afterAda(who: string, s: StoryView): string[] | null {
   return null;
 }
 
+// ---- After the mission (1.1): what Whitechapel says once the book's fate is decided (null = nothing new) ----
+// Mostly depends on what you did with the book ("book-fate": take / tear / burn); Nell's on where Ada went.
+const BOOK_TALK: Record<string, Record<string, string>> = {
+  costermonger: {
+    take: "\"Heard there was a to-do up Commercial Street last night. Gents running about with lamps, looking for a book, of all things.\" He polishes an apple. \"Never seen gentlemen in such a state over reading.\"",
+    tear: "\"Funny thing. Gent come by this morning, asking if anyone'd been selling torn-out pages. Pages! I sell apples.\"",
+    burn: "\"Smell that? Burnt leather, all down Commercial Street this morning. Somebody had a bonfire of their library.\""
+  },
+  constable: {
+    take: "\"There's men in good coats asking questions up and down my beat. Asking after a book. I told them I've not read one in years.\"",
+    tear: "\"Odd night. A gentleman from the house on Commercial Street came to report a theft, then thought better of it. Wouldn't say what of.\"",
+    burn: "\"A fire at the house on Commercial Street, I hear. Only in the grate, mind. And nobody's asked the police about it, which is the strange part.\""
+  },
+  clerk: {
+    take: "Pike lowers his voice. \"I hear a certain book changed hands last night. If it should ever land on an editor's desk... this editor's desk...\" He lets it hang.",
+    tear: "\"Strange morning. A gentleman came in to place a notice, then asked whether anyone had brought in loose pages. I told him we print pages, we don't collect them.\"",
+    burn: "\"Did you hear? A fire at the house on Commercial Street. And the gentlemen who meet there have cancelled all their advertising with us.\" He doesn't look sorry."
+  },
+  barman: {
+    take: "\"Two gents in here at closing, asking if anyone had been flashing a red leather book about. I told them this is a pub, not a library.\"",
+    tear: "\"Gent in a good coat drank three brandies at dinner time and never said a word. Kept muttering about pages.\"",
+    burn: "\"Word is there was a fire up Commercial Street. Small one. Only took a book with it.\" He wipes the bar. \"Some books want burning, my old mum used to say.\""
+  }
+};
+function afterMission(who: string, s: StoryView): string[] | null {
+  const fate = s.choice("book-fate");
+  if (!fate) return null;
+  if (who === "nell") {
+    const line = ({
+      nell: "Nell nods at Ada beside her. \"She slept last night. First time in a week. Whatever you did up there, mister, thank you.\"",
+      hale: "\"Any word from Gravesend? No?\" She strikes a match and watches it burn down. \"I'll keep her place by the lamp anyway.\"",
+      police: "\"The police let Ada send me a note. Two lines. She can't spell, but she's alive.\" Nell holds the paper as if it might blow away."
+    } as Record<string, string>)[s.choice("ada") ?? ""];
+    return line ? [line] : null;
+  }
+  const line = BOOK_TALK[who]?.[fate];
+  if (!line) return null;
+  const extra = who === "constable" && s.choice("ada") === "police" ? ["\"The girl's still safe at the station. I see to it myself.\""]
+    : who === "clerk" && s.choice("clerk") === "lie" ? ["\"Good day, 'reporter'.\""]
+    : [];
+  return [line, ...extra];
+}
+// What the street is talking about when you come back after the mission (the notice on arrival).
+export function streetTalk(s: StoryView): string | null {
+  const talk = ({
+    take: "a book stolen from the house on Commercial Street, and the gentlemen hunting for it.",
+    tear: "gentlemen from the house on Commercial Street, asking everyone about missing pages.",
+    burn: "a fire in the room at the top of the house on Commercial Street."
+  } as Record<string, string>)[s.choice("book-fate") ?? ""];
+  return talk ? `Fog, horses, coal smoke. And the street is talking about last night: ${talk}` : null;
+}
+
 // The id that marks the end of this chapter (the closing card has been shown).
 export const CHAPTER_END = "chapter-1-end";
 export const CHAPTER_END_TITLE = "END OF CHAPTER ONE";
@@ -575,7 +627,7 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
         "Him in the shabby brown overcoat? Bought nothing, asked about folk gone missing, then off he went to the Gazette. Same as yesterday."
       ],
       clue: "The fruit seller: the man asking about the missing wears a shabby brown overcoat, and keeps going to the Gazette.",
-      repeatPages: () => ["Apples! ...Oh, it's you. Him in the brown coat went to the Gazette, I told you."],
+      repeatPages: (s) => afterMission("costermonger", s) ?? ["Apples! ...Oh, it's you. Him in the brown coat went to the Gazette, I told you."],
       done: false
     },
     {
@@ -610,7 +662,7 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       ],
       clue: "The constable: an old man keeps pestering the Gazette about missing persons.",
       available: (s) => !constableHasAddress(s), // while he has news for you, "constable-address" takes over
-      repeatPages: (s) => afterAda("constable", s) ?? ["Still here? Mind how you go."],
+      repeatPages: (s) => afterMission("constable", s) ?? afterAda("constable", s) ?? ["Still here? Mind how you go."],
       done: false
     },
     {
@@ -656,7 +708,7 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
         "She was frightened of them. If you find her, tell her Nell's keeping her place by the lamp."
       ],
       clue: "Nell, a match girl: Ada Finch hasn't been home in four nights. Ada said \"the men with the ring\" paid her foreman.",
-      repeatPages: (s) => afterAda("nell", s) ?? ["If you find Ada, tell her Nell's keeping her place by the lamp."],
+      repeatPages: (s) => afterMission("nell", s) ?? afterAda("nell", s) ?? ["If you find Ada, tell her Nell's keeping her place by the lamp."],
       done: false
     },
     {
@@ -1027,9 +1079,9 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
         }
       ],
       // Talking to him again afterwards.
-      repeatPages: (s) => s.choice("clerk") === "honest"
+      repeatPages: (s) => afterMission("clerk", s) ?? (s.choice("clerk") === "honest"
         ? ["Across the road, the lodging house. Top of the stairs. Go on, before I change my mind."]
-        : ["I've told you: the Red Lion. Good evening, \"reporter\"."],
+        : ["I've told you: the Red Lion. Good evening, \"reporter\"."]),
       done: false
     },
 
@@ -1248,9 +1300,9 @@ export function createWhitechapelInteractables(places: StoryPlaces): Interactabl
       clue: (s) => s.choice("clerk") === "lie"
         ? "Sam Oakley, the barman: Pike sent a boy to warn Hale about a \"reporter\", and Hale left the Red Lion in a hurry. He lodges with Mrs. Pell, across from the Gazette."
         : undefined,
-      repeatPages: (s) => s.choice("clerk") === "honest"
+      repeatPages: (s) => afterMission("barman", s) ?? (s.choice("clerk") === "honest"
         ? ["Mrs. Pell's, across from the Gazette. He'll be there."]
-        : ["Mrs. Pell's, across from the Gazette. And you didn't hear it from me."],
+        : ["Mrs. Pell's, across from the Gazette. And you didn't hear it from me."]),
       done: false
     },
     {

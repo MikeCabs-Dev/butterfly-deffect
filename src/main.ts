@@ -45,7 +45,7 @@ import { FRONT_X, PLAYER_START_X, PLAYER_START_Z, PLAYER_START_FACING } from "./
 import {
   createWhitechapelInteractables, MISSION_TITLE, OBJECTIVES, CHAPTER_END, CHAPTER_END_TITLE, CHAPTER_END_TEXT, chapterComplete,
   haleAtRiver, CHAPTER_TWO_END, CHAPTER_TWO_END_TITLE, chapterTwoComplete, chapterTwoEndText,
-  haleDistracting, SEEN_DECISIONS, hasWayIn, MISSION_END, MISSION_END_TITLE, missionComplete, missionEndText, missionDecisions, CHRONOS_START
+  haleDistracting, SEEN_DECISIONS, hasWayIn, MISSION_END, MISSION_END_TITLE, missionComplete, missionEndText, missionDecisions, CHRONOS_START, streetTalk
 } from "./story";
 import { timelineOf } from "./timeline";
 import { createJournal } from "./journal";
@@ -221,35 +221,66 @@ const goDownToKitchen = () => travel(kitchen.area, kitchen.fromUpstairs, kitchen
 let leavingWithBook = false;
 const afterBookFate = () => { if (leavingWithBook) { leavingWithBook = false; goDownToKitchen(); } };
 
-// A jump through time: the Chronos lights glow brighter and brighter, a hum rises, the screen fills with white
-// light, and it clears somewhere else (the clothes change with the place). Used both ways.
+// The ring at HQ: its inner ring always turns slowly; during a jump it spins up and a column of light rises
+// (jumpPower 0 → 1). See chronos.ts.
+let jumpPower = 0;
+let leavingHQ = false; // the column of light only rises when you leave
+scene.onBeforeRenderObservable.add(() => {
+  if (currentArea === hq.area) hq.setJumpPower(jumpPower, Math.min(0.1, engine.getDeltaTime() / 1000), leavingHQ);
+});
+// Runs step(k) every frame for the given time, k going from 0 to 1; resolves at the end.
+function animate(seconds: number, step: (k: number) => void) {
+  return new Promise<void>(resolve => {
+    const start = performance.now();
+    const observer = scene.onBeforeRenderObservable.add(() => {
+      const k = Math.min(1, (performance.now() - start) / (seconds * 1000));
+      step(k);
+      if (k >= 1) { scene.onBeforeRenderObservable.remove(observer); resolve(); }
+    });
+  });
+}
+// A jump through time, used both ways. Leaving HQ: the inner ring spins up, a column of light rises around you and
+// every Chronos light swells. On screen, a ring of white light opens from the middle and swallows the picture,
+// then shrinks away on the other side (style.css). Arriving in 1888: the fog is thick for a moment, then clears.
+// Arriving at HQ: the pad still glows, then fades. The clothes change with the place.
 async function jump(area: Area, x: number, z: number, facing: number, kicker: string, note: string) {
   if (travelling) return;
   travelling = true;
   sound.jump();
   const glow = materials.glow.emissiveColor;
   const normalGlow = glow.clone();
-  const startTime = performance.now();
-  const brighten = scene.onBeforeRenderObservable.add(() => {
-    const k = Math.min(1, (performance.now() - startTime) / 1500);
-    glow.copyFrom(normalGlow.scale(1 + 2 * k)); // the ring (and every Chronos light) swells as it fires
+  const fromHQ = currentArea === hq.area;
+  leavingHQ = fromHQ;
+  const brighten = animate(1.5, k => {
+    if (fromHQ) { jumpPower = k; glow.copyFrom(normalGlow.scale(1 + 2 * k)); }
   });
   await flashScreen(true);
-  scene.onBeforeRenderObservable.remove(brighten);
+  await brighten;
   glow.copyFrom(normalGlow);
+  leavingHQ = false;
+  jumpPower = area === hq.area ? 1 : 0;
   applyArea(area);
   player.root.position.set(x, area.floorHeight(x, z), z);
   player.root.rotation.y = facing;
   camera.snapTo(facing);
+  const clearFog = scene.fogDensity; // what the place's own fog is (setAtmosphere)
+  if (clearFog > 0) scene.fogDensity = clearFog * 4;
   await new Promise(resolve => window.setTimeout(resolve, 400));
   await flashScreen(false);
   travelling = false;
   saveGame();
   showNotice(kicker, note);
+  // The fog thins back to normal, or the pad's light dies away.
+  await animate(2.5, k => {
+    if (clearFog > 0 && currentArea === area) scene.fogDensity = clearFog * (4 - 3 * k);
+    if (area === hq.area) { jumpPower = 1 - k; glow.copyFrom(normalGlow.scale(1 + 2 * (1 - k))); } // the pad and lights fade
+  });
+  glow.copyFrom(normalGlow);
 }
 // To 1888 through the ring: you arrive at the top of the street, facing down it.
 const jumpTo1888 = () => jump(street.area, PLAYER_START_X, PLAYER_START_Z, PLAYER_START_FACING,
-  "WHITECHAPEL · 1888", "Fog, horses, coal smoke. The ring is a hundred and sixty years away.");
+  "WHITECHAPEL · 1888", streetTalk({ choice: journal.choiceOf, has: journal.hasFinished }) // (1.1) after the mission, the street has news
+    ?? "Fog, horses, coal smoke. The ring is a hundred and sixty years away.");
 // Home from where you arrived: you step out of the ring at HQ, facing down the hall.
 const arrivalSpot = new Vector3(PLAYER_START_X, 0, PLAYER_START_Z);
 const jumpHome = () => jump(hq.area, hq.fromRing.x, hq.fromRing.z, hq.fromRingFacing,

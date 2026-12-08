@@ -175,7 +175,13 @@ export function showChapterCard(title: string, text: string, list: string[] = []
     row.className = "bar-row";
     const name = document.createElement("span"); name.className = "bar-name"; name.textContent = bar.name;
     const track = document.createElement("span"); track.className = "bar-track";
-    const fill = document.createElement("span"); fill.className = "bar-fill"; fill.style.width = `${bar.value}%`;
+    // (1.1) The bar grows from the middle (where history stood): right and blue for up, left and amber for down.
+    // Drawn larger than the number (6% of the track per point) so small changes are easy to see.
+    const fill = document.createElement("span");
+    const width = Math.min(48, Math.abs(bar.change) * 6);
+    fill.className = `bar-fill ${bar.change < 0 ? "down" : "up"}`;
+    fill.style.width = `${bar.change === 0 ? 0 : width}%`;
+    fill.style.left = `${bar.change < 0 ? 50 - width : 50}%`;
     track.append(fill);
     const change = document.createElement("span"); change.className = "bar-change";
     change.textContent = bar.change === 0 ? "·" : bar.change > 0 ? `+${bar.change}` : `${bar.change}`;

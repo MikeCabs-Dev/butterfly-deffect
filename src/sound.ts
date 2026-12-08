@@ -249,12 +249,12 @@ export function createSound() {
         osc.frequency.exponentialRampToValueAtTime(end, t + 1.5);
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(type === "sine" ? 0.12 : 0.05, t + 1.3);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
+        gain.gain.exponentialRampToValueAtTime(type === "sine" ? 0.12 : 0.05, t + 1.35);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.1); // (1.1) a longer tail, into the other side
         osc.connect(gain).connect(master);
-        osc.start(t); osc.stop(t + 1.8);
+        osc.start(t); osc.stop(t + 2.2);
       }
-      for (let i = 0; i < 6; i++) burst(t + 1.2 + i * 0.05, 600 + i * 300, 0.08, 0.4);
+      for (let i = 0; i < 8; i++) burst(t + 1.2 + i * 0.07, 600 + i * 250, 0.08, 0.5);
     },
     // A new clue in the journal: two soft notes, rising.
     journal() {

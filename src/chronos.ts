@@ -5,7 +5,7 @@
 //   North wall: the atrium window over 2048 London at night (the skyline is drawn on the glass, in code).
 //   South wall: the timeline wall, a big screen: the line from 1888 to 2048 and the five measures (timeline.ts).
 //   East end:   Dr. Shaw's desk (north) and Professor Hayes's archive of old books (south).
-import { MeshBuilder, Scene, Vector3 } from "@babylonjs/core";
+import { Color3, Mesh, MeshBuilder, Scene, StandardMaterial, Vector3 } from "@babylonjs/core";
 import type { Materials } from "./scene";
 import { buildRoom } from "./rooms";
 
@@ -86,7 +86,7 @@ export function buildChronosHQ(scene: Scene, materials: Materials) {
       for (let i = 1; i < 8; i++) box("timeline tick", sx - 2.6 + i * 0.65, 2.3, -D + 0.075, 0.02, 0.08, 0.01, m.glow);
       // Under the line, a faint base for the five measures (the bars themselves change, see setMeasures).
       box("measures base", sx, 1.0, -D + 0.07, 4.4, 0.015, 0.01, m.glow);
-      box("measures midline", sx, 1.4, -D + 0.07, 4.4, 0.006, 0.01, m.glow);
+      box("measures midline", sx, 1.4, -D + 0.07, 4.4, 0.012, 0.01, m.glow);
 
       // ---- Dr. Shaw's desk (north-east): white and steel, with a screen and a chair ----
       box("shaw desk", 5.4, 0.74, 2.6, 2.0, 0.06, 0.9, m.hqPanel);
@@ -144,18 +144,62 @@ export function buildChronosHQ(scene: Scene, materials: Materials) {
     hq.area.nodes.push(bar);
     return bar;
   });
+  // (1.1) Each bar grows up (blue-white) or down (amber) from the midline, where history stood; 8 cm per point,
+  // so even a small nudge shows. No change: a thin dash on the midline.
   function setMeasures(values: number[]) {
     values.forEach((value, i) => {
-      // 50 reaches the midline, 0.4 m above the base; each point is 3 cm, so even a small nudge shows.
-      const h = Math.min(0.8, 0.4 + (value - 50) * 0.03);
-      measureBars[i].scaling.y = Math.max(0.01, h);
-      measureBars[i].position.y = 1.0 + h / 2;
+      const change = value - 50;
+      const h = change === 0 ? 0.02 : Math.min(0.38, Math.abs(change) * 0.08);
+      measureBars[i].scaling.y = h;
+      measureBars[i].position.y = 1.4 + (change < 0 ? -h / 2 : h / 2) * (change === 0 ? 0 : 1);
+      measureBars[i].material = change < 0 ? materials.lamp : materials.glow;
     });
   }
   setMeasures([50, 50, 50, 50, 50]);
+
+  // ---- The jump (1.1): a spinning inner ring and a column of light, separate from the merged room ----
+  const ringCentre = hq.at(-5, 0).add(new Vector3(0, 1.85, 0));
+  // Eight short glowing bars on a circle inside the ring, merged into one mesh. The ring stands across the room
+  // (in the y–z plane), so it spins about the x axis. Still at rest; it spins up during a jump.
+  const segments: Mesh[] = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const seg = MeshBuilder.CreateBox("ring segment", { width: 0.05, height: 0.42, depth: 0.07 }, scene);
+    seg.position.set(0, Math.cos(a) * 1.42, Math.sin(a) * 1.42);
+    seg.rotation.x = -a;
+    segments.push(seg);
+  }
+  const spinner = Mesh.MergeMeshes(segments, true)!;
+  spinner.name = "ring spinner";
+  spinner.position = ringCentre.clone();
+  spinner.material = materials.glow;
+  hq.area.nodes.push(spinner);
+  // The column of light: a soft see-through cylinder over the pad, only shown during a jump.
+  const beamMaterial = new StandardMaterial("jump beam", scene);
+  beamMaterial.diffuseColor = new Color3(0, 0, 0);
+  beamMaterial.emissiveColor = new Color3(0.7, 0.88, 1);
+  beamMaterial.disableLighting = true;
+  beamMaterial.alpha = 0;
+  beamMaterial.backFaceCulling = false;
+  const beam = MeshBuilder.CreateCylinder("jump beam", { height: 3.8, diameterTop: 1.3, diameterBottom: 2.2, tessellation: 32, cap: Mesh.NO_CAP }, scene);
+  beam.position = hq.at(-5, 0).add(new Vector3(0, 1.9, 0));
+  beam.material = beamMaterial;
+  beam.isPickable = false;
+  beam.setEnabled(false);
+  // k = 0 (at rest) … 1 (the moment of the jump): the spinner turns faster and (withBeam) the column brightens.
+  // Arriving home there's no column: the camera would be inside it.
+  let spin = 0;
+  function setJumpPower(k: number, dt: number, withBeam: boolean) {
+    spin += dt * (0.3 + 14 * k * k);
+    spinner.rotation.x = spin;
+    const alpha = withBeam ? 0.55 * k : 0;
+    beamMaterial.alpha = alpha;
+    beam.setEnabled(alpha > 0.005);
+  }
   return {
     area: hq.area,
     setMeasures,                               // the timeline wall's five bars (values 0–100)
+    setJumpPower,                              // the jump: spinner speed and the column of light (0–1)
     staffDoor: staffDoor.use,                  // the door to the rest of HQ (staff only)
     ringSpot: hq.at(-5, 0),                    // in the middle of the ring: where you jump from and arrive
     fromRing: hq.at(-3.0, 0), fromRingFacing: Math.PI / 2, // stepping off the ring, facing into the room

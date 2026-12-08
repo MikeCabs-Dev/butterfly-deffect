@@ -58,9 +58,12 @@ html, body, #game-root { margin: 0; width: 100%; height: 100%; height: 100dvh; o
 .bar-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; margin: 6px 0 10px; font-family: system-ui, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: .08em; color: #9fc4e0; }
 .bar-name { width: 100%; margin-bottom: 3px; } /* the name on its own line, the bar and the change under it */
 .bar-track { position: relative; flex: 1; height: 8px; background: rgba(130,200,255,.12); border-radius: 4px; overflow: hidden; }
-.bar-track::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.5); } /* where history stood */
-.bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #4e9fd8, #bfe3ff); border-radius: 4px; }
-.bar-change { width: 26px; flex: none; text-align: right; color: #e3ecf4; }
+.bar-track::after { content: ""; position: absolute; left: calc(50% - 1px); top: -2px; bottom: -2px; width: 2px; background: rgba(255,255,255,.7); } /* where history stood */
+.bar-track { overflow: visible; }
+.bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.bar-fill.up { background: linear-gradient(90deg, #4e9fd8, #bfe3ff); }
+.bar-fill.down { background: linear-gradient(90deg, #f0c27a, #c98a3c); }
+.bar-change { width: 26px; flex: none; text-align: right; color: #e3ecf4; font-size: 11px; }
 #chapter-continue { margin-top: 20px; background: #b48a50; color: #17191d; border: 0; padding: 10px 18px; border-radius: 4px; font-weight: 800; letter-spacing: .1em; font-size: 10px; cursor: pointer; }
 .card-open #hint, .card-open #mobile-controls { visibility: hidden; }
 .journal-buttons { display: flex; justify-content: space-between; align-items: end; gap: 12px; }
@@ -73,9 +76,14 @@ html, body, #game-root { margin: 0; width: 100%; height: 100%; height: 100dvh; o
 #fade { position: absolute; inset: 0; z-index: 8; background: #07090c; opacity: 0; pointer-events: none; transition: opacity .38s ease; }
 #fade.on { opacity: 1; pointer-events: auto; }
 /* The jump through the ring: a cold white light that fills the screen and slowly clears on the other side. */
-#jump-flash { position: absolute; inset: 0; z-index: 8; background: radial-gradient(circle at 50% 50%, #ffffff 0%, #e6f3ff 45%, #b9dcff 100%); opacity: 0; pointer-events: none; transition: opacity 1.4s ease-in; }
-#jump-flash.on { opacity: 1; pointer-events: auto; }
-#jump-flash:not(.on) { transition: opacity 1.2s ease-out; }
+/* (1.1) A ring of light opens from the middle of the screen and swallows the picture, then shrinks away. */
+#jump-flash { position: absolute; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; }
+#jump-flash.on { pointer-events: auto; }
+#jump-flash::before { content: ""; position: absolute; left: 50%; top: 50%; width: 100vmax; height: 100vmax; margin: -50vmax 0 0 -50vmax; border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #f2f9ff 50%, #bfe3ff 62%, rgba(140,205,255,.85) 66%, rgba(120,190,255,0) 71%);
+  transform: scale(0); transition: transform 1.45s cubic-bezier(.55,0,.85,.35); }
+#jump-flash.on::before { transform: scale(3.2); }
+#jump-flash:not(.on)::before { transition: transform 1.25s cubic-bezier(.2,.6,.4,1); }
 #sound-button { position: absolute; top: 50px; right: calc(max(24px, env(safe-area-inset-right)) + 104px); padding: 6px 10px; border: 1px solid rgba(255,255,255,.3); border-radius: 4px; background: rgba(15,19,25,.68); color: #e4d8c6; font-size: 9px; font-weight: 800; letter-spacing: .12em; cursor: pointer; }
 #fullscreen-button { position: absolute; top: 50px; right: max(24px, env(safe-area-inset-right)); padding: 6px 10px; border: 1px solid rgba(255,255,255,.3); border-radius: 4px; background: rgba(15,19,25,.68); color: #e4d8c6; font-size: 9px; font-weight: 800; letter-spacing: .12em; cursor: pointer; }
 /* Shown only on phones held upright (see the media query below). */
@@ -140,4 +148,24 @@ html, body, #game-root { margin: 0; width: 100%; height: 100%; height: 100dvh; o
   #dialogue { bottom: 105px; }
   /* A question can't be answered with the joystick or INTERACT, so it may cover them. */
   #dialogue.has-choices { bottom: calc(10px + env(safe-area-inset-bottom)); }
+}
+/* (1.1) Short screens (a phone held sideways): the chapter, mission and timeline cards fit without scrolling,
+   and if anything is still too long, the button stays visible at the bottom. */
+@media (max-height: 430px) {
+  #chapter-card { padding: 12px 18px 0; max-height: calc(100% - 16px); }
+  #chapter-card .dialogue-kicker { margin-bottom: 2px; }
+  #chapter-title { font-size: 17px; margin-bottom: 6px; }
+  #chapter-text { font-size: 12px; line-height: 1.4; }
+  #chapter-list { font-size: 11px; line-height: 1.35; margin-top: 6px; padding-top: 6px; }
+  #chapter-continue { position: sticky; bottom: 0; margin: 8px auto 0; padding: 8px 16px; box-shadow: 0 0 0 10px rgba(14,17,23,.97); }
+  #chapter-card { padding-bottom: 10px; }
+  #chapter-card.chronos { padding: 10px 18px; width: min(820px, calc(100% - 24px)); column-gap: 18px; }
+  #chapter-card.chronos #chapter-title { font-size: 14px; margin-bottom: 4px; }
+  #chapter-card.chronos #chapter-text { font-size: 11px; }
+  #chapter-card.chronos #chapter-list { font-size: 10.5px; line-height: 1.3; }
+  #chapter-card.chronos #chapter-list li { margin-bottom: 4px; padding-left: 8px; }
+  #chapter-card.chronos #chapter-continue { box-shadow: 0 0 0 10px rgba(10,16,24,.96); }
+  #chapter-bars { margin-top: 6px; padding-top: 4px; }
+  #chapter-card.chronos > #chapter-bars { margin-top: 6px; }
+  .bar-row { font-size: 9px; margin: 2px 0 6px; }
 }
