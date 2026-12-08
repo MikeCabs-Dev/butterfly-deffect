@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08; waiting for the owner's phone check.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
+| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08; waiting for the owner's phone check.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -702,6 +702,51 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
   - The timeline card needs a short scroll on the phone to reach CLOSE.
   - Coming back to Whitechapel after the mission is allowed, but nothing new happens there yet.
 - **Recommendation: Go.** Upload 1.0, then your phone check. After that, the natural next step is the second mission (a new jump from HQ to another time), using the hub as it is now.
+
+**Owner's phone check (2026-12-08):** "looks good". **Owner's decision:** next is **Polish, part four** (section 23), built as a **whole milestone**: once the plan is approved, all the tasks are built in one go, with a stop only for the test pass and the upload.
+
+---
+
+## 23. Prototype 1.1 plan: "Polish, part four" (approved 2026-12-08 with the default answers; tasks 1–5 done, see section 24)
+
+**Goal:** make what 1.0 added feel finished, using the weak spots from the 1.0 evaluation (section 22). No new mission. Same rules: everything made in code, light enough for the phone.
+
+**How it's built (the owner's choice):** after you approve this plan, Claude builds tasks 1–4 one after the other without stopping, with one focused check per task, then stops at task 5 with the results and asks before uploading.
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 ✅ | **A better jump** | At HQ: a second, inner ring that spins faster and faster as it fires, and a column of light rising from the pad around you. On screen: instead of a flat white fade, a bright ring of light that opens from the middle and swallows the picture, then shrinks away on the other side. Arriving in 1888: a moment of thicker fog that clears. Arriving home: the pad glows and fades. The same jump sound, a little longer. | Both jumps, with a picture mid-jump. FPS during the jump. |
+| 2 ✅ | **A clearer timeline** | On the card, each measure becomes a bar that grows left or right from the middle (where history stood): blue to the right for "up", amber to the left for "down". The change is drawn larger, so +3 and −3 are easy to tell apart. On the wall, the bars do the same (from the midline, up or down). | One finished save: the bars match the numbers. |
+| 3 ✅ | **The card fits the phone** | At phone size, the timeline card (and the MISSION COMPLETE card) fit with no scrolling: tighter spacing and text, and the CLOSE button always visible at the bottom. | Pictures at 844 × 390 of both cards. |
+| 4 ✅ | **Whitechapel after the mission** | If you go back after the mission, the street knows what happened. Five people get a new line depending on what you did with the book (and a few on where Ada went): Nell, the constable, the costermonger, Pike at the Gazette, and the barman at the Red Lion. A short notice when you arrive: what the street is talking about. | One finished save, walk to the five. |
+| 5 ✅ | **1.1 test pass** | PC check, labels to 1.1, a short evaluation, upload (when you say so), your phone check. Paths are not replayed (your rule). | |
+
+**Questions for you (defaults in bold):**
+1. **The jump: spinning ring, light column and the opening ring of light on screen (default),** or keep it simpler (just the spinning ring)?
+2. **The timeline bars: grow left/right from the middle, blue up and amber down (default),** or keep full bars and only make the numbers bigger?
+3. **Whitechapel after the mission: five people with new lines and an arrival notice (default),** or also a small new scene (for example Ada or Hale, depending on your choices)? A scene would add a day of work.
+4. **The name: "Prototype 1.1" (default).**
+
+**Owner's answer (2026-12-08):** approved with the defaults. Built in one go, as asked.
+
+---
+
+## 24. Prototype 1.1 test pass and evaluation (task 5, 2026-12-08)
+
+**What was built and checked on PC (Claude's built-in browser), one focused check per task:**
+- **Task 1, a better jump.** A ring of eight short glowing bars inside the ring turns slowly all the time and spins up as the jump fires; a soft column of light rises from the pad; on screen, a ring of white light opens from the middle and swallows the picture, then shrinks away on the other side. Arriving in 1888, the fog starts four times as thick and clears over 2.5 seconds (measured: 0.192 down to the normal 0.048). Arriving home, the pad and the Chronos lights glow and fade, and the inner ring slows down. The jump sound has a longer tail. **Pictures taken mid-jump. 60 FPS on average during the whole jump and arrival.** One problem found and fixed: arriving home, the camera ended up inside the column of light, so the column now only rises when you leave.
+- **Task 2, a clearer timeline.** On the card, each measure grows from the middle line (where history stood): blue to the right for up, amber to the left for down, 6% of the bar per point. On the wall, the bars grow up or down from the midline (8 cm per point), amber for down. Checked with a save that has up, down and no change: the card matched the numbers (+2, −2, +3, +2, ·). The wall's bars were too small at first and were doubled.
+- **Task 3, the cards fit the phone.** On short screens (under 430 px high), the cards are tighter, and the button sticks to the bottom if anything is still too long. At 844 × 390: the timeline card and the MISSION COMPLETE card both fit with no scrolling (pictures taken). This now works for any short screen, not only touch screens.
+- **Task 4, Whitechapel after the mission.** After the book's fate is decided, five people have new lines when you talk to them again: the fruit seller, the constable, Pike and the Red Lion's barman react to what you did with the book; Nell reacts to where Ada went. The constable adds a line on the police ending, and Pike one on the lie path. Coming back to 1888 after the mission, the arrival notice says what the street is talking about. Checked with the burned-book, Ada-with-Hale save: the notice, the fruit seller in person, and the other four lines.
+- **Task 5:** labels changed to Prototype 1.1. A fresh new game starts at HQ with the right objective, 60 FPS (worst frame 19 ms), and the inner ring turns at rest. The test page's own save was put back. No new errors.
+
+**Not checked:** the after-mission lines for taking or tearing the book and for the other Ada endings (written, same code as the ones checked); the jump sound; the real phone; the build's type check (no Node on this PC; it runs on GitHub at upload).
+
+**Evaluation:**
+- The four weak spots from the 1.0 evaluation are dealt with: the jump has a real moment to it, the timeline shows direction at a glance, the cards fit the phone, and Whitechapel is no longer silent after the mission.
+- Speed is unchanged (60 FPS at HQ and during the jump).
+- **The whole-milestone way of working went well:** four tasks built and checked in one run, with two small problems found and fixed along the way (the camera inside the column of light, and bars too small to see).
+- **Recommendation: Go.** Upload 1.1 when you say so, then your phone check (mostly the jump and the cards). After that, the natural next step is still the second mission.
 
 ---
 
@@ -1436,5 +1481,9 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
   - **How:** new `src/timeline.ts` (the record lines and the nudges), `chronos.ts` (the points, ticks and the five bars), `ui.ts`, `index.html`, `style.css` (the card's Chronos look and bars, two columns), `story.ts` (the wall's marker, the last objective), `main.ts` (opening the card, the bars following your decisions).
   - **Checked on PC:** with a finished test save (Pike told the truth, Ada to the police, seen, the book taken, the page reported): the card showed the five right lines and the sums were right (stability: police +3, book −3 = ·). At phone size (844 × 390) the records and all five bars fit side by side; only the last line and the CLOSE button need a short scroll. The first look at the wall showed it mirrored (2048 on the left); fixed and looked at again. **60 FPS** at the wall, under 35 draw calls. No new errors. The test page's own save was put back. **Not checked:** the other endings' lines (written, not played) and the card on the real phone.
 - **2026-12-08 (1.0, task 6, the test pass, local only):** labels changed to Prototype 1.0 (index.html). PC check of a fresh new game: HQ, the timeline wall before the mission, the briefing, the jump, the street; 60 FPS at HQ and in the street; an older save still loads where it was; no new errors. Evaluation in section 22: **Go**. Waiting for the owner's word to upload, then the phone check.
-- **2026-12-08 (1.0 uploaded):** the owner confirmed the upload of the 14 changed files, in two commits (the main folder, then `src`).
+- **2026-12-08 (1.0 uploaded):** the owner confirmed the upload of the 14 changed files, in two commits (the main folder, then `src`). GitHub build #29 passed, including the strict type check (#28 was cancelled because #29 replaced it). The play link shows Prototype 1.0 with no errors.
+- **2026-12-08 (1.0 phone check):** the owner played 1.0 on the phone: "looks good". 1.0 is closed.
+- **2026-12-08 (1.1 planned):** the owner chose **Polish, part four** as the next step, built as a whole milestone (all build tasks in one go, then a stop for the test pass and the upload). Plan in section 23: a better jump, a clearer timeline, cards that fit the phone, Whitechapel after the mission. Waiting for approval.
+- **2026-12-08 (1.1 built, local only):** the owner approved the 1.1 plan with the defaults and asked for it to be built in one go. Tasks 1–4 built and checked (a better jump, a clearer timeline, cards that fit the phone, Whitechapel after the mission), then task 5: labels to 1.1 and a fresh-game check. Details in section 24. **Go**; waiting for the owner's word to upload.
+- **2026-12-08 (1.1 uploaded):** on the owner's word, 8 files in two commits (the main folder, then `src`).
 - **Files changed since the last upload:** none.
