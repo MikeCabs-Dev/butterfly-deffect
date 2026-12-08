@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Waiting for the owner's word to upload, then the phone check.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
+| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Waiting for the owner's word to upload, then the phone check.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -807,6 +807,65 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 
 ---
 
+## 27. Prototype 1.3 plan: "The view from the tower" (the second mission, chapter two; approved by the owner 2026-12-08 with the default answers; tasks 1–5 done ✅, see section 28)
+
+**Goal:** finish the Paris mission's middle. Chapter one asked "where is Céleste?"; chapter two answers it, and the guard's choice from chapter one starts to matter. Same rules: everything made in code, light enough for the phone, one focused check per task, paths not replayed.
+
+**The story, in short:**
+- **The fake letter.** Céleste's "Gone to Lyon" letter spelt the family name wrong on purpose. In her room, with her notebooks beside it, the wrong letters spell a place: a message for Jules. It points **up the tower**, where Jules works and where nobody from the Société would look.
+- **Gaston's choice pays off** (each answer gives its own way forward, all three reach the end):
+  - **The truth:** Gaston becomes an ally. He tells you what he saw on Monday night: no one came out, but at 1 a.m. a covered cart left with something heavy, and two men in grey. And he gives you Céleste's room key, which she left with him.
+  - **The bribe:** Gaston sold your face as well as his silence. The man in grey is waiting on the avenue when you come out, and is in the way at Céleste's door. You get into her room by the landlady (a small extra step).
+  - **The lie:** a real Commission inspector turns up asking for "his colleague". Lucien the journalist covers for you, and he now wants the story in return.
+- **The man in grey.** THE LEGACY's agent from Whitechapel, seen at last: polite, English, always one step behind you. He doesn't fight; he warns. (Only met if Whitechapel's "seen" or the bribe put him on your trail; otherwise you see him from a distance.)
+- **The tower's first floor.** At night, after closing, Jules takes you up the workmen's stairs. The deck at 57 metres, with the lights of the exhibition below. Céleste is hiding there among the riveters' huts.
+- **The second choice in Paris:** what you tell Céleste. **The truth** (you come from 2048, and her machine works), **a half-truth** (you're an investigator from London, tracking THE LEGACY), or **nothing** (you only ask questions). It changes what she tells you about the machine, what she does in chapter three, and goes in the journal.
+- **Night falls.** When you come out of the pavilion, the evening turns to night: dark blue sky, the arc lamps and the tower's lamps come into their own.
+
+**What 1.3 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **Night on the Champ de Mars** | After the pavilion the sky, light and haze turn to night (a new "night" mood for Paris, saved with the game). Brighter lamps, lit windows, the tower's floors lit up. People move to their night places; a few go home. | Pictures before and after; FPS and draw calls at the arrival point. |
+| 2 | **Céleste's room** | A new small room (a garret near the Champ de Mars): a bed, a desk with violets going dry, notebooks of rings and figures, a window onto the tower. The fake letter becomes a little puzzle: the wrong letters, spelt out, give the place. | Read the letter and find the answer. |
+| 3 | **Gaston's three ways** | The truth / bribe / lie answers from chapter one each give their own steps to Céleste's room (the key from Gaston; the landlady while the man in grey watches; the inspector and Lucien). | Each answer reaches the room (checked with test saves, not replayed by hand). |
+| 4 | **New people** | The man in grey (THE LEGACY's agent), the real Commission inspector, Céleste's landlady, a tower foreman, and **Céleste herself** in a riveter's jacket. | Look at them; speed with everyone in. |
+| 5 | **The tower's first floor, and chapter two's story** | A new small area: the first floor's deck, railings and girders, the huts, and the view down the lit avenue (built in code, kept light: the city below is lights and shapes, not buildings). The climb with Jules, Céleste, the second choice and its replies, an END OF CHAPTER TWO card. Hayes's ticket: pick up an exhibition ticket for him (a small touch at home). | The whole chapter with one answer; FPS on the deck. |
+| 6 | **1.3 test pass** | PC check, labels to 1.3, a short evaluation, upload (when you say so), your phone check. | |
+
+**How it's built:** after you approve, tasks 1–5 in one go, with one focused check each, then a stop at task 6 with the results, before any upload. About the size of 1.2.
+
+**Questions for you (defaults in bold):**
+1. **Céleste is found at the end of chapter two (default),** or keep her hidden until chapter three?
+2. **The second choice is what you tell Céleste: the truth, a half-truth, or nothing (default),** or another choice (for example, whether to give Lucien the story for Le Figaro)?
+3. **Night falls after the pavilion (default),** or keep the evening as it is (cheaper on the phone)?
+4. **The tower: the first floor only (default).** The top could come in chapter three.
+5. **The name: "Prototype 1.3" (default).**
+
+**Owner's answer (2026-12-08):** approved with the defaults, to be built in one go.
+
+---
+
+## 28. Prototype 1.3 test pass and evaluation (task 6, 2026-12-08)
+
+**What was built and checked on PC (Claude's built-in browser), one focused check per task, with test saves set at the end of chapter one (one per answer to Gaston):**
+- **Task 1 ✅, night on the Champ de Mars.** Once you've searched the Société's pavilion, the avenue is at night: a dark blue sky with a faint warm glow low down, stars and a moon (up and to the left of the tower), dark blue clouds, a thin blue haze, moonlight instead of the evening sun, brighter gas and arc lamps, the pavilions' glass lit warm from inside, and glowing lamps along the tower's three floors. Nothing new to save: night follows from the story. Arriving by the ring at night has its own line. **Checked:** pictures from the arrival point and by the new gate; the scene draws 77 meshes (72 in the evening); one frame takes about 1 ms to prepare on PC. The night was too bright at first (it read as dusk) and was made darker. **Not measured:** frames per second (the test browser held frames back during this test, so the counter read 2; the frame time above shows the game itself isn't the cause; your phone check will tell).
+- **Task 2 ✅, Céleste's room** (new `src/paris-tower.ts`). A garret off the Avenue de Suffren: a sloping roof, an iron bed, the desk under the window (the lit tower outside), notebooks, the letter, violets going dry, drawings of rings on the wall, a washstand with her exhibitor's card. Reached by a new gate between the pavilions on the left of the avenue. **The letter's puzzle:** "Dear Jnles, Koss maman for me… the Sociéré… Céleste Vaudrin." The four wrong letters spell NORD (the tower's north pillar, Jules's). You pick an answer; a wrong one is gently corrected, so nobody gets stuck, and it isn't written down as a decision. **Checked:** the room's picture (it was too small for the camera at first and was made bigger), the puzzle with a wrong answer, the notebook and the card.
+- **Task 3 ✅, Gaston's three ways.** The truth: Gaston tells you about the cart at one in the morning and gives you Céleste's key. The bribe: Gaston won't talk ("I've been paid to"); the man in grey warns you; then Madame Roux lets you up, because he wanted in. The lie: the real inspector, Dufresne, calls your bluff; Lucien Bréval covers for you and wants the whole story in return; then Madame Roux lets you up for Lucien's sake. Each step has its own objective text. **Checked:** all three, by script, from a test save to Céleste's room (the "not yet" lines on the way included).
+- **Task 4 ✅, new people.** The man in grey (the same man as on the wharf: near the gate if he's on your trail, otherwise far off beyond the works hoarding, watching), M. Dufresne the inspector (black frock coat and top hat; he leaves after his scene), Madame Roux (black dress, grey shawl), Baptiste the night foreman (leather apron, black beard) and Céleste (a riveter's jacket too big for her, a cap). At night the flower seller and the couple go home, and Jules moves to the workmen's gate. **Checked:** pictures on the avenue and on the tower.
+- **Task 5 ✅, the tower's first floor and chapter two's story.** A new place: a deck of planks on iron 57 m up, a railing over the drop, the tower's legs and girders around and above you, three riveters' huts, a forge with glowing coals, girders waiting, the stairs down; and below, Paris at night: the avenue's two lines of lamps down to the glowing Galerie, the pavilions, the Seine with a bridge of lamps, and dark roofs with lit windows to the horizon. Jules takes you up (once you've read the letter); Baptiste knocks for Céleste; **the second choice: what you tell her** (the truth, a half-truth, or nothing), each with its own answers and clue; then **END OF CHAPTER TWO**, whose text depends on both your choices. Céleste's card goes to Hayes at HQ (he keeps it in his pocket). **Checked:** the truth answer to the end card (text and both decisions); Hayes's card scene appears and disappears at the right times. Problems found and fixed: the view from the railing was empty (the camera only drew 150 m ahead; on the tower it now draws 900 m, and what's below is drawn larger than life), the city's windows were hidden inside the buildings, and the stars were too big and in lines.
+- **Task 6:** labels changed to Prototype 1.3. The test page's own save was put back. No errors.
+
+**Not checked:** the half-truth and "nothing" answers (written, same code as the one checked); the "seen at the barge" lines of the man in grey (same code as the bribe line); speed on PC and phone (see task 1); the build's type check (no Node on this PC; it runs on GitHub at upload).
+
+**Evaluation:**
+- Chapter two answers chapter one's question (where is Céleste?) and makes Gaston's choice matter: three different evenings, one per answer, all reaching the same room.
+- Two new places with a different feel: a small warm room, and the first view from height in the game. The tower view is the most expensive thing so far (many small lights, merged into a few meshes); **the phone check matters most on the tower deck.**
+- Chapter three is set up: the heart of the machine at the top of the tower, the man in grey, Lucien's story.
+- **Recommendation: Go.** Upload 1.3 when you say so, then your phone check (mostly the night avenue and the tower: speed, the view, the card).
+
+---
+
 ## 10. Change log
 
 - **2026-12-06:** Reviewed Prototype 0.1 by reading the code. Found 4 critical bugs (B1–B4), 9 shortcomings and 2 setup risks. Wrote the Prototype 0.2 plan. Nothing in the game code has changed yet.
@@ -1547,4 +1606,8 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 - **2026-12-08 (1.2 planned):** the owner chose the **second mission** as the next step, set in **Paris, 1889** (the great exhibition, under the new iron tower). Plan in section 25: 1.2 is its first chapter (two missions in the game, the Paris briefing and a ring that asks where to, the Champ de Mars, the people of Paris, chapter one's story and first choice). Waiting for approval.
 - **2026-12-08 (1.2 built, local only):** the owner approved the 1.2 plan with the defaults, built in one go. Tasks 1–5 built and checked (two missions in the game, the Paris briefing and the ring that asks where to, the Champ de Mars and its tower, the people of Paris, chapter one's story with the guard's choice), then task 6: labels to 1.2, going home from Paris and back to Whitechapel. Details in section 26. **Go**; waiting for the owner's word to upload.
   - **How:** new `src/paris.ts` (the avenue, the tower, the sky, the Société's pavilion inside) and `src/paris-story.ts` (mission two's objectives, people, clues, the choice and the card); `story.ts` (mission one hands over to mission two), `journal.ts` (the mission name per objective), `main.ts` (Paris, its people, the ring's destination, the card), `people.ts` (the six Parisians and the couple), `figure.ts` (boater, kepi, bustle), `player.ts` (the Paris outfit), `scene.ts` and `areas.ts` (the warm evening), `world.ts` (lamp glows in any colour), `camera.ts` (it can be tilted, to look up at the tower on arrival), `ui.ts` (the card's mission name), `index.html` (labels).
-- **Files changed since the last upload:** `index.html`, this file, and in `src`: `paris.ts` (new), `paris-story.ts` (new), `main.ts`, `story.ts`, `journal.ts`, `ui.ts`, `scene.ts`, `areas.ts`, `world.ts`, `figure.ts`, `player.ts`, `people.ts`, `camera.ts` (15 files).
+- **2026-12-08 (1.2 uploaded):** on the owner's word ("Yes, upload 1.2"), 15 files went up in two commits. Build #33 passed, including the strict type check (#32 was cancelled because #33 replaced it). The play link shows "PROTOTYPE 1.2 · DEV" with no console errors. Next: the owner's phone check, mostly of Paris (speed, the tower, the chapter card).
+- **2026-12-08 (1.2 phone check):** the owner played 1.2 on the iPhone: "check is good". 1.2 is done.
+- **2026-12-08 (1.3 planned):** the owner asked for the 1.3 plan: Paris chapter two, "The view from the tower" (section 27). Waiting for approval.
+- **2026-12-08 (1.3 built, local only):** the owner approved the 1.3 plan with the defaults, built in one go. Tasks 1–5 built and checked (night on the Champ de Mars, Céleste's room and the letter's puzzle, Gaston's three ways, the new people, the tower's first floor and the second choice), then task 6: labels to 1.3. Details in section 28. **Go**; waiting for the owner's word to upload.
+- **Files changed since the last upload:** `index.html`, this file, `tools/make-test-page.ps1` (test hook only), and in `src`: `paris-tower.ts` (new), `paris.ts`, `paris-story.ts`, `main.ts`, `scene.ts`, `areas.ts`, `people.ts`, `journal.ts`, `camera.ts` (12 files).
