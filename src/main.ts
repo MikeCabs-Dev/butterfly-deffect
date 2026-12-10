@@ -118,6 +118,7 @@ import { createJournal } from "./journal";
 import { createStatsDisplay } from "./stats";
 import { setupFullscreenButton } from "./fullscreen";
 import { loadSave, writeSave, clearSave } from "./save";
+import { showMainMenu, skipMenuThisTime } from "./menu";
 import { createSound } from "./sound";
 import {
   hideLoading, onObjectiveClick, fadeScreen, flashScreen, setLocation, showNotice, onNewGame, showChapterCard, hideChapterCard, onChapterCardClose
@@ -1518,16 +1519,19 @@ const interactions = createInteractions(scene, player.root, interactables, {
 refreshStoryWorld();
 
 // The journal can't open in the middle of a conversation, and nothing else reacts while it (or the chapter card) is open.
-const somethingOpen = () => journal.isOpen() || chapterCardOpen;
-const toggleJournal = () => { if (!interactions.isBusy() && !travelling && !chapterCardOpen) journal.toggle(); };
+// (1.0) The main menu is shown on launch, over the world; nothing in the game reacts until it's gone.
+let menuOpen = !skipMenuThisTime();
+const somethingOpen = () => menuOpen || journal.isOpen() || chapterCardOpen;
+const toggleJournal = () => { if (!menuOpen && !interactions.isBusy() && !travelling && !chapterCardOpen) journal.toggle(); };
 onObjectiveClick(toggleJournal);
 const controls = createControls({
   interact: () => {
+    if (menuOpen) return;
     if (chapterCardOpen) closeChapterCard();
     else if (!journal.isOpen() && !travelling) interactions.interact();
   },
   journal: toggleJournal,
-  back: () => { if (chapterCardOpen) closeChapterCard(); else if (journal.isOpen()) journal.close(); },
+  back: () => { if (menuOpen) return; if (chapterCardOpen) closeChapterCard(); else if (journal.isOpen()) journal.close(); },
   choose: (number) => { if (!somethingOpen()) interactions.choose(number); }
 });
 const stats = createStatsDisplay(engine, scene);
@@ -1550,10 +1554,15 @@ if (!saved) {
   keepPlayerInArea(player.root, savedArea); // never start inside a wall, even if the room changed since
   player.root.rotation.y = saved.facing;
   camera.snapTo(saved.facing);
-  if (saved.finished.length > 0) showNotice("WELCOME BACK", "Your investigation continues where you left it. To start again, open the journal and choose NEW GAME.");
 } else {
   applyArea(street.area);
 }
+if (menuOpen) showMainMenu(document.getElementById("game-root")!, {
+  hasSave: !!saved,
+  newGame,
+  quit: saveGame,
+  closed: () => { menuOpen = false; }
+});
 window.setInterval(saveGame, 3000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveGame(); });
 window.addEventListener("pagehide", saveGame);
