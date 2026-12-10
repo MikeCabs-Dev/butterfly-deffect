@@ -2424,4 +2424,5 @@ The last chapter. Everything that THE LEGACY did across the game comes back to o
 - **2026-12-10 (1.19 built):** THE LEGACY, chapter one: Berlin, 30 January 1933, the Gesellschaft's house, Paul Adler and the Lise Meitner cameo (section 57). Checked on the PC.
 - **2026-12-10 (1.20 built):** THE LEGACY, chapter two, the end of the game: the hall, the cellar ring, Professor Lenz, the mission and THE END cards, Hayes's last debrief, the timeline entries (section 58). Checked on the PC.
 - **2026-12-10 (uploaded):** 1.13 to 1.20 uploaded to GitHub: all of `src/`, `index.html`, `DEVELOPMENT_PLAN.md` and `tools/make-test-page.ps1`. Before the upload, the strict type check on the test page found one slip in `src/berlin-story.ts` (the photograph's last line); it was fixed.
+- **2026-12-10 (version 1.0):** the finished game no longer says "prototype": the tab title is now just THE BUTTERFLY (D)EFFECT, and the label under it reads VERSION 1.0 (it said PROTOTYPE 1.20 · DEV). Uploaded.
 - **Files changed since the last upload:** none.
