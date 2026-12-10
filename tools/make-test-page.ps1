@@ -12,7 +12,7 @@ $files = @{}
 Get-ChildItem "$Root\src" -Filter *.ts | ForEach-Object { $files[$_.Name] = [IO.File]::ReadAllText($_.FullName, $utf8) }
 # Test-only hook: lets test scripts reach the game objects (e.g. move the player straight to a spot).
 # It is added to this test page only, never to the real game.
-$files['main.ts'] += "`nimport { buildRoom as __buildRoom } from `"./rooms`";`n(window as any).__game = { player, office, street, travel, interactions, journal, clerk, camera, enterGazette, scene, materials, buildRoom: __buildRoom, lodging, landlady, hale, enterLodging, goUpstairs, interactables, redLion, barman, docker, gossip, enterRedLion, costermonger, sailor, nell, constable, wharf, lantern, goDownToRiver, enterLantern, refreshStoryWorld, paris, celesteRoom, towerDeck, enterLodgings, climbTower, enterPavilion, jumpToParis, towerTop, climbToTop, jumpHome, hq, showTimeline };`n"
+$files['main.ts'] += "`nimport { buildRoom as __buildRoom } from `"./rooms`";`n(window as any).__game = { player, office, street, travel, interactions, journal, clerk, camera, enterGazette, scene, materials, buildRoom: __buildRoom, lodging, landlady, hale, enterLodging, goUpstairs, interactables, redLion, barman, docker, gossip, enterRedLion, costermonger, sailor, nell, constable, wharf, lantern, goDownToRiver, enterLantern, refreshStoryWorld, paris, celesteRoom, towerDeck, enterLodgings, climbTower, enterPavilion, jumpToParis, towerTop, climbToTop, jumpHome, hq, showTimeline, lisbon, jumpToLisbon };`n"
 $css  = [IO.File]::ReadAllText("$Root\src\style.css", $utf8)
 $html = [IO.File]::ReadAllText("$Root\index.html", $utf8)
 $body = [regex]::Match($html, '(?s)<body>(.*?)<script').Groups[1].Value
