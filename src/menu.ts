@@ -3,6 +3,7 @@
 //   CONTINUE  - carry on from the saved game (greyed out when there isn't one).
 //   QUIT      - asks first; then a "thank you for playing" screen. (A web page can't close its own window,
 //               so that screen stays up, with a way back to the menu.)
+// (1.0) The MAIN MENU button (top right, by SOUND) opens the same menu during play, asking first whether to save.
 // After NEW GAME the page reloads to start clean; a flag in sessionStorage skips the menu that one time.
 
 const SKIP_KEY = "butterfly-deffect-skip-menu";
@@ -12,6 +13,7 @@ export type MenuActions = {
   newGame: () => void;   // erases the save and reloads
   quit: () => void;      // saves (called before the thank-you screen)
   closed: () => void;    // the menu has gone and play starts
+  askSave?: () => void;  // (opened during play) ask "save first?"; this saves
 };
 
 // True (once) right after NEW GAME reloaded the page: go straight into the game.
@@ -57,6 +59,7 @@ export function showMainMenu(root: HTMLElement, actions: MenuActions) {
   };
   const row = (...buttons: HTMLElement[]) => { const r = document.createElement("div"); r.className = "menu-row"; r.append(...buttons); return r; };
 
+  let declinedSave = false; // NO to "save first?": then QUIT doesn't save either
   const close = () => { menu.remove(); actions.closed(); };
   const startNew = () => { markSkipMenu(); actions.newGame(); };
 
@@ -87,12 +90,21 @@ export function showMainMenu(root: HTMLElement, actions: MenuActions) {
     );
   }
   function thankYou() {
-    actions.quit();
+    if (!declinedSave) actions.quit();
     card(
       title("THANK YOU FOR PLAYING MY GAME"),
-      "Your progress is saved. You can close this window now.",
+      declinedSave ? "Your game is as you last saved it. You can close this window now." : "Your progress is saved. You can close this window now.",
       button("BACK TO THE MENU", main)
     );
   }
-  main();
+  // (Opened during play.) Save first? YES saves and opens the menu; NO opens it without saving now; CANCEL goes back.
+  function askSave(save: () => void) {
+    card(
+      title("MAIN MENU"),
+      "Do you want to save your game before going to the main menu?",
+      row(button("YES, SAVE", () => { save(); main(); }, "primary"), button("NO", () => { declinedSave = true; main(); })),
+      button("CANCEL", close)
+    );
+  }
+  if (actions.askSave) askSave(actions.askSave); else main();
 }

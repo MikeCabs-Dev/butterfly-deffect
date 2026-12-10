@@ -7,6 +7,7 @@ export function createStatsDisplay(engine: Engine, scene: Scene) {
   let enabled = new URLSearchParams(window.location.search).has("fps");
   const instrumentation = new SceneInstrumentation(scene);
   let timer = 0;
+  let frames = 0; // (1.0) count the frames actually drawn: with the 30 FPS cap the engine's own count would still say 60
 
   window.addEventListener("keydown", (e) => {
     if (e.key.toLowerCase() !== "f" || e.repeat) return;
@@ -18,9 +19,11 @@ export function createStatsDisplay(engine: Engine, scene: Scene) {
   function update(dt: number) {
     if (!enabled) return;
     timer += dt;
+    frames++;
     if (timer < 0.5) return;
+    const fps = (frames / timer).toFixed(0);
     timer = 0;
-    const fps = engine.getFps().toFixed(0);
+    frames = 0;
     const drawCalls = instrumentation.drawCallsCounter.current;
     showStats(`FPS ${fps} · DRAW CALLS ${drawCalls} · OBJECTS ${scene.meshes.length}`);
   }

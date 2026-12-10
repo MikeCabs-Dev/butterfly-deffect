@@ -1144,8 +1144,9 @@ function showTimeline() {
 // door, every few seconds (your position), and when the page is hidden or closed.
 const saved = loadSave();
 let resetting = false; // true while starting a new game, so nothing is saved again before the reload
-function saveGame() {
+function saveGame(evenInMenu = false) {
   if (resetting || travelling) return;
+  if (menuOpen && !evenInMenu) return; // (1.0) nothing is saved behind the main menu unless you choose to
   writeSave({
     ...journal.state(),
     area: currentArea.name,
@@ -1557,15 +1558,32 @@ if (!saved) {
 } else {
   applyArea(street.area);
 }
-if (menuOpen) showMainMenu(document.getElementById("game-root")!, {
+const gameRoot = document.getElementById("game-root")!;
+if (menuOpen) showMainMenu(gameRoot, {
   hasSave: !!saved,
   newGame,
   quit: saveGame,
   closed: () => { menuOpen = false; }
 });
-window.setInterval(saveGame, 3000);
+// (1.0) The MAIN MENU button during play: asks whether to save, then shows the menu (CONTINUE carries straight on).
+// While the menu is up the game isn't saved by the timer, so NO really leaves the last save as it was.
+const menuButton = document.getElementById("menu-button") as HTMLButtonElement;
+menuButton.addEventListener("click", (e) => {
+  e.stopPropagation();
+  menuButton.blur();
+  if (menuOpen || travelling) return;
+  menuOpen = true;
+  showMainMenu(gameRoot, {
+    hasSave: true,
+    newGame,
+    quit: () => saveGame(true),
+    closed: () => { menuOpen = false; },
+    askSave: () => saveGame(true)
+  });
+});
+window.setInterval(() => saveGame(), 3000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveGame(); });
-window.addEventListener("pagehide", saveGame);
+window.addEventListener("pagehide", () => saveGame());
 
 // Keep the 3D picture the same shape as the screen. On iPhones the "resize" event after turning the
 // phone arrives before the page has its new size, so the picture kept the old (portrait) shape and
@@ -1578,11 +1596,23 @@ function fitCanvas() {
   engine.resize();
 }
 
+// (1.0) Frame rate: 30 or 60, picked with the FPS button (top right). Every launch starts at 30: steadier and
+// kinder to a phone's battery. At 30, every other screen refresh is skipped (with a little slack, so a refresh
+// that comes a hair early still counts).
+let fpsCap = 30;
+const fpsButton = document.getElementById("fps-button") as HTMLButtonElement;
+fpsButton.addEventListener("click", (e) => {
+  e.stopPropagation();
+  fpsButton.blur();
+  fpsCap = fpsCap === 30 ? 60 : 30;
+  fpsButton.textContent = fpsCap + " FPS";
+});
 let last = performance.now();
 const playerEyes = new Vector3(); // where the player's eyes are, so people can look them in the eye
 engine.runRenderLoop(() => {
-  fitCanvas();
   const now = performance.now();
+  if (now - last < 1000 / fpsCap - 4) return; // too soon for the chosen frame rate: skip this refresh
+  fitCanvas();
   const dt = Math.min(0.04, (now - last) / 1000);
   last = now;
   const time = now / 1000;

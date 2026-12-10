@@ -28,7 +28,7 @@ export function createControls(actions: ControlActions) {
   });
   window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
 
-  // Phone INTERACT button. (There's no RUN button: pushing the joystick to its edge runs.)
+  // Phone INTERACT button. (There's no RUN button: holding the joystick at its edge for a second runs.)
   const interactButton = document.getElementById("interact-button")!;
   interactButton.addEventListener("pointerdown", (e) => { e.preventDefault(); actions.interact(); });
 
@@ -36,20 +36,26 @@ export function createControls(actions: ControlActions) {
   const joystick = document.getElementById("joystick")!;
   const stick = document.getElementById("stick")!;
   let joystickPointer: number | null = null;
+  // (1.0) When the stick reached the edge (performance.now()), or null when it isn't there. Running starts only after
+  // it has stayed at the edge for RUN_HOLD_MS, so a quick push to the edge still walks.
+  const RUN_HOLD_MS = 1000;
+  let edgeSince: number | null = null;
   function updateStick(e: PointerEvent) {
     const rect = joystick.getBoundingClientRect();
     const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
     const dx = e.clientX - cx, dy = e.clientY - cy;
     const max = rect.width * 0.32;
+    if (!(max > 0)) return; // joystick not laid out (hidden): don't divide by zero
     const length = Math.min(max, Math.hypot(dx, dy));
     const angle = Math.atan2(dy, dx);
     const sx = Math.cos(angle) * length, sy = Math.sin(angle) * length;
     stick.style.transform = `translate(${sx}px, ${sy}px)`;
     moveX = sx / max;
     moveY = -sy / max;
+    if (length / max > 0.92) edgeSince ??= performance.now(); else edgeSince = null;
   }
   function resetStick() {
-    joystickPointer = null; moveX = 0; moveY = 0; stick.style.transform = "translate(0,0)";
+    joystickPointer = null; moveX = 0; moveY = 0; edgeSince = null; stick.style.transform = "translate(0,0)";
   }
   joystick.addEventListener("pointerdown", (e) => {
     joystickPointer = e.pointerId;
@@ -69,9 +75,10 @@ export function createControls(actions: ControlActions) {
     if (keys.has("d") || keys.has("arrowright")) x += 1;
     if (keys.has("w") || keys.has("arrowup")) y += 1;
     if (keys.has("s") || keys.has("arrowdown")) y -= 1;
-    // Pushing the joystick to its edge runs.
-    const joystickPush = Math.hypot(moveX, moveY);
-    return { x, y, run: keys.has("shift") || joystickPush > 0.92 };
+    // Holding the joystick at its edge for a second runs; the knob lights up while running.
+    const joystickRun = edgeSince !== null && performance.now() - edgeSince >= RUN_HOLD_MS;
+    stick.classList.toggle("running", joystickRun);
+    return { x, y, run: keys.has("shift") || joystickRun };
   }
 
   return { read };
