@@ -70,8 +70,31 @@
         <div>ROTATE YOUR PHONE</div>
         <span>The game is played in landscape</span>
       </div>
-      <div id="loading">LOADING WHITECHAPEL…</div>
+      <div id="loading">LOADING…</div>
     </div>
+    <script>
+      // (1.0) The loading screen names the place you're about to arrive in: where your saved game is, or Chronos for a
+      // new game. It runs straight away, before the game itself has loaded.
+      (function () {
+        var places = {
+          "WHITECHAPEL, LONDON": ["street", "gazette office", "lodging house", "hale's room", "red lion", "lantern and oar", "house kitchen", "top room", "wharf"],
+          "CHRONOS, LONDON": ["chronos hq", "board floor"],
+          "PARIS": ["champ de mars", "société pavilion", "celeste room", "tower first floor", "tower top"],
+          "LISBON": ["lisbon street", "pensao hall", "wynn room", "belem quay"],
+          "VENICE": ["venice campo", "cafe back room", "glass island"],
+          "NEW YORK": ["new york street", "golden hour club", "golden hour cellar", "crane rooftop"],
+          "THE ALPS": ["alpweg meadow", "sonnhorn observatory", "cheese hut"],
+          "ROME": ["rome street", "rome room"],
+          "BERLIN": ["berlin street", "gesellschaft hall", "gesellschaft cellar"]
+        };
+        var name = "CHRONOS, LONDON";
+        try {
+          var save = JSON.parse(localStorage.getItem("butterfly-deffect-save") || "null");
+          for (var city in places) if (save && places[city].indexOf(save.area) >= 0) name = city;
+        } catch (e) { /* no save, or an unreadable one: a new game starts at Chronos */ }
+        document.getElementById("loading").textContent = "LOADING " + name + "…";
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
