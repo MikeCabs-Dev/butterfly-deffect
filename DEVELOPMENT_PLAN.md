@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Waiting for the owner's word to upload, then the phone check.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
+| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Uploaded 2026-12-08 (build #36 passed; #34 and #35 were replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.4, "The top of the tower" (Paris, chapter three and the mission's end): approved 2026-12-10 and built (sections 29–30). PC test pass done; waiting for the owner's go to upload.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -866,6 +866,74 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 
 ---
 
+## 29. Prototype 1.4 plan: "The top of the tower" (the second mission, chapter three, and its end; drafted 2026-12-09, approved with the defaults 2026-12-10, built)
+
+**Goal:** finish the second mission, the way the first one ended: a last climb, a last confrontation, a decision that changes the record, a MISSION COMPLETE card, and a debrief at Chronos where the timeline wall shows what Paris changed. Same rules: everything made in code, light enough for the phone, one focused check per task, paths not replayed.
+
+**The story, in short:**
+- **The way up depends on what you told Céleste:**
+  - **The truth:** she comes with you. She knows exactly where the heart is: in the lantern at the very top, under the beacon.
+  - **The half-truth:** she won't come, but she gives you a test: a line of figures from her notebook. Read right, it says where (a little puzzle like the letter, wrong answers gently corrected).
+  - **Nothing:** you find it the hard way. Baptiste the foreman remembers her carrying "a lamp that wasn't a lamp" up to the top on Tuesday night, and the beacon's keeper noticed one of his spare lamps is heavier than the rest.
+- **The climb:** from the first floor, up the stairs past the second floor (a short scene: the wind gets up, the lamps of the first floor far below), then the last stretch to the top.
+- **The top, at dawn:** a small iron platform 276 m up, a railing, the lantern room with the beacon turning, and all of Paris below in the first grey-pink light. The man in grey is already there, or arrives right behind you:
+  - **Gaston's answer echoes:** on the truth, Gaston has warned Baptiste's men, who hold the stairs, so the man in grey comes up alone and late; on the bribe, he's there first, waiting; on the lie, Lucien Bréval has followed you up for his story, notebook in hand.
+  - **He talks, he doesn't fight.** He tells you a little of what THE LEGACY wants with a ring in 1889 (and, if you told Céleste the truth, he knows where you come from).
+- **The last choice: what to do with the heart of the machine**, a crystal regulator the size of a fist:
+  - **Take it to Chronos.** THE LEGACY's ring stays scrap. But Chronos now holds a piece of 1889 that shouldn't exist.
+  - **Give it back to Céleste.** It's her work. What she does with it is up to her (and the record shows what she did).
+  - **Destroy it.** Smash it on the girders and let the pieces fall. Nobody gets it, and Céleste's work is gone with it.
+- **MISSION COMPLETE · THE IMPOSSIBLE MACHINE**: a card with what happened, under your main decisions (Gaston, Céleste, the heart).
+- **Back at Chronos:** Shaw's debrief of Paris (one question: what goes in your report), Hayes on Céleste, and **the timeline wall** gains Paris's lines and moves its five measures again.
+- **Paris afterwards:** a few people on the avenue have something new to say (like the street's news in 1.1).
+
+**What 1.4 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **The top of the tower** ✅ | A new place: the top platform at dawn, the lantern room and turning beacon, the railing, the spire above, and Paris far below (the 1.3 view, reused and seen from much higher). A dawn sky. The second floor as a short stop on the way up. | Pictures; speed on the platform. |
+| 2 | **The way up** ✅ | Three ways to learn where the heart is, one per answer you gave Céleste (Céleste with you; her figures as a puzzle; Baptiste and the beacon's keeper). | Each answer reaches the top (test saves, by script). |
+| 3 | **The man in grey, and the last choice** ✅ | The confrontation at the top, with Gaston's answer changing who's there; the heart's fate (take it / give it back / destroy it), each with its own replies. | One full run to the card; the other answers' first lines. |
+| 4 | **Mission complete, and home** ✅ | The MISSION COMPLETE card for Paris. Shaw's Paris debrief (with its own report question), Hayes's last word, and the timeline wall with Paris's records and measures. | The card, the debrief and the wall. |
+| 5 | **Paris afterwards** ✅ | New lines for some people on the avenue, depending on what you did with the heart; Jules and Céleste. | Two or three conversations. |
+| 6 | **1.4 test pass** | PC check, labels to 1.4, a short evaluation, upload (when you say so), your phone check. | |
+
+**How it's built:** after you approve, tasks 1–5 in one go, with one focused check each, then a stop at task 6 with the results, before any upload. About the size of 1.3.
+
+**Questions for you (defaults in bold):**
+1. **The second mission ends with 1.4: mission complete, debrief and timeline (default),** or keep it going for another chapter?
+2. **The last choice is the heart's fate: take it to Chronos, give it back to Céleste, or destroy it (default),** or another choice?
+3. **Dawn at the top (default),** or still night (a little lighter on the phone)?
+4. **The man in grey talks but doesn't fight (default)**, like the Observer at the end of mission one.
+5. **The name: "Prototype 1.4" (default).**
+
+---
+
+## 30. Prototype 1.4 test pass and evaluation (2026-12-10, on PC)
+
+**What was built:**
+- **The top of the tower** (`paris-tower.ts`): a 10 m iron platform 276 m up with a railing, the glass lantern room with its brass door and lamp cases, the beacon turning on its roof (two pale beams), the spire and flag, the stair hatch, and the tower's shaft falling away past the second and first floors. A dawn sky (pink-gold towards the rising sun, blue overhead). Paris below is the same city as from the first floor, at dawn colours. New stairs up on the first floor, past the forge.
+- **The second floor** is a stop on the way up, told in the climb's text (not a place you walk around): kept light, as the plan allowed.
+- **The three ways up:** the truth (Céleste tells you and climbs with you); the half-truth (her figures, 12·1·14·20·5·18·14 = LANTERN, wrong answers gently corrected); nothing (Baptiste remembers her "lamp that wasn't a lamp", and old Morel the beacon keeper tells you which case).
+- **The man in grey at the top:** on the truth he comes up late, torn by Baptiste's men; on the bribe he's waiting there first; on the lie, Lucien follows him up. He talks: a door "to anywhen", THE LEGACY's long piece of work, and (if you told Céleste the truth) he knows about 2048. **The last choice:** keep the heart for Chronos, give it back to Céleste, or smash it.
+- **MISSION COMPLETE · THE IMPOSSIBLE MACHINE**, then home: Shaw's Paris debrief (its own report question: everything, or leave Céleste's name out), Hayes's last word (after the card, if you still have it), and the timeline wall with four Paris records and their nudges to the five measures.
+- **Paris afterwards:** new lines for the lamplighter, Madame Fleury, Lucien, Madame Roux, Jules and Céleste, by the heart's fate; the man in grey is gone from the avenue; a new arrival notice.
+- Labels set to **1.4**.
+
+**Checks on PC (test page):**
+- **The truth path, played to the end with the keys:** Céleste → the climb → the top → the lantern room → the man in grey → "give it back" → the MISSION COMPLETE card → jump home → Shaw's debrief ("leave her name out") → Hayes's card, then his last word → the timeline wall. All nine records fit on the card.
+- **Bribe + nothing and lie + half-truth, by script with test saves:** who is available and ready at each step (Baptiste, the stairs, the keeper, the lantern room, the man in grey waiting, Lucien at the top), the puzzle's question, the man in grey's first line on each, and the "afterwards" lines for one fate (destroy). All as designed.
+- **Pictures:** the platform, Paris below over the railing, the lantern room, the stairs up on the first floor.
+- **Speed at the top:** 16 meshes drawn, about 0.3 ms a frame to render on this PC. (The test browser slows its frame rate, so no FPS number here: your phone check is the real one.)
+
+**Fixed during the check:** Paris was hidden under the platform (from 276 m it was too steep to see over the railing), so the city below is spread wider than life and the haze is thinner; the beacon's beams start beyond the railing now, so they don't fill the camera.
+
+**Not checked:** the half-truth puzzle's wrong answers on screen, "keep it" and "smash it" played through (only their lines checked by script), the debrief's "everything" answer, and the phone.
+
+**Recommendation: Go.** Upload 1.4 when you say so, then your phone check (mostly the top of the tower: speed, the view, the beams, the card and the timeline).
+
+---
+
 ## 10. Change log
 
 - **2026-12-06:** Reviewed Prototype 0.1 by reading the code. Found 4 critical bugs (B1–B4), 9 shortcomings and 2 setup risks. Wrote the Prototype 0.2 plan. Nothing in the game code has changed yet.
@@ -1610,4 +1678,8 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 - **2026-12-08 (1.2 phone check):** the owner played 1.2 on the iPhone: "check is good". 1.2 is done.
 - **2026-12-08 (1.3 planned):** the owner asked for the 1.3 plan: Paris chapter two, "The view from the tower" (section 27). Waiting for approval.
 - **2026-12-08 (1.3 built, local only):** the owner approved the 1.3 plan with the defaults, built in one go. Tasks 1–5 built and checked (night on the Champ de Mars, Céleste's room and the letter's puzzle, Gaston's three ways, the new people, the tower's first floor and the second choice), then task 6: labels to 1.3. Details in section 28. **Go**; waiting for the owner's word to upload.
-- **Files changed since the last upload:** `index.html`, this file, `tools/make-test-page.ps1` (test hook only), and in `src`: `paris-tower.ts` (new), `paris.ts`, `paris-story.ts`, `main.ts`, `scene.ts`, `areas.ts`, `people.ts`, `journal.ts`, `camera.ts` (12 files).
+- **2026-12-08 (1.3 uploaded):** on the owner's word ("Yes, upload 1.3"), 12 files went up in three commits. Build #36 passed, including the strict type check (#34 and #35 were cancelled because #36 replaced them). The play link shows "PROTOTYPE 1.3 · DEV" with no console errors. Next: the owner's phone check, mostly the night avenue and the tower deck (speed, the view, the card).
+- **2026-12-08 (1.3 phone check):** the owner played 1.3 on the iPhone: "check is good". 1.3 is done.
+- **2026-12-09 (1.4 planned):** the owner asked to continue with 1.4: Paris chapter three and the end of the second mission, "The top of the tower" (section 29). Waiting for approval.
+- **2026-12-10 (1.4 built):** the owner approved section 29 with the defaults. Built in one go: the top of the tower at dawn, the three ways up, the man in grey and the heart's fate, MISSION COMPLETE, the Paris debrief, Hayes's last word, Paris on the timeline wall, and Paris afterwards. PC test pass in section 30.
+- **Files changed since the last upload:** `index.html`, `src/main.ts`, `src/paris-story.ts`, `src/paris-tower.ts`, `src/people.ts`, `src/scene.ts`, `src/timeline.ts`, `tools/make-test-page.ps1`, and this file.
