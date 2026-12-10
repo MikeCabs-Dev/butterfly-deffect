@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Uploaded 2026-12-08 (build #36 passed; #34 and #35 were replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.4, "The top of the tower" (Paris, chapter three and the mission's end): approved 2026-12-10 and built (sections 29–30). PC test pass done; waiting for the owner's go to upload.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
+| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Uploaded 2026-12-08 (build #36 passed; #34 and #35 were replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.4, "The top of the tower" (Paris, chapter three and the mission's end): approved 2026-12-10 and built (sections 29–30). PC test pass done; uploaded 2026-12-10 (build #39). The owner's phone check: "looks good".** Next: **Prototype 1.5, "The other traveller" (Lisbon, 1908; the third mission, chapter one): approved 2026-12-10 and built (sections 31–32). PC test pass done; waiting for the owner's word to upload.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -934,6 +934,60 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 
 ---
 
+## 31. Prototype 1.5 plan: "The other traveller" (the third mission, chapter one; drafted 2026-12-10, approved with the defaults 2026-12-10) ✅
+
+**Goal:** start the third mission, the way 1.2 started the second: a new briefing, a new city and year, new people, chapter one's story with one choice, and an END OF CHAPTER ONE card. Same rules: everything made in code, light on the phone, made-up people (never real history), one focused check per task, paths not replayed.
+
+**The story, in short:**
+- **The hook:** both missions ended pointing back at Chronos ("every road comes out here", Hayes said). Now the record shows it plainly: in **Lisbon, October 1908**, a woman appears in three photographs wearing a Chronos cuff stud, the one you press to come home. Chronos has never sent anyone to 1908. Shaw wants to know who she is before anyone upstairs asks.
+- **Your past echoes:** Shaw's briefing changes with what you did with the heart (if Chronos has it, the archive's drawer was opened last night) and with what you told Céleste (if she knew about 2048, a line of her notebook turns up in 1908).
+- **Lisbon, 1908:** a steep street of the old town running down to the river, tiled house fronts, a little yellow electric tram, washing lines, a café, a viewpoint over the roofs and the water. Warm, late afternoon, gulls.
+- **Chapter one:** find the photographer who took the three pictures, learn the woman's name, and find where she's staying. **The choice:** how you approach her (openly, as a fellow traveller; through someone she trusts; or by following her). Each way gives its own chapter two later.
+- **The ring** gains a third destination; Paris and Whitechapel stay open, with their "afterwards" lines.
+
+**What 1.5 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 ✅ | **A third mission in the game** | The journal, objectives, save and cards learn about mission three. Shaw's Paris debrief leads into the new briefing. Old saves keep working. | A finished-Paris save: mission three begins. |
+| 2 ✅ | **The briefing and the ring** | Shaw's third briefing (by your past choices), a word from Hayes, and the technician's ring offers Lisbon 1908. A new outfit for 1908. | The briefing, then the jump. |
+| 3 ✅ | **The old-town street** | A new outdoor area: a steep street with steps, tiled fronts, balconies and washing lines, the tram on its rails, a café, and a viewpoint over the roofs to the river. Late-afternoon light. | Walk it end to end; speed at the busiest spot. |
+| 4 ✅ | **The people of Lisbon** | 5–6 new people in 1908 clothes (the photographer, a tram conductor, a café owner, a washerwoman, a boy selling papers, the woman herself glimpsed far off), with their lines and clues. | Look at them; speed with everyone in. |
+| 5 ✅ | **Chapter one's story** | The objectives from arriving to finding where she stays; the first choice and its replies; an END OF CHAPTER ONE card. | Each answer of the choice reaches the card (by script). |
+| 6 ✅ | **1.5 test pass** | PC check, labels to 1.5, a short evaluation, upload (when you say so), your phone check. | |
+
+**How it's built:** after you approve, tasks 1–5 in one go, then a stop at task 6 with the results, before any upload. About the size of 1.2.
+
+**Questions for you (defaults in bold):**
+1. **Lisbon, October 1908 (default)**, or another city and year?
+2. **A third mission (default)**, or a polish round first (anything in the first two missions you'd like better)?
+3. **The mystery is "the other traveller": a woman with a Chronos cuff stud in 1908 (default)**, or another idea?
+4. **The name: "Prototype 1.5" (default).**
+
+## 32. Prototype 1.5 test pass and evaluation (2026-12-10)
+
+**What was built:**
+- **Mission three, THE OTHER TRAVELLER:** after Shaw's Paris debrief, the Paris end objective now says "report to Dr. Shaw: something new has come up", and Shaw's third briefing takes over at her desk. It changes with your past: if Chronos took the heart, the archive drawer was found open at 03:12; if Céleste knew the truth, a pawnshop ledger in Lisbon copies out the first line of her notebook. Then Hayes has a word, and the technician's ring offers **Lisbon, October 1908** (Paris and Whitechapel stay on it). Old saves carry on: the new objectives come after the Paris ones.
+- **A 1908 outfit:** a light grey suit, a grey bowler and the same gold scarf.
+- **Rua do Mirante, Lisbon** (`src/lisbon.ts`): a sloping street of Lisbon cobbles running down to a terrace, with tiled and colour-washed houses, shutters, iron balconies, washing lines, tram rails and the overhead wire, a little yellow tram, the Café do Mirante with its striped awning, the photographer's window of portraits, the Pensão Estrela, and the terrace railing with benches and a lamp. Below it, the roofs fall away to the river and the far bank, under a gold-to-blue October sky. You walk up and down the slope (the ground follows it).
+- **Six people** (`people.ts`): Senhor Sequeira the photographer, Senhor Nunes the tram conductor, Dona Amélia at the café, Rosa the washerwoman, Tó the newspaper boy, and Mrs. Clara Wynn in grey at the railing. All made up.
+- **Chapter one** (`src/lisbon-story.ts`): ask around (any two people, or go straight to the photographer), find Sequeira (he kept one plate she asked him to break), ask Dona Amélia where she stays, then the choice at the railing: **openly** (show your cuff stud), **through Rosa** (a note with the linen), or **follow her**. Each gives its own reply, clue, decision and END OF CHAPTER ONE card. She leaves the terrace afterwards.
+
+**Checked on PC (one focused check per task):**
+- The game loads with no errors; labels say 1.5.
+- A finished-Paris save: the Paris debrief steps aside, the Lisbon briefing and Hayes's word come up, and the right people step aside after.
+- The jump to Lisbon: you arrive at the top of the street in the 1908 outfit, and the arrival is recorded.
+- The street from the top and the view from the terrace (two fixes made: the roofs below were too high and hid the river, and the cobbles were too harsh).
+- The choice at the railing, answer "through Rosa": its reply, clue and the END OF CHAPTER ONE card; Mrs. Wynn is gone afterwards.
+
+**Not checked (honest list):**
+- The other two answers ("openly", "follow") on screen; they use the same path as "through Rosa".
+- Shaw's briefing and the ring's Lisbon answer on screen (checked by their conditions only), and the briefing's two "past" lines.
+- Speed on the phone; the strict type check (it runs on GitHub at upload).
+
+**Evaluation:** **Go.** Lisbon reads as its own place: warm, steep and busy after the grey of 1888 and the night of Paris.
+---
+
 ## 10. Change log
 
 - **2026-12-06:** Reviewed Prototype 0.1 by reading the code. Found 4 critical bugs (B1–B4), 9 shortcomings and 2 setup risks. Wrote the Prototype 0.2 plan. Nothing in the game code has changed yet.
@@ -1682,4 +1736,8 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 - **2026-12-08 (1.3 phone check):** the owner played 1.3 on the iPhone: "check is good". 1.3 is done.
 - **2026-12-09 (1.4 planned):** the owner asked to continue with 1.4: Paris chapter three and the end of the second mission, "The top of the tower" (section 29). Waiting for approval.
 - **2026-12-10 (1.4 built):** the owner approved section 29 with the defaults. Built in one go: the top of the tower at dawn, the three ways up, the man in grey and the heart's fate, MISSION COMPLETE, the Paris debrief, Hayes's last word, Paris on the timeline wall, and Paris afterwards. PC test pass in section 30.
-- **Files changed since the last upload:** `index.html`, `src/main.ts`, `src/paris-story.ts`, `src/paris-tower.ts`, `src/people.ts`, `src/scene.ts`, `src/timeline.ts`, `tools/make-test-page.ps1`, and this file.
+- **2026-12-10 (1.4 uploaded):** the owner said "Yes, upload 1.4". 9 files uploaded through the GitHub page in three commits (main, tools, src). Waiting for the owner's phone check.
+- **2026-12-10 (1.4 phone check):** the owner: "looks good. move on." 1.5 planned: the third mission, chapter one (section 31). Waiting for approval.
+- **2026-12-10 (1.5 built):** the owner approved section 31 with the defaults. Built in one go: mission three, Shaw's third briefing, the ring's Lisbon answer, the 1908 outfit, the Rua do Mirante, six new people, chapter one and its card. PC test pass in section 32. Waiting for the owner's word to upload.
+- **2026-12-10 (1.5, the owner's feedback):** "the cobble stone streets should look more refined". The road is now small granite setts laid in overlapping fans, each stone its own shade with a worn lighter edge; the pavements are white limestone calçada cubes of about 5 cm. (The old texture was also stretched along the street; fixed.) Checked on PC from the top of the street.
+- **Files changed since the last upload:** `index.html`, `tools/make-test-page.ps1`, `src/main.ts`, `src/player.ts`, `src/people.ts`, `src/paris-story.ts`, new `src/lisbon.ts` and `src/lisbon-story.ts`, and this file (9 files).
