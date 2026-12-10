@@ -66,6 +66,12 @@ const BELEM: Record<string, Entry> = {
   ring: { record: "Chronos holds a cracked ring from 2071, somewhere Dr. Shaw can't see. Mrs. C. Wynn writes a letter about the river in 1909.", nudge: { "TECHNOLOGY": 4, "CHRONOS INFLUENCE": 4, "GLOBAL CONFLICT": 1 } },
   trick: { record: "A Chronos field agent, Mr. Kell, is listed as missing on a jump the Board never signed. A way opens at Belém again in 1909.", nudge: { "CHRONOS INFLUENCE": -3, "POLITICAL STABILITY": -1 } }
 };
+// (1.12) The fifth mission, THE SEVENTH RIPPLE: what you told Mr. Crane about his ring.
+const CRANE: Record<string, Entry> = {
+  help: { record: "A New York society of collectors, the Heritage Club, buys every scientific instrument it can find for the next twenty years, and waits.", nudge: { "TECHNOLOGY": 3, "CHRONOS INFLUENCE": -2, "GLOBAL CONFLICT": 1 } },
+  lie: { record: "A cracked ring of dark metal is sold for scrap in Brooklyn in 1926. A Miss R. Hale, bookkeeper, buys it, and gives it to a museum that loses it.", nudge: { "PUBLIC FREEDOM": 2, "CHRONOS INFLUENCE": 1 } },
+  walk: { record: "Mr. Elias Crane is seen on the roof of the Golden Hour every night that winter, in every kind of weather, looking at the sky.", nudge: { "POLITICAL STABILITY": 1 } }
+};
 // (1.10) The fourth mission, UPSTAIRS: what became of Ms. Vale's small ring.
 const SMALL_RING: Record<string, Entry> = {
   furnace: { record: "A glassworks on the Isola dei Vetri records a furnace fire in February 1912 \"that burned blue for an hour\". Ms. Vale resigns from the Board of Chronos, for reasons of health.", nudge: { "TECHNOLOGY": -3, "CHRONOS INFLUENCE": -4 } },
@@ -80,7 +86,8 @@ export function timelineOf(s: StoryView): Timeline {
     ...(finished ? [PIKE[s.choice("clerk") ?? ""], ADA[s.choice("ada") ?? ""], SEEN[s.choice("seen") ?? ""], BOOK[s.choice("book-fate") ?? ""], REPORT[s.choice("debrief") ?? ""]] : []),
     ...(paris ? [GASTON[s.choice("guard") ?? ""], CELESTE[s.choice("celeste") ?? ""], HEART[s.choice("heart-fate") ?? ""], PARIS_REPORT[s.choice("paris-debrief") ?? ""]] : []),
     ...(s.has("belem-choice") ? [CLARA[s.choice("wynn-choice") ?? ""], BELEM[s.choice("belem-choice") ?? ""]] : []), // (1.11)
-    ...(s.has("ring-fate") ? [SMALL_RING[s.choice("ring-fate") ?? ""]] : []) // (1.10)
+    ...(s.has("ring-fate") ? [SMALL_RING[s.choice("ring-fate") ?? ""]] : []), // (1.10)
+    ...(s.has("crane-fate") ? [CRANE[s.choice("crane-fate") ?? ""]] : []) // (1.12)
   ].filter((e): e is Entry => e !== undefined);
   const measures = MEASURES.map(name => {
     const change = entries.reduce((sum, e) => sum + (e.nudge[name] ?? 0), 0);

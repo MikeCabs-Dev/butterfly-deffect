@@ -46,10 +46,11 @@ import { buildBelem } from "./belem";
 import { buildUpstairs } from "./upstairs";
 import { buildVenice, buildBackRoom } from "./venice";
 import { buildIsland } from "./island";
-import { buildNewYork, buildClub } from "./newyork";
+import { buildNewYork, buildClub, buildRooftop } from "./newyork";
 import {
   createRippleInteractables, RIPPLE_OBJECTIVES, RIPPLE_MISSION_TITLE, NEW_YORK_ARRIVED, RIPPLE_CHAPTER_END, RIPPLE_CHAPTER_END_TITLE,
-  rippleChapterComplete, rippleChapterEndText, rippleDecisions, newYorkArrivalNote
+  rippleChapterComplete, rippleChapterEndText, rippleDecisions, newYorkArrivalNote,
+  NEW_YORK_LATE, newYorkLate, RIPPLE_CHAPTER_TWO_END, RIPPLE_CHAPTER_TWO_END_TITLE, rippleChapterTwoComplete, rippleChapterTwoEndText, rippleChapterTwoDecisions
 } from "./newyork-story";
 import {
   createBoardInteractables, BOARD_OBJECTIVES, BOARD_MISSION_TITLE, UPSTAIRS_ARRIVED, VENICE_ARRIVED, BOARD_CHAPTER_END, BOARD_CHAPTER_END_TITLE,
@@ -75,7 +76,7 @@ import {
   createInspector, createLandladyRoux, createForeman, createCeleste, createKeeper,
   createPhotographer, createConductor, createAmelia, createWasherwoman, createNewsboy, createTraveller, createFernanda, createWatchman,
   createFortKeeper, createAgent, createShaw1908, createVale, createPenrose, createKade,
-  createMaskSeller, createGondolier, createMusician, createReveller, createBauta, createTomas, createLucia, createOrso, createVale1912, createDoorman, createCook, createSinger, createClubBarman, createBandPlayer, createCrane, createSal, type Person
+  createMaskSeller, createGondolier, createMusician, createReveller, createBauta, createTomas, createLucia, createOrso, createVale1912, createDoorman, createCook, createSinger, createClubBarman, createBandPlayer, createCrane, createSal, createMissHale, createCraneOutdoors, type Person
 } from "./people";
 import { createThirdPersonCamera } from "./camera";
 import { createControls } from "./controls";
@@ -122,9 +123,10 @@ const backRoom = buildBackRoom(scene, materials);       // (1.9) the back room o
 const island = buildIsland(scene, materials);           // (1.10) the Isola dei Vetri, before dawn
 const newYork = buildNewYork(scene, materials);         // (1.11) New York, a snowy night in December 1925
 const club = buildClub(scene, materials);               // (1.11) ...and the Golden Hour, the club on that street
+const rooftop = buildRooftop(scene, materials);         // (1.12) ...and Mr. Crane's roof above it, the next night
 const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area, wharf.area, lantern.area, kitchen.area, topRoom.area, hq.area,
   paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area, lisbon.area, pensao.hall.area, pensao.room.area, belem.area,
-  upstairs.area, venice.area, backRoom.area, island.area, newYork.area, club.area];
+  upstairs.area, venice.area, backRoom.area, island.area, newYork.area, club.area, rooftop.area];
 const lisbonAreas = [lisbon.area, pensao.hall.area, pensao.room.area, belem.area];
 const parisAreas = [paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area];
 const player = createPlayer(scene, materials);
@@ -332,9 +334,17 @@ const band = club.bandSpots.map((p, i) => createBandPlayer(scene, materials, p.x
 const crane = createCrane(scene, materials, club.boothSpot.x, club.boothSpot.z, -Math.PI / 2 - 0.6);
 for (const p of [singer, ...band]) p.root.position.y = club.stageY; // up on the stage
 const newYorkPeople = [sal, doorman, cook], clubPeople = [singer, clubBarman, ...band, crane];
-newYork.area.nodes.push(...newYorkPeople.map(p => p.root));
+newYork.area.nodes.push(sal.root, doorman.root);
+const cookComer = comer(cook, newYork.area); // (1.12) not there the next night
+// (1.12) On the roof: Miss Hale by the pigeon loft, Mr. Crane outside his greenhouse.
+const missHale = createMissHale(scene, materials, rooftop.haleSpot.x, rooftop.haleSpot.z, Math.PI / 2 + 0.3);
+const craneRoof = createCraneOutdoors(scene, materials, rooftop.craneSpot.x, rooftop.craneSpot.z, -Math.PI / 2 - 0.4);
+const roofPeople = [missHale, craneRoof];
+rooftop.area.nodes.push(...roofPeople.map(p => p.root));
+for (const p of roofPeople) rooftop.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+let newYorkShownLate = false; // like Venice's midnight, it only changes behind a fade
 club.area.nodes.push(...clubPeople.map(p => p.root));
-for (const p of newYorkPeople) newYork.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+for (const p of [sal, doorman]) newYork.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
 for (const p of clubPeople) club.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
 const bautaBridgeComer = comer(bautaBridge, venice.area); // he goes over the bridge once you've found him
 const travellerComer = comer(traveller, lisbon.area); // at the railing (chapter one; and at night while you search her room)
@@ -344,7 +354,7 @@ let tramRiding = false;
 let ridingWithWynn = false; // (1.6) the ride with her; (1.7) alone, down to Belém
 const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable, riverLandlady, lighterman, waterman, mudlark, watcher, riverHale, ada, adaStreet, observer, shaw, hayes, technician,
   ...parisRegulars, flowerSeller, ...strollers, jules, grey, inspector, roux, julesDeck, foreman, celeste, keeper, celesteTop, greyTop, lucienTop, ...lisbonPeopleAll, fernanda, wynnRoom, fortKeeper, claraBelem, agent, shawBelem,
-  ...boardPeople, ...venicePeople, bautaBridge, tomas, lucia, orso, vale1912, ...newYorkPeople, ...clubPeople];
+  ...boardPeople, ...venicePeople, bautaBridge, tomas, lucia, orso, vale1912, ...newYorkPeople, ...clubPeople, ...roofPeople];
 // Each person belongs to a place and is only drawn while you're there. (Hale is handled by refreshStoryWorld.)
 street.area.nodes.push(resident.root, costermonger.root, sailor.root, nell.root, constable.root);
 office.area.nodes.push(clerk.root);
@@ -366,6 +376,8 @@ function applyArea(area: Area) {
   currentArea = area;
   lisbonShownTime = lisbonTime({ choice: journal.choiceOf, has: journal.hasFinished }); // (1.6) changes only behind a fade
   veniceShownNight = veniceNight({ choice: journal.choiceOf, has: journal.hasFinished }); // (1.9) likewise
+  newYorkShownLate = newYorkLate({ has: journal.hasFinished }); // (1.12) likewise
+  newYork.setLate(newYorkShownLate);
   refreshStoryWorld();
   // the street murmur is muffled indoors; voices in the pub; water, ropes and a bell by the river
   sound.setOutdoors(area.sun, area === redLion.area || area === lantern.area, area === wharf.area || area === belem.area || area === venice.area || area === island.area);
@@ -373,7 +385,7 @@ function applyArea(area: Area) {
   lights.sun.setEnabled(area.sun);
   // The Chronos uniform at HQ, lighter spring clothes in Paris, the dark coat and top hat in 1888.
   const inParis = parisAreas.includes(area);
-  player.setOutfit(area === hq.area || area === upstairs.area ? "chronos" : area === venice.area || area === backRoom.area || area === island.area ? "1912" : area === newYork.area || area === club.area ? "1925" : inParis ? "1889" : lisbonAreas.includes(area) ? "1908" : "1888");
+  player.setOutfit(area === hq.area || area === upstairs.area ? "chronos" : area === venice.area || area === backRoom.area || area === island.area ? "1912" : area === newYork.area || area === club.area || area === rooftop.area ? "1925" : inParis ? "1889" : lisbonAreas.includes(area) ? "1908" : "1888");
   // Fog and cold sky outdoors (a warm haze in Paris, a thin blue one at night), warm light and no fog indoors
   // (cool white at HQ).
   setAtmosphere(area.sun, area.cold, area.warm, area.night, area.fog);
@@ -512,7 +524,10 @@ const jumpByRing = () => {
 // (1.11) To New York: you arrive at the west end of the street, looking along it to the club's green light.
 const jumpToNewYork = () => jump(newYork.area, newYork.arrival.x, newYork.arrival.z, newYork.arrivalFacing,
   "NEW YORK · DECEMBER 1925", newYorkArrivalNote({ choice: journal.choiceOf, has: journal.hasFinished }),
-  () => { if (!journal.hasFinished(NEW_YORK_ARRIVED)) journal.recordFinished(NEW_YORK_ARRIVED); });
+  () => {
+    if (!journal.hasFinished(NEW_YORK_ARRIVED)) journal.recordFinished(NEW_YORK_ARRIVED);
+    if (newYorkLate({ has: journal.hasFinished }) && !journal.hasFinished(NEW_YORK_LATE)) journal.recordFinished(NEW_YORK_LATE); // (1.12)
+  });
 // (1.11) Into the Golden Hour by the front steps or the kitchen (the first time is marked), and back out.
 async function enterClub(front: boolean) {
   await travel(club.area, front ? club.frontEntrance : club.kitchenEntrance, front ? club.frontFacing : club.kitchenFacing);
@@ -779,6 +794,7 @@ function refreshStoryWorld() {
   for (const c of duskComers) place(c, !veniceShownNight);
   place(luciaComer, veniceShownNight && luciaAtBridge(view));
   place(tomasComer, veniceShownNight && tomasInBackRoom(view));
+  place(cookComer, !newYorkShownLate); // (1.12)
   // (1.10) Ms. Vale: on the island once you've looked round; in her office upstairs unless she's gone.
   place(vale1912Comer, valeOnIsland(view));
   place(valeComer, valeInOffice(view));
@@ -862,6 +878,13 @@ function checkChapterEnd() {
     chapterCardOpen = true;
     const view = { choice: journal.choiceOf, has: journal.hasFinished };
     showChapterCard(BOARD_CHAPTER_TWO_END_TITLE, boardChapterTwoEndText(view), boardChapterTwoDecisions(view), undefined, BOARD_MISSION_TITLE);
+  }
+  // (1.12) The end of chapter two: what you told Mr. Crane.
+  if (rippleChapterTwoComplete(journal.hasFinished) && !journal.hasFinished(RIPPLE_CHAPTER_TWO_END)) {
+    journal.recordFinished(RIPPLE_CHAPTER_TWO_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(RIPPLE_CHAPTER_TWO_END_TITLE, rippleChapterTwoEndText(view), rippleChapterTwoDecisions(view), undefined, RIPPLE_MISSION_TITLE);
   }
   // (1.11) The end of the fifth mission's first chapter: you sit down opposite Mr. Crane.
   if (rippleChapterComplete(journal.hasFinished) && !journal.hasFinished(RIPPLE_CHAPTER_END)) {
@@ -1138,7 +1161,13 @@ const interactables = [...createWhitechapelInteractables({
   afterClubWay,
   singer: singer.root,
   barman: clubBarman.root,
-  crane: crane.root
+  crane: crane.root,
+  goUpToRoof: () => void travel(rooftop.area, rooftop.arrival, rooftop.arrivalFacing),
+  roofLadder: rooftop.ladderSpot,
+  goDownFromRoof: () => void travel(newYork.area, newYork.outsideClub, newYork.outsideClubFacing),
+  missHale: missHale.root,
+  craneRoof: craneRoof.root,
+  greenhouse: rooftop.greenhouseSpot
 })];
 // Things already read in an earlier visit are marked done (dimmed markers, "repeat" lines, no second clue).
 for (const item of interactables) item.done = journal.hasFinished(item.id);
@@ -1247,6 +1276,7 @@ engine.runRenderLoop(() => {
   sound.footsteps(speed, dt);
   if (currentArea === wharf.area) wharf.update(time); // ripples and light on the water
   if (currentArea === newYork.area) newYork.updateSnow(dt); // (1.11) the snow falling
+  if (currentArea === rooftop.area) rooftop.updateSnow(dt); // (1.12)
   // Ada steps out on deck only while she's talking to you, once her door opens (the third page). Without Nell's
   // word she stays inside ("not yet" conversations don't count as talking to her).
   ada.root.setEnabled(currentArea === wharf.area && interactions.activeId() === "ada" && interactions.activePage() >= 2);

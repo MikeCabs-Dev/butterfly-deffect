@@ -17,6 +17,11 @@ const countP = (ids: string[], p: Progress) => ids.filter(id => p.finished.has(i
 const count = (ids: string[], has: (id: string) => boolean) => ids.filter(has).length;
 const way = (s: StoryView) => s.choice("club-way");
 const cameInFront = (s: StoryView) => way(s) === "password" || way(s) === "bluff";
+// (1.12) Chapter two: the next night. It's "late" in New York once you've chosen what to bring Mr. Crane.
+const ADVICE = ["kade-advice", "hayes-advice"];
+export const NEW_YORK_LATE = "new-york-late";       // marked when you first arrive on the next night (main.ts)
+export const newYorkLate = (s: { has: (id: string) => boolean }) => s.has("crane-gift");
+const gift = (s: StoryView) => s.choice("crane-gift");
 
 export const RIPPLE_OBJECTIVES: Objective[] = [
   {
@@ -59,10 +64,71 @@ export const RIPPLE_OBJECTIVES: Objective[] = [
   {
     // The end of what's built so far.
     mission: RIPPLE_MISSION_TITLE,
-    text: "Chapter one of THE SEVENTH RIPPLE is over. Chapter two is still to come. Read the timeline wall, or walk round the club.",
+    text: "Chapter one is over. Mr. Crane wants one thing from your time. Go home and ask Dr. Kade and Professor Hayes what to bring him.",
+    isComplete: (p) => countP(ADVICE, p) >= 1
+  },
+  // ---- (1.12) Chapter two: the next night ----
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: (p) => `Ask Dr. Kade (upstairs) and Professor Hayes what to bring Mr. Crane (${countP(ADVICE, p)} of 2).`,
+    isComplete: (p) => countP(ADVICE, p) >= 2
+  },
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: "Decide what to bring Mr. Crane. Hayes has it all laid out on his desk.",
+    isComplete: (p) => p.finished.has("crane-gift")
+  },
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: "Step into the ring: New York, the next night.",
+    isComplete: (p) => p.finished.has(NEW_YORK_LATE)
+  },
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: "The Golden Hour's green light is out. Talk to Otto at the door.",
+    isComplete: (p) => p.finished.has("otto-night")
+  },
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: "Up on the roof. Somebody is waiting by the pigeon loft.",
+    isComplete: (p) => p.finished.has("miss-hale")
+  },
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: "Mr. Crane is outside his greenhouse. Give him what you brought, and hear him out.",
+    isComplete: (p) => p.finished.has("crane-fate")
+  },
+  {
+    // The end of what's built so far.
+    mission: RIPPLE_MISSION_TITLE,
+    text: "Chapter two of THE SEVENTH RIPPLE is over. Chapter three is still to come. Read the timeline wall, or go home.",
     isComplete: () => false
   }
 ];
+// The end of chapter two: what you told Mr. Crane about his ring.
+export const RIPPLE_CHAPTER_TWO_END = "ripple-chapter-2-end";
+export const RIPPLE_CHAPTER_TWO_END_TITLE = "END OF CHAPTER TWO";
+export const rippleChapterTwoComplete = (has: (id: string) => boolean) => has("crane-fate");
+export function rippleChapterTwoEndText(s: StoryView): string {
+  const brought = ({
+    stud: "You gave Mr. Crane your Chronos stud, and he put it in his pocket next to the watch that doesn't tick. Now THE LEGACY hold the one thing that tells a ring where Chronos is.",
+    coin: "You gave Mr. Crane a coin from 2048. He laughed at it, and then he kept it, and then he stopped laughing.",
+    fake: "You gave Mr. Crane Hayes's clever fake. He saw through it in a second, and told you half the story anyway."
+  } as Record<string, string>)[gift(s) ?? ""] ?? "";
+  const told = ({
+    help: "You told him the truth: his ring opened once because something on the other side held the door, and it will open again the day it has something from the future to hold on to. He thanked you. He looked at what you'd brought him.",
+    lie: "You told him it was the weather, a freak of the storm, and that nothing he builds will ever work twice. He smiled politely. Miss Hale watched your face the whole time.",
+    walk: "You didn't tell him anything. You walked back to the fire escape, and he let you go, and the snow came down on his oranges."
+  } as Record<string, string>)[s.choice("crane-fate") ?? ""] ?? "";
+  return "THE LEGACY switched on a ring of their own on the Golden Hour's opening night, in 1925, in the cellar under the stage, and every light in New York went out. That is the seventh ripple. " +
+    brought + " " + told + " And Miss Hale has a message for you: her grandfather's.";
+}
+export function rippleChapterTwoDecisions(s: StoryView): string[] {
+  return [
+    ({ stud: "You gave Mr. Crane your Chronos stud.", coin: "You gave Mr. Crane a coin from 2048.", fake: "You gave Mr. Crane a fake from Hayes's drawer." } as Record<string, string>)[gift(s) ?? ""] ?? "",
+    ({ help: "You told Mr. Crane why his ring worked once.", lie: "You lied to Mr. Crane about his ring.", walk: "You walked out on Mr. Crane." } as Record<string, string>)[s.choice("crane-fate") ?? ""] ?? ""
+  ].filter(Boolean);
+}
 
 // The end of chapter one: you sit down opposite Mr. Crane.
 export const RIPPLE_CHAPTER_END = "ripple-chapter-1-end";
@@ -85,6 +151,9 @@ export function rippleDecisions(s: StoryView): string[] {
   } as Record<string, string>)[way(s) ?? ""] ?? ""].filter(Boolean);
 }
 export function newYorkArrivalNote(s: StoryView): string {
+  if (newYorkLate(s)) return s.has(NEW_YORK_LATE)
+    ? "The next night: harder snow, the green light out." 
+    : "The next night, an hour later than before and ten degrees colder. The snow is coming down hard now, the street is empty, and the little green light over the club's door is out.";
   return s.has(NEW_YORK_ARRIVED)
     ? "The snowy street, the steam from the grating, the little green light."
     : "Snow, falling straight down out of an orange sky. A street of brownstones, a car parked under a coat of white, steam rising from a grating, and halfway along, a little green light over a door below the pavement.";
@@ -111,6 +180,13 @@ export type RipplePlaces = {
   singer: TransformNode;
   barman: TransformNode;
   crane: TransformNode;
+  // (1.12) Chapter two: the rooftop.
+  goUpToRoof: () => void;
+  roofLadder: Vector3;
+  goDownFromRoof: () => void;
+  missHale: TransformNode;
+  craneRoof: TransformNode;
+  greenhouse: Vector3;
 };
 
 export function createRippleInteractables(places: RipplePlaces): Interactable[] {
@@ -124,7 +200,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       range: 2.4,
       markerHeight: 2.6,
       turnToFace: places.kade,
-      available: (s) => s.has("vale-debrief"),
+      available: (s) => s.has("vale-debrief") && !s.has("crane"), // (1.12) then her advice
       pages: (s) => [
         s.choice("ring-fate") === "kade"
           ? "Kade has the small ring on her desk in three pieces, and doesn't hide it. \"I've had it apart. Six of my seven ripples have its fingerprints all over them. Vale's jumps, the ones nobody signed.\" She closes a screen. \"The seventh doesn't.\""
@@ -144,7 +220,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       range: 2.3,
       markerHeight: 2.6,
       turnToFace: places.hayes,
-      available: (s) => s.has("ripple-summons"),
+      available: (s) => s.has("ripple-summons") && !s.has("crane"), // (1.12) then his advice
       pages: [
         "\"The Golden Hour.\" Hayes is already up and at a drawer, as if he's been waiting years for somebody to ask. He comes back with a photograph, brown with age: a crowded room, a band, a singer at a microphone, and a banner across the stage, OPENING NIGHT, DECEMBER 1925.",
         "\"Look in the corner.\" A man at a booth at the back, older, grey, smiling at the camera as if he knew it would end up here. On his tie there's a pin: a circle, crossed by a small line.",
@@ -164,8 +240,10 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       position: places.newYorkArrival,
       range: 1.4,
       markerHeight: 1.6,
-      pages: ["You stand where you arrived and press the stud inside your cuff. The snow stops falling, and then everything is bright."],
-      repeatPages: () => ["You press the stud inside your cuff. Snow, cold, then bright light."],
+      pages: (s) => [s.choice("crane-gift") === "stud" && s.has("crane-fate") // (1.12) no stud: the technician finds you by hand
+        ? "You stand where you arrived, with no stud in your cuff, and wait in the snow. It takes the technician eleven minutes to find you by hand. Then the snow stops falling, and everything is bright."
+        : "You stand where you arrived and press the stud inside your cuff. The snow stops falling, and then everything is bright."],
+      repeatPages: (s) => [s.choice("crane-gift") === "stud" && s.has("crane-fate") ? "You wait in the snow until the technician finds you." : "You press the stud inside your cuff. Snow, cold, then bright light."],
       action: places.jumpHome,
       done: false
     },
@@ -194,7 +272,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       range: 2.0,
       markerHeight: 2.7,
       turnToFace: places.doorman,
-      available: (s) => !(s.has("sal") && s.has("doorman")), // then the choice
+      available: (s) => !(s.has("sal") && s.has("doorman")) && !newYorkLate(s), // then the choice
       pages: [
         "The doorman is the size of a wardrobe, with a moustache like a broom and snow on his shoulders that he hasn't bothered to brush off. \"Evening.\" He doesn't move. \"Word?\"",
         "You don't have a word. He looks at you for a long, slow moment. \"Then it's a nice night for a walk.\""
@@ -211,7 +289,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       range: 2.0,
       markerHeight: 2.7,
       turnToFace: places.doorman,
-      available: (s) => s.has("sal") && s.has("doorman"),
+      available: (s) => s.has("sal") && s.has("doorman") && !newYorkLate(s),
       pages: [
         {
           question: "Otto folds his arms. Behind him, through the door, a trumpet and a laugh. \"Word?\"",
@@ -248,7 +326,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       position: places.clubDoor,
       range: 1.3,
       markerHeight: 2.3,
-      available: cameInFront,
+      available: (s) => cameInFront(s) && !newYorkLate(s),
       pages: ["Down three steps, through a heavy door, and into warmth and noise and smoke."],
       repeatPages: () => ["Down the steps, and in."],
       action: places.enterFront,
@@ -262,6 +340,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       range: 2.0,
       markerHeight: 2.4,
       turnToFace: places.cook,
+      available: (s) => !newYorkLate(s), // (1.12) she isn't there the next night
       pages: (s) => way(s) === "back" ? [
         "A woman in a white apron is smoking by the kitchen door with her eyes shut, as if the snow were the warmest thing she'd felt all night. \"You're not delivering anything,\" she says, without opening them. \"Mrs. Dunne. I cook.\"",
         "\"Otto turned you away. He turns away everybody with nice manners.\" She opens one eye. \"Carry that crate of onions in for me, and nobody will ask you a thing. Mr. Crane always says the kitchen's the only honest door in New York.\""
@@ -278,7 +357,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       position: places.kitchenDoor,
       range: 1.3,
       markerHeight: 2.3,
-      available: (s) => way(s) === "back",
+      available: (s) => way(s) === "back" && !newYorkLate(s),
       pages: ["You carry the crate of onions in through steam and shouting, put it down by a stove, and walk on through a swing door as if you've worked here for years."],
       repeatPages: () => ["In through the kitchen."],
       action: places.enterKitchen,
@@ -364,6 +443,191 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       ],
       repeatPages: () => ["\"Tomorrow night,\" says Mr. Crane. \"Bring me something from your time.\""],
       clue: "Mr. Elias Crane of THE LEGACY has waited at the Golden Hour since opening night for somebody from 2048. His watch glows when they're near. He'll explain the seventh ripple tomorrow night, if you bring him something from your time.",
+      done: false
+    },
+
+    // ---- (1.12) Chapter two: back at Chronos, what to bring him ----
+    {
+      id: "kade-advice",
+      speaker: "CHRONOS · DR. KADE, RESEARCH",
+      prompt: "ASK KADE WHAT TO BRING",
+      position: places.kade.position,
+      range: 2.4,
+      markerHeight: 2.6,
+      turnToFace: places.kade,
+      available: (s) => s.has("crane"),
+      pages: [
+        "\"Something from our time.\" Kade stops typing. \"He's testing you, and he's testing it. Whatever you take him, he'll hold it up to that watch of his and see what the crystal does.\"",
+        "\"Take him something real, or he won't talk. Your stud, if you're brave. It's the realest thing you own.\" She goes back to her screens. \"Of course, it's also how we find you. I'd think about that.\""
+      ],
+      repeatPages: () => ["\"Something real,\" says Kade, \"or he won't talk.\""],
+      clue: "Dr. Kade: take Mr. Crane something real from 2048, or he won't talk. The realest thing you own is your stud, which is also how Chronos finds you.",
+      done: false
+    },
+    {
+      id: "hayes-advice",
+      speaker: "CHRONOS · PROFESSOR HAYES",
+      prompt: "ASK HAYES WHAT TO BRING",
+      position: places.hayes.position,
+      range: 2.3,
+      markerHeight: 2.6,
+      turnToFace: places.hayes,
+      available: (s) => s.has("crane") && !(s.has("kade-advice") && s.has("hayes-advice")), // then the choice
+      pages: [
+        "\"Nothing real.\" Hayes doesn't even look up. \"THE LEGACY keep everything. A button, a hair, a ticket. A hundred years later somebody opens a drawer.\" He opens one of his own. \"I should know.\"",
+        "He lays three things on his desk: a small gold coin stamped 2048, a little silver box he's been aging with tea and a candle, and, after a long pause, a picture of your own stud. \"Choose when you're ready. I'll be here.\""
+      ],
+      repeatPages: () => ["\"Nothing real,\" says Hayes. \"They keep everything.\""],
+      clue: "Professor Hayes: give THE LEGACY nothing real, because they keep everything. He has made a fake from 2048, just in case.",
+      done: false
+    },
+    {
+      id: "crane-gift",
+      speaker: "CHRONOS · PROFESSOR HAYES",
+      prompt: "CHOOSE WHAT TO BRING",
+      position: places.hayes.position,
+      range: 2.3,
+      markerHeight: 2.6,
+      turnToFace: places.hayes,
+      available: (s) => s.has("kade-advice") && s.has("hayes-advice"),
+      pages: [
+        {
+          question: "The three things on Hayes's desk: the coin, the little silver box, and the picture of your stud. Hayes waits.",
+          options: [
+            {
+              label: "My stud. The real thing.",
+              id: "stud",
+              replies: ["You unclip the stud from inside your cuff. It's warm. Hayes looks at it, and then at you. \"Then the technician will have to watch for you by hand,\" he says quietly. \"Come back by the ring, and don't be late.\""],
+              decision: "You gave Mr. Crane your Chronos stud."
+            },
+            {
+              label: "The coin from 2048.",
+              id: "coin",
+              replies: ["You pocket the little gold coin. \"Small,\" says Hayes. \"Harmless. Probably.\" He doesn't sound sure."],
+              decision: "You gave Mr. Crane a coin from 2048."
+            },
+            {
+              label: "Hayes's fake.",
+              id: "fake",
+              replies: ["Hayes beams, and wraps the silver box in a handkerchief for you. \"Forty years I've wanted to fool one of them,\" he says. \"Bring me back his face.\""],
+              decision: "You gave Mr. Crane a fake from Hayes's drawer."
+            }
+          ]
+        }
+      ],
+      repeatPages: (s) => [({
+        stud: "\"No stud,\" says Hayes. \"Come home by the ring.\"",
+        coin: "\"The coin,\" says Hayes. \"Probably harmless.\"",
+        fake: "\"Bring me back his face,\" says Hayes."
+      } as Record<string, string>)[gift(s) ?? ""] ?? "Hayes waits."],
+      done: false
+    },
+
+    // ---- (1.12) New York, the next night: Otto, the fire escape, the roof ----
+    {
+      id: "otto-night",
+      speaker: "NEW YORK · THE DOORMAN",
+      prompt: "TALK TO OTTO",
+      position: places.doorman.position,
+      range: 2.0,
+      markerHeight: 2.7,
+      turnToFace: places.doorman,
+      available: newYorkLate,
+      pages: [
+        "Otto has a card on the door behind him: CLOSED, private party. Snow is piling up on his hat, and he still hasn't brushed it off. \"Not tonight.\"",
+        "Then he looks at you properly. \"Oh. You.\" He jerks his head at the iron ladder above the club's door. \"Mr. Crane says you're to come up the fire escape. Mind the third rung. It's iced.\""
+      ],
+      repeatPages: () => ["\"Fire escape,\" says Otto. \"Mind the third rung.\""],
+      action: places.goUpToRoof,
+      done: false
+    },
+    {
+      id: "roof-ladder",
+      speaker: "NEW YORK · THE FIRE ESCAPE",
+      prompt: "GO DOWN THE FIRE ESCAPE",
+      position: places.roofLadder,
+      range: 1.3,
+      markerHeight: 2.2,
+      pages: ["Down the iron ladder, rung by icy rung, to the street."],
+      repeatPages: () => ["Down to the street."],
+      action: places.goDownFromRoof,
+      done: false
+    },
+    {
+      id: "miss-hale",
+      speaker: "THE ROOF · MISS HALE",
+      prompt: "TALK TO THE WOMAN BY THE LOFT",
+      position: places.missHale.position,
+      range: 2.2,
+      markerHeight: 2.6,
+      turnToFace: places.missHale,
+      pages: [
+        "A tall woman in a long worn overcoat is feeding the pigeons through the wire, and she doesn't stop when you come up. \"Miss Hale. I work for Mr. Crane. I keep his books, and his birds.\"",
+        "She looks round at last: black hair, a long serious face, and eyes you've seen before, under a gas lamp in Whitechapel in 1888. \"My grandfather spent his whole life looking for THE LEGACY,\" she says. \"I found them. I just walked in and asked for a job.\"",
+        "\"Mr. Crane doesn't know whose granddaughter I am.\" She shuts the loft. \"Don't tell him. And whatever he asks you for, think about my grandfather before you give it.\""
+      ],
+      repeatPages: () => ["\"Think about my grandfather,\" says Miss Hale, \"before you give him anything.\""],
+      clue: "Miss Hale, Mr. Crane's assistant, is the granddaughter of Hale, who hunted THE LEGACY in Whitechapel in 1888. Crane doesn't know.",
+      done: false
+    },
+    {
+      id: "greenhouse",
+      speaker: "THE ROOF · THE GREENHOUSE",
+      prompt: "LOOK INTO THE GREENHOUSE",
+      position: places.greenhouse,
+      range: 1.3,
+      markerHeight: 1.8,
+      pages: ["Three little orange trees in tubs, in a glass box full of warm light, in the middle of a snowstorm. On the bench inside, half hidden under a cloth, there's a ring of dark metal the size of a dinner plate, cracked right across."],
+      repeatPages: () => ["The oranges, and the cracked ring under the cloth."],
+      clue: "In Mr. Crane's greenhouse, under a cloth: a cracked ring of dark metal the size of a dinner plate.",
+      done: false
+    },
+    {
+      id: "crane-fate",
+      speaker: "THE ROOF · MR. CRANE",
+      prompt: "GIVE HIM WHAT YOU BROUGHT",
+      position: places.craneRoof.position,
+      range: 2.3,
+      markerHeight: 2.7,
+      turnToFace: places.craneRoof,
+      available: (s) => s.has("miss-hale"),
+      pages: (s) => [
+        ({
+          stud: "You hold out your stud. Crane takes out his watch and holds the two together, and the crystal inside the watch blazes up so bright that the snow around you turns gold. \"Real,\" he whispers. \"Thank you.\" He puts the stud in his pocket, next to the watch.",
+          coin: "You hold out the coin. Crane laughs out loud. \"Money! Of course the future still has money.\" He holds it to his watch, and the crystal glows, steady and warm. He stops laughing, and puts the coin away.",
+          fake: "You hold out Hayes's little silver box. Crane holds it to his watch, and the crystal does nothing at all. He smiles. \"Professor Hayes,\" he says. \"Give him my compliments. It's very good.\" He hands it back."
+        } as Record<string, string>)[gift(s) ?? ""] ?? "You hold out your hands, empty.",
+        "\"Opening night, 1925. Under the stage there's a cellar, and in the cellar there was a ring, ours, the first anyone ever made. We switched it on at the stroke of ten.\" He looks out over the glowing city. \"Every light in New York went out. And for one second the ring opened, and something came through.\"",
+        "He opens the watch: the little crystal inside. \"This. Nothing else. And the ring cracked, and it never opened again.\" He looks at you. \"Three weeks I've had that ring in my greenhouse among the oranges. Why did it work once?\"",
+        gift(s) === "fake"
+          ? "\"You won't tell me the whole truth,\" says Crane gently. \"You brought me a fake. So I'll only tell you half of mine. But I'll ask anyway.\""
+          : "\"You know,\" says Crane. \"I can see it in your face. You know exactly why.\"",
+        {
+          question: "Mr. Crane waits. Behind him, Miss Hale has stopped pretending to feed the pigeons.",
+          options: [
+            {
+              label: "Tell him the truth.",
+              id: "help",
+              replies: ["\"Something on the other side held the door open,\" you tell him. \"A ring in the future. Yours worked once because someone else's ring was open at the same moment. Without one, it never will.\" Crane closes his eyes, and smiles like a man who has waited all his life for exactly that. \"Thank you,\" he says. \"Then I'll wait for the next one.\""],
+              decision: "You told Mr. Crane why his ring worked once."
+            },
+            {
+              label: "Lie: it was the storm.",
+              id: "lie",
+              replies: ["\"It was the storm,\" you say. \"Lightning on the wires, a freak of the weather. It will never happen twice.\" Crane nods slowly, politely, as if you'd told him the price of oranges. Over his shoulder, Miss Hale looks at you and gives the smallest nod."],
+              decision: "You lied to Mr. Crane about his ring."
+            },
+            {
+              label: "Say nothing, and walk out.",
+              id: "walk",
+              replies: ["You don't say anything. You turn and walk back across the snow to the fire escape. Behind you, Crane laughs softly. \"Tomorrow, then,\" he calls. \"Or in a hundred years. I'm a patient man.\""],
+              decision: "You walked out on Mr. Crane."
+            }
+          ]
+        }
+      ],
+      repeatPages: () => ["\"I'm a patient man,\" says Mr. Crane, and looks at his oranges."],
+      clue: "Mr. Crane: on opening night in 1925 THE LEGACY switched on the first ring ever made, in the cellar under the Golden Hour, and every light in New York went out. It opened for one second, let through a crystal, and cracked.",
       done: false
     }
   ];

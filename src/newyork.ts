@@ -226,11 +226,31 @@ export function buildNewYork(scene: Scene, materials: Materials) {
     m.position.set(O.x, layer * SNOW_H, O.z);
     return m;
   });
+  // (1.12) The next night: the club shut for a private party (its green light out, a card on the door), and the
+  // snow coming down harder.
+  const closedTex = new DynamicTexture("closed card", { width: 256, height: 128 }, scene, true);
+  { const c = closedTex.getContext() as unknown as CanvasRenderingContext2D;
+    c.fillStyle = "#efe6cf"; c.fillRect(0, 0, 256, 128); c.fillStyle = "#2a1a12"; c.textAlign = "center";
+    c.font = "bold 34px Georgia, serif"; c.fillText("CLOSED", 128, 52); c.font = "24px Georgia, serif"; c.fillText("private party", 128, 92); closedTex.update(); }
+  const closedMaterial = plain("closed card", new Color3(1, 1, 1), new Color3(0.35, 0.33, 0.3)); closedMaterial.diffuseTexture = closedTex;
+  const closedCard = MeshBuilder.CreatePlane("closed card", { width: 0.6, height: 0.3 }, scene);
+  closedCard.position.set(O.x + CX, 1.3, O.z + NORTH - 0.07); closedCard.rotation.y = Math.PI; closedCard.material = closedMaterial;
+  closedCard.isPickable = false; closedCard.isVisible = false;
+  const greenOn = green.emissiveColor.clone();
+  let snowSpeed = 0.9;
+  const setLate = (late: boolean) => {
+    closedCard.isVisible = late;
+    green.emissiveColor = late ? new Color3(0.02, 0.05, 0.03) : greenOn;
+    clubLight.intensity = late ? 0 : 0.6;
+    snowSpeed = late ? 1.7 : 0.9;
+    area.ambient = late ? 0.36 : 0.42;
+    area.location = late ? "NEW YORK · THE NEXT NIGHT · DECEMBER 1925" : "NEW YORK · DECEMBER 1925";
+  };
   let drift = 0;
   const updateSnow = (dt: number) => {
     drift += dt;
     for (const m of layers) {
-      m.position.y -= dt * 0.9;
+      m.position.y -= dt * snowSpeed;
       if (m.position.y < -SNOW_H) m.position.y += 2 * SNOW_H;
       m.position.x = O.x + Math.sin(drift * 0.4) * 0.6;
     }
@@ -238,7 +258,7 @@ export function buildNewYork(scene: Scene, materials: Materials) {
   };
 
   const merged = mergeByMaterial(meshes, "new york");
-  const nodes: TransformNode[] = [...merged, sky, ...glows, ...steam, ...layers];
+  const nodes: TransformNode[] = [...merged, sky, ...glows, ...steam, ...layers, closedCard];
   for (const node of nodes) node.setEnabled(false);
   for (const l of lights) l.setEnabled(false);
 
@@ -262,6 +282,7 @@ export function buildNewYork(scene: Scene, materials: Materials) {
   return {
     area,
     updateSnow,
+    setLate,
     arrival: at(-10, 0.2), arrivalFacing: Math.PI / 2,          // in the middle of the road at the west end, looking east
     newsboySpot: at(NX + 1.4, NZ + 0.9),                         // the newsboy, by his stand
     doormanSpot: at(CX + 1.3, NORTH - 1.4),                      // the doorman, beside the club's stair
@@ -342,5 +363,178 @@ export function buildClub(scene: Scene, materials: Materials) {
     bandSpots: [room.at(-2.6, 4.75 - 1.6), room.at(1.0, 4.75 - 1.4), room.at(2.2, 4.75 - 1.6)],
     boothSpot: room.at(6.5 - 2.6, 4.75 - 2.8),    // the man with the tie pin, standing at his booth
     stageY: 0.4
+  };
+}
+
+// (1.12) Mr. Crane's rooftop, above the Golden Hour, the next night: snow on the tar, a parapet all round, water tanks
+// on legs, chimneys, a pigeon loft, and a little glass greenhouse where he grows oranges in winter. The fire escape
+// comes up at the west end; below and all around, the city, its windows lit. Built far from everything else.
+export function buildRooftop(scene: Scene, materials: Materials) {
+  const R = { x: 3200, z: 3200 };
+  const HW = 8, HD = 6;
+  const at = (x: number, z: number) => new Vector3(R.x + x, 0, R.z + z);
+  const obstacles: Obstacle[] = [];
+  const blocks: Rect[] = [];
+  const meshes: Mesh[] = [];
+  let seed = 83;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const plain = (name: string, colour: Color3, emissive?: Color3) => {
+    const m = new StandardMaterial(name, scene);
+    m.diffuseColor = colour; m.specularColor = new Color3(0.05, 0.05, 0.05);
+    if (emissive) m.emissiveColor = emissive;
+    m.maxSimultaneousLights = 4;
+    return m;
+  };
+  const box = (name: string, x: number, y: number, z: number, w: number, h: number, d: number, material: StandardMaterial, ry = 0) => {
+    const m = MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, scene);
+    m.position.set(R.x + x, y, R.z + z); m.rotation.y = ry; m.material = material; meshes.push(m); return m;
+  };
+  const cyl = (name: string, x: number, y: number, z: number, h: number, d: number, material: StandardMaterial, tess = 14) => {
+    const m = MeshBuilder.CreateCylinder(name, { height: h, diameter: d, tessellation: tess }, scene);
+    m.position.set(R.x + x, y, R.z + z); m.material = material; meshes.push(m); return m;
+  };
+  const solid = (x0: number, x1: number, z0: number, z1: number) => blocks.push({ minX: R.x + x0, maxX: R.x + x1, minZ: R.z + z0, maxZ: R.z + z1 });
+
+  const snow = plain("roof snow", new Color3(0.72, 0.74, 0.8));
+  const tar = plain("parapet", new Color3(0.36, 0.22, 0.18));
+  const coping = plain("coping stone", new Color3(0.6, 0.6, 0.6));
+  const iron = plain("iron", new Color3(0.06, 0.06, 0.07));
+  const tankWood = plain("water tank", new Color3(0.36, 0.26, 0.18));
+  const soot = plain("chimney", new Color3(0.3, 0.18, 0.15));
+  const loftWood = plain("pigeon loft", new Color3(0.42, 0.36, 0.28));
+  const glassFrame = plain("greenhouse frame", new Color3(0.82, 0.82, 0.78));
+  const glass = plain("greenhouse glass", new Color3(0.5, 0.62, 0.58), new Color3(0.32, 0.28, 0.16)); glass.alpha = 0.35;
+  const leaves = plain("orange leaves", new Color3(0.1, 0.26, 0.12));
+  const orange = plain("oranges", new Color3(0.9, 0.48, 0.1), new Color3(0.4, 0.18, 0.02));
+  const brick = plain("city brick", new Color3(0.2, 0.15, 0.14));
+  const lit = plain("city windows", new Color3(0.1, 0.08, 0.05), new Color3(0.95, 0.75, 0.42));
+  const pigeon = plain("pigeons", new Color3(0.5, 0.52, 0.56));
+
+  // The roof, the parapet with its coping, and the top of the fire escape at the west end.
+  box("roof", 0, -0.1, 0, 2 * HW + 1, 0.2, 2 * HD + 1, snow);
+  for (const z of [-HD - 0.3, HD + 0.3]) { box("parapet", 0, 0.45, z, 2 * HW + 1.2, 0.9, 0.4, tar); box("coping", 0, 0.93, z, 2 * HW + 1.4, 0.08, 0.5, coping); }
+  for (const x of [-HW - 0.3, HW + 0.3]) { box("parapet", x, 0.45, 0, 0.4, 0.9, 2 * HD + 1.2, tar); box("coping", x, 0.93, 0, 0.5, 0.08, 2 * HD + 1.4, coping); }
+  box("fire escape rail", -HW - 0.3, 1.5, -3.6, 0.06, 1.2, 1.2, iron);
+  for (const s of [-1, 1]) box("ladder side", -HW - 0.55, 1.0, -3.6 + s * 0.3, 0.05, 2.2, 0.05, iron);
+  for (let k = 0; k < 5; k++) box("ladder rung", -HW - 0.55, 0.2 + k * 0.4, -3.6, 0.05, 0.04, 0.6, iron);
+  // Two water tanks on iron legs (north-west and north-east), with conical lids.
+  for (const [x, z] of [[-4.5, 4.0], [5.6, 3.8]] as [number, number][]) {
+    for (const [dx, dz] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) box("tank leg", x + dx, 1.0, z + dz, 0.12, 2.0, 0.12, iron);
+    cyl("water tank", x, 3.2, z, 2.4, 2.6, tankWood);
+    const lid = MeshBuilder.CreateCylinder("tank lid", { height: 0.8, diameterTop: 0.1, diameterBottom: 2.8, tessellation: 14 }, scene);
+    lid.position.set(R.x + x, 4.8, R.z + z); lid.material = iron; meshes.push(lid);
+    for (const y of [2.4, 3.2, 4.0]) cyl("tank hoop", x, y, z, 0.06, 2.64, iron);
+    solid(x - 1.1, x + 1.1, z - 1.1, z + 1.1);
+  }
+  // Chimneys.
+  for (const [x, z] of [[-1.5, -4.6], [1.6, 4.8], [7.0, -1.0]] as [number, number][]) { box("chimney", x, 1.0, z, 0.8, 2.0, 0.8, soot); box("chimney pot", x, 2.15, z, 0.3, 0.3, 0.3, soot); solid(x - 0.45, x + 0.45, z - 0.45, z + 0.45); }
+  // The pigeon loft: a little wooden shed with a wire front, and pigeons on its roof.
+  const PX = -5.2, PZ = -3.4;
+  box("pigeon loft", PX, 0.9, PZ, 2.2, 1.8, 1.2, loftWood);
+  const loftRoof = box("loft roof", PX, 1.95, PZ, 2.5, 0.1, 1.5, tar); loftRoof.rotation.x = 0.15;
+  box("loft wire", PX, 0.9, PZ + 0.62, 1.8, 1.2, 0.02, iron);
+  for (let i = 0; i < 4; i++) { const b = box("pigeon", PX - 0.8 + i * 0.5, 2.12, PZ + (rnd() - 0.5) * 0.4, 0.14, 0.12, 0.24, pigeon); b.rotation.y = rnd() * 3; }
+  solid(PX - 1.2, PX + 1.2, PZ - 0.7, PZ + 0.7);
+  // The greenhouse: a glass box on a white frame, warm inside, three little orange trees in tubs.
+  const GX = 4.2, GZ = -2.6, GW = 3.0, GD = 2.2, GH = 2.3;
+  box("greenhouse glass", GX, GH / 2, GZ, GW, GH, GD, glass);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box("greenhouse post", GX + sx * GW / 2, GH / 2, GZ + sz * GD / 2, 0.06, GH, 0.06, glassFrame);
+  box("greenhouse ridge", GX, GH, GZ, GW + 0.1, 0.06, GD + 0.1, glassFrame);
+  for (let i = 0; i < 3; i++) {
+    const x = GX - 0.9 + i * 0.9;
+    cyl("tub", x, 0.25, GZ, 0.5, 0.45, tankWood, 10);
+    const crown = MeshBuilder.CreateSphere("orange tree", { diameter: 0.9, segments: 6 }, scene);
+    crown.position.set(R.x + x, 1.05, R.z + GZ); crown.material = leaves; meshes.push(crown);
+    for (let k = 0; k < 5; k++) { const o = MeshBuilder.CreateSphere("orange", { diameter: 0.11, segments: 4 }, scene); const a = rnd() * 6.28; o.position.set(R.x + x + Math.cos(a) * 0.42, 1.0 + rnd() * 0.3, R.z + GZ + Math.sin(a) * 0.42); o.material = orange; meshes.push(o); }
+  }
+  solid(GX - GW / 2 - 0.1, GX + GW / 2 + 0.1, GZ - GD / 2 - 0.1, GZ + GD / 2 + 0.1);
+  // Two chairs and a little table outside the greenhouse door.
+  box("roof table", GX - 0.6, 0.7, GZ + 1.9, 0.7, 0.05, 0.7, iron);
+  box("roof table leg", GX - 0.6, 0.35, GZ + 1.9, 0.06, 0.7, 0.06, iron);
+  solid(GX - 1.0, GX - 0.2, GZ + 1.5, GZ + 2.3);
+
+  // The city all round: blocks of buildings below the roof, a few taller ones, windows lit at random.
+  for (let i = 0; i < 70; i++) {
+    const a = rnd() * Math.PI * 2, r = 22 + rnd() * 160;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const tall = rnd() < 0.18, h = tall ? 30 + rnd() * 70 : 6 + rnd() * 18, w = 8 + rnd() * 14;
+    box("city block", x, -20 + h / 2, z, w, h, w * (0.6 + rnd() * 0.6), brick, a);
+    for (let k = 0; k < (tall ? 10 : 4); k++) box("city window", x + (rnd() - 0.5) * w * 0.8, -20 + rnd() * h, z + (rnd() - 0.5) * w * 0.6, 0.9, 1.3, w + 0.1, lit, a);
+  }
+  // And one tower far off to the south, lit to the top.
+  box("far tower", 10, 30, -260, 30, 100, 30, brick);
+  for (let k = 0; k < 18; k++) box("far tower window", 10 + (rnd() - 0.5) * 24, -15 + k * 7, -260 + 15.1, 1.2, 1.6, 0.1, lit);
+
+  // Light: a warm glow from the greenhouse, and a lamp over the fire escape.
+  const lights: PointLight[] = [];
+  const warm = new PointLight("greenhouse glow", new Vector3(R.x + GX, 1.8, R.z + GZ), scene);
+  warm.diffuse = new Color3(1, 0.72, 0.4); warm.intensity = 0.9; warm.range = 9; lights.push(warm);
+  const lamp = new PointLight("roof lamp", new Vector3(R.x - HW + 0.6, 2.6, R.z - 3.6), scene);
+  lamp.diffuse = new Color3(1, 0.82, 0.58); lamp.intensity = 0.6; lamp.range = 8; lights.push(lamp);
+  box("roof lamp", -HW + 0.2, 2.5, -3.6, 0.25, 0.3, 0.25, plain("roof lamp glass", new Color3(0.2, 0.18, 0.12), new Color3(1, 0.85, 0.6)));
+  box("roof lamp arm", -HW - 0.1, 2.7, -3.6, 0.6, 0.05, 0.05, iron);
+
+  // The sky: like the street's, the city's orange glow low down.
+  const SKY_R = 700;
+  const sky = MeshBuilder.CreateSphere("rooftop sky", { diameter: SKY_R * 2, segments: 16, sideOrientation: Mesh.BACKSIDE }, scene);
+  {
+    const low = new Color3(0.46, 0.32, 0.26), top = new Color3(0.04, 0.05, 0.1);
+    const pos = sky.getVerticesData(VertexBuffer.PositionKind)!;
+    const colours = new Float32Array((pos.length / 3) * 4);
+    for (let i = 0, j = 0; i < pos.length; i += 3, j += 4) {
+      const c = Color3.Lerp(low, top, Math.min(1, Math.max(0, (pos[i + 1] + 60) / SKY_R) / 0.35));
+      colours[j] = c.r; colours[j + 1] = c.g; colours[j + 2] = c.b; colours[j + 3] = 1;
+    }
+    sky.setVerticesData(VertexBuffer.ColorKind, colours);
+  }
+  const skyMaterial = new StandardMaterial("rooftop sky", scene);
+  skyMaterial.diffuseColor = new Color3(0, 0, 0); skyMaterial.specularColor = new Color3(0, 0, 0);
+  skyMaterial.emissiveColor = new Color3(1, 1, 1); skyMaterial.disableLighting = true; skyMaterial.fogEnabled = false;
+  sky.material = skyMaterial; sky.position.set(R.x, -10, R.z); sky.isPickable = false; sky.freezeWorldMatrix();
+
+  // Snow, falling hard (one merged layer, sliding down and wrapping round).
+  const flakeMaterial = plain("snowflakes", new Color3(0, 0, 0), new Color3(0.95, 0.96, 1)); flakeMaterial.disableLighting = true;
+  const SNOW_H = 12;
+  const layers = [0, 1].map(layer => {
+    const flakes: Mesh[] = [];
+    for (let i = 0; i < 220; i++) { const fl = MeshBuilder.CreateBox("flake", { size: 0.045 }, scene); fl.position.set(-HW - 3 + rnd() * (2 * HW + 6), rnd() * SNOW_H, -HD - 3 + rnd() * (2 * HD + 6)); flakes.push(fl); }
+    const m = Mesh.MergeMeshes(flakes, true)!; m.name = "falling snow"; m.material = flakeMaterial; m.isPickable = false;
+    m.position.set(R.x, layer * SNOW_H, R.z); return m;
+  });
+  let drift = 0;
+  const updateSnow = (dt: number) => {
+    drift += dt;
+    for (const m of layers) { m.position.y -= dt * 1.6; if (m.position.y < -SNOW_H) m.position.y += 2 * SNOW_H; m.position.x = R.x + Math.sin(drift * 0.5) * 0.8; }
+  };
+
+  const merged = mergeByMaterial(meshes, "rooftop");
+  const nodes: TransformNode[] = [...merged, sky, ...layers];
+  for (const node of nodes) node.setEnabled(false);
+  for (const l of lights) l.setEnabled(false);
+
+  const area: Area = {
+    name: "crane rooftop",
+    location: "NEW YORK · ABOVE THE GOLDEN HOUR · DECEMBER 1925",
+    walls: { minX: R.x - HW, maxX: R.x + HW, minZ: R.z - HD, maxZ: R.z + HD },
+    obstacles,
+    blocks,
+    floorHeight: () => 0,
+    camera: { minX: R.x - HW - 0.3, maxX: R.x + HW + 0.3, minZ: R.z - HD - 0.3, maxZ: R.z + HD + 0.3, maxY: Infinity },
+    ambient: 0.4,
+    sun: true,
+    night: true,
+    fog: 0.012,
+    viewDistance: 500,
+    lights,
+    nodes
+  };
+  return {
+    area,
+    updateSnow,
+    arrival: at(-HW + 1.0, -3.6), arrivalFacing: Math.PI / 2,  // at the top of the fire escape, looking east along the roof
+    ladderSpot: at(-HW + 0.4, -3.6),                            // back down the fire escape
+    haleSpot: at(PX + 0.4, PZ + 1.6),                           // Miss Hale, by the pigeon loft
+    craneSpot: at(GX + 0.6, GZ + 1.7),                          // Mr. Crane, outside his greenhouse
+    greenhouseSpot: at(GX - 1.5, GZ + 1.3)                      // looking in at the oranges
   };
 }

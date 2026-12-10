@@ -265,6 +265,12 @@ export const createBandPlayer = (scene: Scene, m: Materials, x: number, z: numbe
   createPerson(scene, { name: "band " + which, coat: [new Color3(0.1, 0.1, 0.12), new Color3(0.36, 0.3, 0.24), new Color3(0.14, 0.18, 0.28)][which % 3], coatLength: "short", trousers: new Color3(0.08, 0.08, 0.1), hair: new Color3(0.06, 0.05, 0.05), skin: [BROWN_SKIN, OLIVE_SKIN, BROWN_SKIN][which % 3], size: 0.98 + (which % 2) * 0.05 }, x, z, facing);
 export const createCrane = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
   createPerson(scene, { name: "crane", coat: new Color3(0.2, 0.22, 0.26), coatLength: "short", trousers: new Color3(0.2, 0.22, 0.26), shirt: new Color3(0.94, 0.92, 0.88), buttons: new Color3(0.78, 0.6, 0.26), hairStyle: "short", hair: new Color3(0.7, 0.68, 0.64), eyes: new Color3(0.4, 0.42, 0.46), old: true, skin: FAIR_SKIN, size: 1.02 }, x, z, facing);
+// (1.12) Miss Hale, Mr. Crane's assistant, on his rooftop: tall like her grandfather, in a long worn overcoat like
+// his, with the same black hair, cut short; and Mr. Crane himself up there, in his overcoat and a grey hat.
+export const createMissHale = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "miss hale", coat: c(m.overcoat), coatLength: "long", woman: true, scarf: new Color3(0.5, 0.12, 0.14), hairStyle: "short", hair: BLACK_HAIR, eyes: new Color3(0.36, 0.3, 0.22), skin: FAIR_SKIN, size: 1.0 }, x, z, facing);
+export const createCraneOutdoors = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "crane outdoors", coat: new Color3(0.16, 0.17, 0.2), coatLength: "long", trousers: new Color3(0.2, 0.22, 0.26), shirt: new Color3(0.94, 0.92, 0.88), scarf: new Color3(0.86, 0.84, 0.8), hat: "fedora", hatColour: new Color3(0.5, 0.5, 0.52), hair: new Color3(0.7, 0.68, 0.64), eyes: new Color3(0.4, 0.42, 0.46), old: true, skin: FAIR_SKIN, size: 1.02 }, x, z, facing);
 // Someone walking slowly back and forth between two points (e.g. a constable on his rounds).
 // They stop and turn to you when you're close, and walk on when you leave.
 // obstacle = their collision circle, kept in step with them.
