@@ -7,7 +7,7 @@ import { clamp, turnTowards } from "./utils";
 import { buildFigure, makeContactShadow, blinkAt, type Rig } from "./figure";
 import { PLAYER_START_X, PLAYER_START_Z, PLAYER_START_FACING, PLAYER_RADIUS, WALK_SPEED, RUN_SPEED } from "./config";
 
-export type Outfit = "1888" | "chronos" | "1889";
+export type Outfit = "1888" | "chronos" | "1889" | "1908";
 
 // The traveller is built like everyone else (figure.ts).
 // root = where the player is (moves and turns). visual = the visible body inside it, which bobs and leans.
@@ -32,9 +32,17 @@ export function createPlayer(scene: Scene, materials: Materials) {
     shirt: new Color3(0.9, 0.88, 0.82), hat: "boater", hatColour: new Color3(0.82, 0.7, 0.45),
     scarf: materials.gold.diffuseColor, ...face
   });
+  // Lisbon, autumn 1908 (1.5): a light grey suit, a dark waistcoat, a grey bowler, and the same gold scarf.
+  const lisbon = buildFigure(scene, {
+    name: "traveller", coat: new Color3(0.6, 0.6, 0.58), coatLength: "short", trousers: new Color3(0.48, 0.48, 0.46),
+    shirt: new Color3(0.92, 0.9, 0.86), hat: "bowler", hatColour: new Color3(0.36, 0.36, 0.36),
+    scarf: materials.gold.diffuseColor, ...face
+  });
   period.mesh.parent = visual;
   uniform.mesh.parent = visual;
   paris.mesh.parent = visual;
+  lisbon.mesh.parent = visual;
+  lisbon.mesh.setEnabled(false);
   uniform.mesh.setEnabled(false);
   paris.mesh.setEnabled(false);
   visual.scaling.setAll(1.05);
@@ -42,15 +50,16 @@ export function createPlayer(scene: Scene, materials: Materials) {
   root.position.set(PLAYER_START_X, 0, PLAYER_START_Z);
   root.rotation.y = PLAYER_START_FACING;
   // All the bodies move together, so changing clothes is just showing another one.
-  const rig: Rig = { pose(p) { period.rig.pose(p); uniform.rig.pose(p); paris.rig.pose(p); } };
+  const rig: Rig = { pose(p) { period.rig.pose(p); uniform.rig.pose(p); paris.rig.pose(p); lisbon.rig.pose(p); } };
   let outfit: Outfit = "1888";
   function setOutfit(which: Outfit) {
     outfit = which;
     period.mesh.setEnabled(which === "1888");
     uniform.mesh.setEnabled(which === "chronos");
     paris.mesh.setEnabled(which === "1889");
+    lisbon.mesh.setEnabled(which === "1908");
   }
-  return { root, visual, rig, parts: [period.mesh, uniform.mesh, paris.mesh], setOutfit, outfit: () => outfit };
+  return { root, visual, rig, parts: [period.mesh, uniform.mesh, paris.mesh, lisbon.mesh], setOutfit, outfit: () => outfit };
 }
 
 // The traveller's movement, made in code: legs stride and knees bend, arms swing, the hips rise with each step,

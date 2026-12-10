@@ -41,6 +41,11 @@ import {
   parisNight, greyOnYourTrail, PARIS_CHAPTER_TWO_END, PARIS_CHAPTER_TWO_END_TITLE, parisChapterTwoComplete, parisChapterTwoEndText,
   celesteOnTop, greyAtTop, lucienAtTop, PARIS_MISSION_END, PARIS_MISSION_END_TITLE, parisMissionComplete, parisMissionEndText, parisMissionDecisions, parisTalk
 } from "./paris-story";
+import { buildLisbon } from "./lisbon";
+import {
+  createLisbonInteractables, LISBON_OBJECTIVES, LISBON_ARRIVED, LISBON_MISSION_TITLE, LISBON_CHAPTER_END, LISBON_CHAPTER_END_TITLE,
+  lisbonChapterComplete, lisbonChapterEndText, lisbonDecisions, lisbonArrivalNote
+} from "./lisbon-story";
 import { createWatcherRounds, walkTowards, type WatcherSight } from "./watcher";
 import { createPlayer, createPlayerAnimator, movePlayer, keepPlayerInArea } from "./player";
 import {
@@ -49,7 +54,8 @@ import {
   createRiverLandlady, createLighterman, createWaterman, createMudlark, createWatcher, createAda,
   createShaw, createHayes, createTechnician,
   createLamplighter, createFlowerSeller, createGuard, createCafeOwner, createJournalist, createJules, createStrollerLady, createStrollerMan,
-  createInspector, createLandladyRoux, createForeman, createCeleste, createKeeper, type Person
+  createInspector, createLandladyRoux, createForeman, createCeleste, createKeeper,
+  createPhotographer, createConductor, createAmelia, createWasherwoman, createNewsboy, createTraveller, type Person
 } from "./people";
 import { createThirdPersonCamera } from "./camera";
 import { createControls } from "./controls";
@@ -87,8 +93,9 @@ const paris = buildParis(scene, materials);          // Paris, May 1889: the Cha
 const celesteRoom = buildCelesteRoom(scene, materials); // (1.3) Céleste's room off the Avenue de Suffren
 const towerDeck = buildTowerDeck(scene, materials);     // (1.3) the tower's first floor, at night
 const towerTop = buildTowerTop(scene, materials);       // (1.4) the top of the tower, at dawn
+const lisbon = buildLisbon(scene, materials);           // (1.5) Lisbon, October 1908: the Rua do Mirante
 const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area, wharf.area, lantern.area, kitchen.area, topRoom.area, hq.area,
-  paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area];
+  paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area, lisbon.area];
 const parisAreas = [paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area];
 const player = createPlayer(scene, materials);
 const animatePlayer = createPlayerAnimator(player.rig);
@@ -209,6 +216,21 @@ const greyTop = createWatcher(scene, materials, towerTop.greyArrivingSpot.x, tow
 const lucienTop = createJournalist(scene, materials, towerTop.lucienSpot.x, towerTop.lucienSpot.z, Math.PI - 0.4);
 const topComers = { celeste: comer(celesteTop, towerTop.area), grey: comer(greyTop, towerTop.area), lucien: comer(lucienTop, towerTop.area) };
 let greyWaiting = false; // where the man in grey is at the top: waiting by the rail (the bribe), or come up behind you
+// (1.5) Lisbon: the newspaper boy near the top, the photographer at his door, Dona Amélia at the café, Rosa under the
+// washing lines, the conductor by his tram, and Mrs. Wynn at the railing at the bottom. The street slopes, so each
+// stands on the ground where they are.
+const newsboy = createNewsboy(scene, materials, lisbon.newsboySpot.x, lisbon.newsboySpot.z, -Math.PI / 2 - 0.5);
+const photographer = createPhotographer(scene, materials, lisbon.photographerSpot.x, lisbon.photographerSpot.z, -Math.PI / 2);
+const amelia = createAmelia(scene, materials, lisbon.cafeOwnerSpot.x, lisbon.cafeOwnerSpot.z, Math.PI / 2);
+const rosa = createWasherwoman(scene, materials, lisbon.washerwomanSpot.x, lisbon.washerwomanSpot.z, -Math.PI / 2 - 0.4);
+const conductor = createConductor(scene, materials, lisbon.conductorSpot.x, lisbon.conductorSpot.z, Math.PI / 2 + 0.6);
+const traveller = createTraveller(scene, materials, lisbon.travellerSpot.x, lisbon.travellerSpot.z, Math.PI);
+const lisbonRegulars = [newsboy, photographer, amelia, rosa, conductor];
+const lisbonPeople = [...lisbonRegulars, traveller];
+for (const p of lisbonPeople) p.root.position.y = lisbon.area.floorHeight(p.root.position.x, p.root.position.z);
+lisbon.area.nodes.push(...lisbonRegulars.map(p => p.root));
+for (const p of lisbonRegulars) lisbon.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+const travellerComer = comer(traveller, lisbon.area); // gone after you've chosen how to approach her
 const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable, riverLandlady, lighterman, waterman, mudlark, watcher, riverHale, ada, adaStreet, observer, shaw, hayes, technician,
   ...parisRegulars, flowerSeller, ...strollers, jules, grey, inspector, roux, julesDeck, foreman, celeste, keeper, celesteTop, greyTop, lucienTop];
 // Each person belongs to a place and is only drawn while you're there. (Hale is handled by refreshStoryWorld.)
@@ -237,7 +259,7 @@ function applyArea(area: Area) {
   lights.sun.setEnabled(area.sun);
   // The Chronos uniform at HQ, lighter spring clothes in Paris, the dark coat and top hat in 1888.
   const inParis = parisAreas.includes(area);
-  player.setOutfit(area === hq.area ? "chronos" : inParis ? "1889" : "1888");
+  player.setOutfit(area === hq.area ? "chronos" : inParis ? "1889" : area === lisbon.area ? "1908" : "1888");
   // Fog and cold sky outdoors (a warm haze in Paris, a thin blue one at night), warm light and no fog indoors
   // (cool white at HQ).
   setAtmosphere(area.sun, area.cold, area.warm, area.night, area.fog);
@@ -369,7 +391,12 @@ const jumpByRing = () => {
   ringDestination = "stay";
   if (where === "paris") void jumpToParis();
   else if (where === "whitechapel") void jumpTo1888();
+  else if (where === "lisbon") void jumpToLisbon();
 };
+// To Lisbon (1.5): you arrive at the top of the street, looking down it to the river.
+const jumpToLisbon = () => jump(lisbon.area, lisbon.arrival.x, lisbon.arrival.z, lisbon.arrivalFacing,
+  "LISBON · OCTOBER 1908", lisbonArrivalNote({ choice: journal.choiceOf, has: journal.hasFinished }),
+  () => { if (!journal.hasFinished(LISBON_ARRIVED)) journal.recordFinished(LISBON_ARRIVED); });
 // The Société's pavilion: in through its door on the avenue, and back out facing the avenue.
 const enterPavilion = () => travel(paris.pavilion.area, paris.pavilion.entrance, paris.pavilion.entranceFacing);
 const leavePavilion = () => travel(paris.area, paris.outsideDoor, paris.outsideFacing);
@@ -480,6 +507,7 @@ function refreshStoryWorld() {
   place(topComers.celeste, celesteOnTop(view));
   place(topComers.grey, greyAtTop(view));
   place(topComers.lucien, lucienAtTop(view));
+  place(travellerComer, !journal.hasFinished("traveller")); // (1.5) Mrs. Wynn at the railing, until you approach her
   // The five bars on the timeline wall at HQ follow your decisions.
   hq.setMeasures(timelineOf({ choice: journal.choiceOf, has: journal.hasFinished }).measures.map(m => m.value));
 }
@@ -526,6 +554,13 @@ function checkChapterEnd() {
     const view = { choice: journal.choiceOf, has: journal.hasFinished };
     showChapterCard(PARIS_MISSION_END_TITLE, parisMissionEndText(view), parisMissionDecisions(view), undefined, PARIS_MISSION_TITLE);
   }
+  // (1.5) The third mission, chapter one (Lisbon): once you've chosen how to approach Mrs. Wynn.
+  if (lisbonChapterComplete(journal.hasFinished) && !journal.hasFinished(LISBON_CHAPTER_END)) {
+    journal.recordFinished(LISBON_CHAPTER_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(LISBON_CHAPTER_END_TITLE, lisbonChapterEndText(view), lisbonDecisions(view), undefined, LISBON_MISSION_TITLE);
+  }
 }
 function closeChapterCard() {
   chapterCardOpen = false;
@@ -560,7 +595,7 @@ function newGame() {
 }
 
 // ---- Story, journal and controls ----
-const journal = createJournal(MISSION_TITLE, [...OBJECTIVES, ...PARIS_OBJECTIVES], saved, saveGame); // mission one, then two
+const journal = createJournal(MISSION_TITLE, [...OBJECTIVES, ...PARIS_OBJECTIVES, ...LISBON_OBJECTIVES], saved, saveGame); // missions one, two, three
 const interactables = [...createWhitechapelInteractables({
   resident: resident.root,
   clerk: clerk.root,
@@ -684,6 +719,20 @@ const interactables = [...createWhitechapelInteractables({
   celesteTop: celesteTop.root,
   greyTop: greyTop.root,
   lucienTop: lucienTop.root
+}), ...createLisbonInteractables({
+  shaw: shaw.root,
+  hayes: hayes.root,
+  lisbonArrival: lisbon.arrival,
+  jumpHome,
+  heightAt: lisbon.heightAt,
+  newsboy: newsboy.root,
+  conductor: conductor.root,
+  rosa: rosa.root,
+  amelia: amelia.root,
+  photographer: photographer.root,
+  traveller: traveller.root,
+  pensaoDoor: lisbon.pensaoDoor,
+  viewSpot: lisbon.viewSpot
 })];
 // Things already read in an earlier visit are marked done (dimmed markers, "repeat" lines, no second clue).
 for (const item of interactables) item.done = journal.hasFinished(item.id);

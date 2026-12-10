@@ -172,6 +172,27 @@ export const createCeleste = (scene: Scene, m: Materials, x: number, z: number, 
 export const createKeeper = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
   createPerson(scene, { name: "keeper", coat: new Color3(0.1, 0.13, 0.24), coatLength: "short", trousers: new Color3(0.16, 0.16, 0.18), buttons: BRASS, scarf: new Color3(0.5, 0.46, 0.4), hat: "cap", hatColour: new Color3(0.08, 0.1, 0.18), moustache: true, hair: new Color3(0.88, 0.86, 0.82), skin: RUDDY_SKIN, old: true, size: 0.96 }, x, z, facing);
 
+// ---- Lisbon, October 1908 (Prototype 1.5) ----
+const OLIVE_SKIN = new Color3(0.74, 0.55, 0.42);
+// Senhor Sequeira, the photographer: a brown waistcoat and shirtsleeves, bald, a grey moustache, spectacles' worth of squint.
+export const createPhotographer = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "photographer", coat: new Color3(0.36, 0.24, 0.16), sleeves: new Color3(0.9, 0.88, 0.82), coatLength: "short", trousers: new Color3(0.2, 0.19, 0.18), hairStyle: "bald", hair: GREY_HAIR, moustache: true, skin: OLIVE_SKIN, old: true, size: 0.95, build: 1.05 }, x, z, facing);
+// The tram conductor: a dark blue uniform with brass buttons and a peaked cap.
+export const createConductor = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "conductor", coat: new Color3(0.1, 0.13, 0.24), coatLength: "short", trousers: new Color3(0.1, 0.12, 0.2), buttons: BRASS, hat: "kepi", hatColour: new Color3(0.1, 0.13, 0.24), moustache: true, hair: BLACK_HAIR, skin: OLIVE_SKIN, size: 1.0 }, x, z, facing);
+// Dona Amélia, who keeps the café: a black dress, a white apron, grey hair in a bun, stout and sharp-eyed.
+export const createAmelia = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "amelia", coat: new Color3(0.1, 0.09, 0.1), coatLength: "dress", woman: true, apron: new Color3(0.93, 0.92, 0.88), hairStyle: "bun", hair: GREY_HAIR, skin: OLIVE_SKIN, old: true, size: 0.92, build: 1.12 }, x, z, facing);
+// Rosa, the washerwoman: a faded red skirt, a blue shawl, her sleeves rolled up, young and quick.
+export const createWasherwoman = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "rosa", coat: new Color3(0.62, 0.28, 0.24), coatLength: "dress", woman: true, shawl: new Color3(0.3, 0.42, 0.66), apron: new Color3(0.88, 0.86, 0.8), hairStyle: "bun", hair: BLACK_HAIR, skin: OLIVE_SKIN, size: 0.9, build: 0.92 }, x, z, facing);
+// Tó, a boy selling newspapers: a grey jacket too big for him, a cap, a satchel of papers (the tray).
+export const createNewsboy = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "newsboy", coat: new Color3(0.4, 0.4, 0.38), coatLength: "short", trousers: new Color3(0.26, 0.22, 0.18), hat: "cap", hatColour: new Color3(0.22, 0.2, 0.18), hair: BLACK_HAIR, skin: OLIVE_SKIN, tray: new Color3(0.86, 0.84, 0.76), size: 0.74, build: 0.85 }, x, z, facing);
+// Mrs. Clara Wynn, "of London": a dove-grey travelling dress, a dark blue shawl, fair hair pinned up. The other traveller.
+export const createTraveller = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "traveller in grey", coat: new Color3(0.56, 0.57, 0.6), coatLength: "dress", woman: true, shawl: new Color3(0.14, 0.18, 0.32), hairStyle: "bun", hair: new Color3(0.72, 0.6, 0.38), eyes: new Color3(0.4, 0.5, 0.6), skin: FAIR_SKIN, size: 0.96, build: 0.9 }, x, z, facing);
+
 // Someone walking slowly back and forth between two points (e.g. a constable on his rounds).
 // They stop and turn to you when you're close, and walk on when you leave.
 // obstacle = their collision circle, kept in step with them.

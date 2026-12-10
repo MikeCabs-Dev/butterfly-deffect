@@ -111,8 +111,8 @@ export const PARIS_OBJECTIVES: Objective[] = [
   },
   {
     mission: PARIS_MISSION_TITLE,
-    text: "THE IMPOSSIBLE MACHINE is over. Read the timeline wall, see Professor Hayes, or go back to Paris or Whitechapel.",
-    isComplete: () => false
+    text: "THE IMPOSSIBLE MACHINE is over. See Professor Hayes, read the timeline wall, then report to Dr. Shaw: something new has come up.",
+    isComplete: (p) => p.finished.has("lisbon-briefing") // (1.5) the third mission's briefing
   }
 ];
 
@@ -374,8 +374,10 @@ export function createParisInteractables(places: ParisPlaces): Interactable[] {
       available: (s) => s.has("paris-briefing"),
       pages: (s) => [
         {
-          question: s.has(PARIS_ARRIVED)
-            ? "The technician looks up from the jump desk. \"Where to? Paris again, or Whitechapel?\""
+          question: s.has("lisbon-briefing")
+            ? "The technician looks up from the jump desk. \"Where to? Dr. Shaw has Lisbon down for you, but the old coordinates are all still in.\""
+            : s.has(PARIS_ARRIVED)
+            ?"The technician looks up from the jump desk. \"Where to? Paris again, or Whitechapel?\""
             : "The ring begins to hum as you step onto the pad. The technician looks up from the jump desk. \"Where to? Dr. Shaw says Paris, but the old coordinates are still in.\"",
           options: [
             {
@@ -390,6 +392,12 @@ export function createParisInteractables(places: ParisPlaces): Interactable[] {
               replies: ["\"Whitechapel. Fog and horses.\" The ring begins to sing, and the cold comes up through your boots."],
               decision: ""
             },
+            ...(s.has("lisbon-briefing") ? [{
+              label: "Lisbon, October 1908.",
+              id: "lisbon",
+              replies: ["\"Lisbon. A hill above the river, an afternoon in October.\" The ring begins to sing, and the cold comes up through your boots. \"Mind the trams. They don't stop for anyone.\""],
+              decision: ""
+            }] : []),
             {
               label: "Not yet.",
               id: "stay",
@@ -1267,7 +1275,7 @@ export function createParisInteractables(places: ParisPlaces): Interactable[] {
       range: 2.3,
       markerHeight: 2.6,
       turnToFace: places.shaw,
-      available: (s) => s.has("heart-fate"),
+      available: (s) => s.has("heart-fate") && !s.has("paris-debrief"), // (1.5) then the Lisbon briefing takes over
       pages: (s) => [
         "Shaw is standing at her desk with her tablet in both hands. Lines from 1889 are still settling on it. \"Paris,\" she says. \"Tell me.\"",
         ({
@@ -1316,7 +1324,7 @@ export function createParisInteractables(places: ParisPlaces): Interactable[] {
       range: 2.2,
       markerHeight: 2.6,
       turnToFace: places.hayes,
-      available: (s) => s.has("heart-fate") && s.has("hayes-question") && !(s.has("ticket") && !s.has("hayes-ticket")),
+      available: (s) => s.has("heart-fate") && s.has("hayes-question") && !(s.has("ticket") && !s.has("hayes-ticket")) && !(s.has("lisbon-briefing") && s.has("hayes-celeste")),
       pages: (s) => [
         s.has("hayes-ticket")
           ? "Hayes has Céleste's card propped against his lamp. \"Well? Tell me about her.\""
