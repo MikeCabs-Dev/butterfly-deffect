@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Uploaded 2026-12-08 (build #36 passed; #34 and #35 were replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.4, "The top of the tower" (Paris, chapter three and the mission's end): approved 2026-12-10 and built (sections 29–30). PC test pass done; uploaded 2026-12-10 (build #39). The owner's phone check: "looks good".** Next: **Prototype 1.5, "The other traveller" (Lisbon, 1908; the third mission, chapter one): approved 2026-12-10 and built (sections 31–32). PC test pass done; uploaded 2026-12-10 (build #42 passed). The owner's phone check: "looks good".** Next: **Prototype 1.6, "The room at the top" (Lisbon, chapter two): approved with the defaults and built 2026-12-10 (section 33), checked on the PC (section 34). Not uploaded yet (the owner said "not yet").** Next: **Prototype 1.7, "Belém" (the end of Lisbon): approved with the defaults and built 2026-12-10 (section 35), checked on the PC (section 36). 1.6 and 1.7 uploaded together 2026-12-10 (build #45 passed, with the type check). The owner's phone check: "looks good". 1.6 and 1.7 are done.** Next: **Prototype 1.8, "Upstairs" (the fourth mission, chapter one): built and tested on the PC 2026-12-10 (sections 37 and 38). Waiting for the owner's go-ahead to upload.** Next: **Prototype 1.9, "Midnight" (UPSTAIRS, chapter two): built and tested on the PC 2026-12-10 (sections 39 and 40). 1.8 and 1.9 wait to be uploaded together, when the owner says so.** **Prototype 1.10, "The Glass Island" (the end of UPSTAIRS), built and tested on the PC 2026-12-10 (sections 41 and 42). 1.8, 1.9 and 1.10 wait to be uploaded together, when the owner says so.** **Prototype 1.11, "The Seventh Ripple" (the fifth mission, chapter one), built and tested on the PC 2026-12-10 (sections 43 and 44). 1.8 to 1.11 wait to be uploaded together.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
+| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Uploaded 2026-12-08 (build #36 passed; #34 and #35 were replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.4, "The top of the tower" (Paris, chapter three and the mission's end): approved 2026-12-10 and built (sections 29–30). PC test pass done; uploaded 2026-12-10 (build #39). The owner's phone check: "looks good".** Next: **Prototype 1.5, "The other traveller" (Lisbon, 1908; the third mission, chapter one): approved 2026-12-10 and built (sections 31–32). PC test pass done; uploaded 2026-12-10 (build #42 passed). The owner's phone check: "looks good".** Next: **Prototype 1.6, "The room at the top" (Lisbon, chapter two): approved with the defaults and built 2026-12-10 (section 33), checked on the PC (section 34). Not uploaded yet (the owner said "not yet").** Next: **Prototype 1.7, "Belém" (the end of Lisbon): approved with the defaults and built 2026-12-10 (section 35), checked on the PC (section 36). 1.6 and 1.7 uploaded together 2026-12-10 (build #45 passed, with the type check). The owner's phone check: "looks good". 1.6 and 1.7 are done.** Next: **Prototype 1.8, "Upstairs" (the fourth mission, chapter one): built and tested on the PC 2026-12-10 (sections 37 and 38). Waiting for the owner's go-ahead to upload.** Next: **Prototype 1.9, "Midnight" (UPSTAIRS, chapter two): built and tested on the PC 2026-12-10 (sections 39 and 40). 1.8 and 1.9 wait to be uploaded together, when the owner says so.** **Prototype 1.10, "The Glass Island" (the end of UPSTAIRS), built and tested on the PC 2026-12-10 (sections 41 and 42). 1.8, 1.9 and 1.10 wait to be uploaded together, when the owner says so.** **Prototype 1.11, "The Seventh Ripple" (the fifth mission, chapter one), built and tested on the PC 2026-12-10 (sections 43 and 44). Uploaded 2026-12-10 together with 1.8, 1.9 and 1.10 (build #48, passed). Next: the owner's phone check, and **Prototype 1.12, "Tomorrow Night", built and tested on the PC 2026-12-10 (sections 45 and 46), waiting to be uploaded.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -1270,7 +1270,7 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 ---
 ## 44. Prototype 1.11 results (built 2026-12-10)
 
-✅ **Built, tested on the PC, waiting (with 1.8, 1.9 and 1.10) for the owner's go-ahead to upload.**
+✅ **Built, tested on the PC, uploaded 2026-12-10 with 1.8 to 1.10 (build #48).**
 
 | # | Task | Done | Checked |
 |---|---|---|---|
@@ -1283,6 +1283,55 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 | 7 | Test pass | ✅ Labels 1.11. Fixed in testing: the New York newsboy had the same name inside the game as the Lisbon one, so the two got mixed up; he's "Sal" now. | |
 
 **Not tested:** the "password" and "bluff" ways in; the front door out; Kade's lines when she doesn't have the ring; the phone; the type check (runs on GitHub at upload).
+---
+## 45. Prototype 1.12 plan: "Tomorrow Night" (THE SEVENTH RIPPLE, chapter two; approved with the defaults 2026-12-10)
+
+**Goal:** the second chapter of the fifth mission. Mr. Crane asked for one thing from your time before he'll talk. Same rules: made in code, light enough for the phone, made-up people, one focused check per task.
+
+**The story, in short:**
+- **Back at Chronos.** Hayes and Kade both have an opinion about what you should take to Crane. Hayes: "Nothing real. THE LEGACY keep everything." Kade: "Something real, or he won't talk."
+- **The choice: what you bring him.**
+  - **your Chronos stud** (the real thing: it proves everything, but it's how Chronos finds you);
+  - **a coin from 2048** (small and harmless, or so you think);
+  - **a fake**: a 1925 trinket Hayes dresses up to look like the future.
+- **The next night in New York.** The street again, a little later and colder. The Golden Hour is closed for a private party, and Otto sends you up the fire escape.
+- **Crane's rooftop (a new place).** A snowy roof above the club: water tanks, chimneys, a pigeon loft, a little glass greenhouse where Crane grows oranges in winter, and the whole city glowing below.
+- **What Crane tells you.** On opening night in 1925, THE LEGACY switched on a ring of their own, the first ever, and every light in the city went out. That is the seventh ripple. It worked once and never again, and Crane has been waiting for someone from the future to tell him why. How much he trusts you depends on what you brought.
+- **A second choice at the end:** **help him** understand the ring, **lie to him**, or **walk out**. END OF CHAPTER TWO.
+- **People:** the same cast, plus Crane's quiet assistant, Miss Hale, who looks very like someone from Whitechapel.
+
+**What 1.12 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **Back at Chronos** | Hayes's and Kade's advice, and the choice of what to bring. | Both talks, one choice. |
+| 2 | **The next night** | The street later and colder (more snow, the club shut), Otto and the fire escape. | Picture. |
+| 3 | **The rooftop** | The new place above the club. | Picture; speed. |
+| 4 | **Miss Hale** | One new person. | Look at her. |
+| 5 | **Chapter two** | Crane's story (three versions, by what you brought), the last choice, the END OF CHAPTER TWO card, a line on the timeline wall. | One path, the card. |
+| 6 | **1.12 test pass** | PC check, labels to 1.12, short evaluation; upload when you say so; your phone check. | |
+
+**Questions for you (defaults in bold):**
+1. **What you can bring: the stud, a 2048 coin, or a fake (default)**, or other things?
+2. **A rooftop above the club (default)**, or somewhere else (his office, a power station)?
+3. **Miss Hale, a link back to Whitechapel (default)**, or no link?
+4. **The last choice: help him, lie to him, or walk out (default)?**
+---
+## 46. Prototype 1.12 results (built 2026-12-10)
+
+✅ **Built, tested on the PC, waiting for the owner's go-ahead to upload.**
+
+| # | Task | Done | Checked |
+|---|---|---|---|
+| 1 | Back at Chronos | ✅ Kade's and Hayes's advice, and the choice at Hayes's desk: your stud, a 2048 coin, or Hayes's fake (`src/newyork-story.ts`). | Both talks; the coin. |
+| 2 | The next night | ✅ The street later and colder: the green light out, a CLOSED card on the door, harder snow, Mrs. Dunne gone, and Otto sending you up the fire escape (`src/newyork.ts`, `src/main.ts`). | Picture; Otto. |
+| 3 | The rooftop | ✅ `buildRooftop` in `src/newyork.ts`: snowy roof, parapet, two water tanks, chimneys, a pigeon loft with pigeons, a lit greenhouse with three orange trees (and a cracked ring under a cloth), the city all round, falling snow. | Picture; 60 fps, 21 draw calls. |
+| 4 | Miss Hale | ✅ Hale's granddaughter, working for Crane, plus Crane in his overcoat (`src/people.ts`). | Seen in play. |
+| 5 | Chapter two | ✅ Miss Hale's story, the greenhouse, Crane's story (three versions by what you brought), the last choice (help / lie / walk out), the END OF CHAPTER TWO card, a line on the timeline wall (`src/timeline.ts`). If you gave away your stud, getting home takes the technician eleven minutes. | One path (coin, help), the card, the wall. |
+| 6 | Test pass | ✅ Labels 1.12. | |
+
+**Not tested:** the stud and fake versions, the lie and walk-out endings, the fire escape back down; the phone; the type check (runs on GitHub at upload).
+**Noticed:** the test browser's own saved game had been reset to Chronos HQ when the browser pane was reopened; it was kept and put back as it was. The game on the owner's iPhone is not affected.
 ---
 ## 10. Change log
 
@@ -2055,4 +2104,7 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 - **2026-12-10 (1.10, not yet):** the owner said "not yet" to uploading 1.8, 1.9 and 1.10. All three stay local until they say so.
 - **2026-12-10 (1.11 planned):** the owner said "move on": the 1.11 plan, "The Seventh Ripple", the fifth mission (section 43). Waiting for approval.
 - **2026-12-10 (1.11 built):** Lisbon on the timeline wall, Kade and Hayes, New York and the Golden Hour, chapter one of THE SEVENTH RIPPLE (section 44). Tested on the PC; the owner's save restored.
-- **Files changed since the last upload:** `index.html`, `DEVELOPMENT_PLAN.md`, `tools/make-test-page.ps1`, `src/main.ts`, `src/chronos.ts`, `src/lisbon-story.ts`, `src/paris-story.ts`, `src/people.ts`, `src/player.ts`, `src/figure.ts`, `src/timeline.ts`, `src/upstairs.ts` (new), `src/venice.ts` (new), `src/board-story.ts` (new), `src/island.ts` (new), `src/newyork.ts` (new), `src/newyork-story.ts` (new) (17 files).
+- **2026-12-10 (uploaded):** 1.8 to 1.11 uploaded in three commits (root, tools, src: 17 files); build #48 passed (type check included); the play link shows PROTOTYPE 1.11 and loads with no errors. Then paused at the owner's request.
+- **2026-12-10 (1.12 planned):** the owner said "continue": the 1.12 plan, "Tomorrow Night", THE SEVENTH RIPPLE chapter two (section 45). Waiting for approval.
+- **2026-12-10 (1.12 built):** chapter two of THE SEVENTH RIPPLE: the advice and the gift, the next night, Crane's rooftop, Miss Hale, the last choice (section 46). Tested on the PC.
+- **Files changed since the last upload:** `index.html`, `DEVELOPMENT_PLAN.md`, `tools/make-test-page.ps1`, `src/main.ts`, `src/people.ts`, `src/timeline.ts`, `src/newyork.ts`, `src/newyork-story.ts` (8 files).
