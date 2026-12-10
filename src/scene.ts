@@ -103,15 +103,20 @@ export function createScene(canvas: HTMLCanvasElement) {
   // warm = Paris, a spring evening in 1889: a low pink-gold sun, a light haze instead of London's fog.
   // night = Paris after dark (1.3): moonlight instead of the sun, a thin blue haze. fog = that place's own haze
   // density (the tower's first floor has less, so the lights of Paris show far below).
-  function setAtmosphere(outdoors: boolean, cold = false, warm = false, night = false, fog?: number) {
-    sun.intensity = night ? 0.22 : warm ? 0.62 : 0.32;
-    sun.diffuse = night ? new Color3(0.62, 0.7, 0.95) : warm ? new Color3(1, 0.8, 0.62) : new Color3(0.72, 0.76, 0.86);
-    sun.direction = night ? new Vector3(-0.3, -0.8, 0.5) : warm ? new Vector3(0.35, -0.55, -0.75) : new Vector3(-0.4, -1, 0.5);
+  function setAtmosphere(outdoors: boolean, cold = false, warm = false, night = false, fog?: number, clear = false) {
+    sun.intensity = night ? 0.22 : clear ? 0.9 : warm ? 0.62 : 0.32;
+    sun.diffuse = night ? new Color3(0.62, 0.7, 0.95) : clear ? new Color3(1, 0.96, 0.88) : warm ? new Color3(1, 0.8, 0.62) : new Color3(0.72, 0.76, 0.86);
+    sun.direction = night ? new Vector3(-0.3, -0.8, 0.5) : clear ? new Vector3(0.4, -0.8, 0.45) : warm ? new Vector3(0.35, -0.55, -0.75) : new Vector3(-0.4, -1, 0.5);
     if (outdoors && night) {
       ambient.diffuse = new Color3(0.55, 0.6, 0.85);
       ambient.groundColor = new Color3(0.12, 0.1, 0.12);
       scene.fogDensity = fog ?? 0.009;
       scene.fogColor = new Color3(0.07, 0.08, 0.15);
+    } else if (outdoors && clear) { // (1.14) a clear summer day high in the mountains
+      ambient.diffuse = new Color3(0.8, 0.86, 0.95);
+      ambient.groundColor = new Color3(0.28, 0.32, 0.22);
+      scene.fogDensity = fog ?? 0.004;
+      scene.fogColor = new Color3(0.7, 0.8, 0.92);
     } else if (outdoors && warm) {
       ambient.diffuse = new Color3(0.95, 0.8, 0.74);
       ambient.groundColor = new Color3(0.3, 0.24, 0.22);

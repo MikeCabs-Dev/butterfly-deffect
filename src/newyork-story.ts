@@ -20,8 +20,21 @@ const cameInFront = (s: StoryView) => way(s) === "password" || way(s) === "bluff
 // (1.12) Chapter two: the next night. It's "late" in New York once you've chosen what to bring Mr. Crane.
 const ADVICE = ["kade-advice", "hayes-advice"];
 export const NEW_YORK_LATE = "new-york-late";       // marked when you first arrive on the next night (main.ts)
-export const newYorkLate = (s: { has: (id: string) => boolean }) => s.has("crane-gift");
+export const newYorkLate = (s: { has: (id: string) => boolean }) => s.has("crane-gift") && !s.has("ripple-letter");
+const firstNight = (s: StoryView) => !s.has("crane-gift");
 const gift = (s: StoryView) => s.choice("crane-gift");
+// (1.13) Chapter three: New Year's Eve, once Hayes has given you Miss Hale's letter; the cellar under the stage.
+export const NEW_YORK_NEW_YEAR = "new-york-new-year"; // marked when you first arrive on New Year's Eve (main.ts)
+export const CELLAR_ARRIVED = "cellar-arrived";       // marked when you first come down the cellar stairs (main.ts)
+export const newYorkNewYear = (s: { has: (id: string) => boolean }) => s.has("ripple-letter");
+export type NewYorkPhase = "first" | "late" | "newyear";
+export const newYorkPhase = (s: { has: (id: string) => boolean }): NewYorkPhase =>
+  newYorkNewYear(s) ? "newyear" : newYorkLate(s) ? "late" : "first";
+const CELLAR_FINDS = ["cellar-wiring", "cellar-notebook", "cellar-crack"];
+const fate = (s: StoryView) => s.choice("crane-fate");
+const anchored = (s: StoryView) => gift(s) === "stud" || gift(s) === "coin"; // his ring has something from 2048 to hold
+export const craneInCellar = (s: StoryView) => s.choice("cellar-fate") !== "open";
+export const haleInCellar = (s: StoryView) => s.choice("cellar-fate") !== "hale";
 
 export const RIPPLE_OBJECTIVES: Objective[] = [
   {
@@ -98,13 +111,68 @@ export const RIPPLE_OBJECTIVES: Objective[] = [
     text: "Mr. Crane is outside his greenhouse. Give him what you brought, and hear him out.",
     isComplete: (p) => p.finished.has("crane-fate")
   },
+  // ---- (1.13) Chapter three: New Year's Eve ----
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: "Go home. Professor Hayes has found something in the archive with your name on it.",
+    isComplete: (p) => p.finished.has("ripple-letter")
+  },
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: "Step into the ring: New York, New Year's Eve 1925, twenty minutes to midnight.",
+    isComplete: (p) => p.finished.has(NEW_YORK_NEW_YEAR)
+  },
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: "Round the back, as Miss Hale said: the alley east of the club, the kitchen door, and down the cellar stairs.",
+    isComplete: (p) => p.finished.has(CELLAR_ARRIVED)
+  },
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: "Miss Hale is at the bottom of the stairs.",
+    isComplete: (p) => p.finished.has("cellar-hale")
+  },
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: (p) => `Before midnight, look at what he's built: the wiring, his notebook, the crack in the ring (${countP(CELLAR_FINDS, p)} of 3).`,
+    isComplete: (p) => countP(CELLAR_FINDS, p) >= 3
+  },
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: "A minute to midnight. Mr. Crane is at the switch.",
+    isComplete: (p) => p.finished.has("cellar-fate")
+  },
+  {
+    mission: RIPPLE_MISSION_TITLE,
+    text: "Go home: up the stairs, signal Chronos where you arrived, and report to Dr. Shaw.",
+    isComplete: (p) => p.finished.has("crane-debrief")
+  },
   {
     // The end of what's built so far.
     mission: RIPPLE_MISSION_TITLE,
-    text: "Chapter two of THE SEVENTH RIPPLE is over. Chapter three is still to come. Read the timeline wall, or go home.",
-    isComplete: () => false
+    text: "THE SEVENTH RIPPLE is over. Read the timeline wall to see what changed.",
+    isComplete: (p) => p.finished.has("crane-debrief") // (1.14) then THE CRYSTAL
   }
 ];
+// (1.13) The end of the fifth mission: what happened at midnight.
+export const RIPPLE_MISSION_END = "ripple-mission-end";
+export const RIPPLE_MISSION_END_TITLE = "MISSION COMPLETE";
+export const rippleMissionComplete = (has: (id: string) => boolean) => has("cellar-fate");
+export function rippleMissionEndText(s: StoryView): string {
+  const end = ({
+    cut: "At a minute to midnight you pulled the cable out of the switchboard. The ring went dark, and the crack ran right round it, and upstairs the band played the old year out without missing a note. Mr. Crane sat down on a barrel and laughed until he cried. The seventh ripple closed like a door.",
+    open: "You left the switch alone. At midnight every light in New York dipped, and the ring opened on a white room you know: the pad at Chronos. Mr. Crane straightened his tie and stepped through, and the ring cracked behind him and went dark. He's in 2048 now.",
+    hale: "You put the switch in Miss Hale's hand. She opened the ring for one second, threw Mr. Crane's glowing watch through it, back where it came from, and cut the power. Then she picked up his notebook and walked up the stairs, and nobody saw her again."
+  } as Record<string, string>)[s.choice("cellar-fate") ?? ""] ?? "";
+  return "THE LEGACY built the first ring in a cellar under a New York nightclub in 1925. It opened once, on its opening night, because a ring in the future happened to be open at the same moment. " + end;
+}
+export function rippleMissionDecisions(s: StoryView): string[] {
+  return [...rippleDecisions(s), ...rippleChapterTwoDecisions(s), ({
+    cut: "You cut the power to Mr. Crane's ring.",
+    open: "You let Mr. Crane's ring open, and he stepped through to 2048.",
+    hale: "You gave the switch to Miss Hale."
+  } as Record<string, string>)[s.choice("cellar-fate") ?? ""] ?? ""].filter(Boolean);
+}
 // The end of chapter two: what you told Mr. Crane about his ring.
 export const RIPPLE_CHAPTER_TWO_END = "ripple-chapter-2-end";
 export const RIPPLE_CHAPTER_TWO_END_TITLE = "END OF CHAPTER TWO";
@@ -151,6 +219,9 @@ export function rippleDecisions(s: StoryView): string[] {
   } as Record<string, string>)[way(s) ?? ""] ?? ""].filter(Boolean);
 }
 export function newYorkArrivalNote(s: StoryView): string {
+  if (newYorkNewYear(s)) return s.has(NEW_YORK_NEW_YEAR) || s.has("cellar-fate")
+    ? "New Year's Eve: streamers in the snow, a party behind every window."
+    : "New Year's Eve, twenty minutes to midnight. Paper streamers strung across the street, a party behind every window, a gramophone somewhere, and the Golden Hour so full the music is coming up through the pavement.";
   if (newYorkLate(s)) return s.has(NEW_YORK_LATE)
     ? "The next night: harder snow, the green light out." 
     : "The next night, an hour later than before and ten degrees colder. The snow is coming down hard now, the street is empty, and the little green light over the club's door is out.";
@@ -187,6 +258,16 @@ export type RipplePlaces = {
   missHale: TransformNode;
   craneRoof: TransformNode;
   greenhouse: Vector3;
+  // (1.13) Chapter three: the cellar, and Shaw.
+  shaw: TransformNode;
+  enterCellar: () => void;
+  cellarStairs: Vector3;
+  leaveCellar: () => void;
+  haleCellar: TransformNode;
+  craneCellar: TransformNode;
+  wiring: Vector3;
+  notebook: Vector3;
+  crack: Vector3;
 };
 
 export function createRippleInteractables(places: RipplePlaces): Interactable[] {
@@ -272,7 +353,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       range: 2.0,
       markerHeight: 2.7,
       turnToFace: places.doorman,
-      available: (s) => !(s.has("sal") && s.has("doorman")) && !newYorkLate(s), // then the choice
+      available: (s) => !(s.has("sal") && s.has("doorman")) && firstNight(s), // then the choice
       pages: [
         "The doorman is the size of a wardrobe, with a moustache like a broom and snow on his shoulders that he hasn't bothered to brush off. \"Evening.\" He doesn't move. \"Word?\"",
         "You don't have a word. He looks at you for a long, slow moment. \"Then it's a nice night for a walk.\""
@@ -289,7 +370,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       range: 2.0,
       markerHeight: 2.7,
       turnToFace: places.doorman,
-      available: (s) => s.has("sal") && s.has("doorman") && !newYorkLate(s),
+      available: (s) => s.has("sal") && s.has("doorman") && firstNight(s),
       pages: [
         {
           question: "Otto folds his arms. Behind him, through the door, a trumpet and a laugh. \"Word?\"",
@@ -326,7 +407,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       position: places.clubDoor,
       range: 1.3,
       markerHeight: 2.3,
-      available: (s) => cameInFront(s) && !newYorkLate(s),
+      available: (s) => cameInFront(s) && firstNight(s),
       pages: ["Down three steps, through a heavy door, and into warmth and noise and smoke."],
       repeatPages: () => ["Down the steps, and in."],
       action: places.enterFront,
@@ -340,7 +421,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       range: 2.0,
       markerHeight: 2.4,
       turnToFace: places.cook,
-      available: (s) => !newYorkLate(s), // (1.12) she isn't there the next night
+      available: firstNight, // (1.12) she isn't there the next night; (1.13) other words on New Year's Eve
       pages: (s) => way(s) === "back" ? [
         "A woman in a white apron is smoking by the kitchen door with her eyes shut, as if the snow were the warmest thing she'd felt all night. \"You're not delivering anything,\" she says, without opening them. \"Mrs. Dunne. I cook.\"",
         "\"Otto turned you away. He turns away everybody with nice manners.\" She opens one eye. \"Carry that crate of onions in for me, and nobody will ask you a thing. Mr. Crane always says the kitchen's the only honest door in New York.\""
@@ -357,7 +438,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       position: places.kitchenDoor,
       range: 1.3,
       markerHeight: 2.3,
-      available: (s) => way(s) === "back" && !newYorkLate(s),
+      available: (s) => way(s) === "back" && firstNight(s),
       pages: ["You carry the crate of onions in through steam and shouting, put it down by a stove, and walk on through a swing door as if you've worked here for years."],
       repeatPages: () => ["In through the kitchen."],
       action: places.enterKitchen,
@@ -455,7 +536,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       range: 2.4,
       markerHeight: 2.6,
       turnToFace: places.kade,
-      available: (s) => s.has("crane"),
+      available: (s) => s.has("crane") && !s.has("crane-debrief"), // (1.14) then the crystal
       pages: [
         "\"Something from our time.\" Kade stops typing. \"He's testing you, and he's testing it. Whatever you take him, he'll hold it up to that watch of his and see what the crystal does.\"",
         "\"Take him something real, or he won't talk. Your stud, if you're brave. It's the realest thing you own.\" She goes back to her screens. \"Of course, it's also how we find you. I'd think about that.\""
@@ -489,7 +570,7 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       range: 2.3,
       markerHeight: 2.6,
       turnToFace: places.hayes,
-      available: (s) => s.has("kade-advice") && s.has("hayes-advice"),
+      available: (s) => s.has("kade-advice") && s.has("hayes-advice") && !s.has("crane-fate"), // (1.13) then the letter
       pages: [
         {
           question: "The three things on Hayes's desk: the coin, the little silver box, and the picture of your stud. Hayes waits.",
@@ -628,6 +709,244 @@ export function createRippleInteractables(places: RipplePlaces): Interactable[] 
       ],
       repeatPages: () => ["\"I'm a patient man,\" says Mr. Crane, and looks at his oranges."],
       clue: "Mr. Crane: on opening night in 1925 THE LEGACY switched on the first ring ever made, in the cellar under the Golden Hour, and every light in New York went out. It opened for one second, let through a crystal, and cracked.",
+      done: false
+    },
+
+    // ---- (1.13) Chapter three: Miss Hale's letter ----
+    {
+      id: "ripple-letter",
+      speaker: "CHRONOS · PROFESSOR HAYES",
+      prompt: "TALK TO HAYES",
+      position: places.hayes.position,
+      range: 2.3,
+      markerHeight: 2.6,
+      turnToFace: places.hayes,
+      available: (s) => s.has("crane-fate") && !s.has("crystal-kade"), // (1.14) then the ring's heart
+      pages: (s) => [
+        "Hayes is holding an envelope as if it might go off. It's yellow and soft with age, with a two-cent stamp, and it's addressed in a neat, sloping hand: For the agent from 2048. To be kept until asked for.",
+        "\"It's been in a sealed box in the archive for a hundred and twenty-three years,\" he says. \"Nobody ever asked for it. This morning, the box was on my desk.\" He hands it to you. \"I haven't opened it. I wanted to. Very badly.\"",
+        "Inside, one sheet: \"He is going to switch it on again. New Year's Eve, at the stroke of midnight, when your own ring opens to bring you home. He says it will hold the door. Come round by the kitchen and down the cellar stairs, and come before twelve. R. H.\"",
+        ({
+          help: "\"You told him the truth,\" says Hayes slowly, \"and now he knows exactly what he needs. Our ring, open at the same moment as his.\" He takes off his glasses. \"He's going to use us as the other side of the door.\"",
+          lie: "\"You told him it was the weather,\" says Hayes, \"and he didn't believe a word. So he's guessing. With the whole of New York's electricity.\" He takes off his glasses. \"That's worse.\"",
+          walk: "\"You walked out on him,\" says Hayes, \"and he's still waiting for you. Of course he is. A man who sat at one table for a month.\" He takes off his glasses. \"He's set the date for you.\""
+        } as Record<string, string>)[fate(s) ?? ""] ?? "",
+        "\"The technician has it set: New Year's Eve, 1925, twenty minutes to midnight.\" Hayes puts the empty envelope in his pocket, very carefully. \"I'm keeping this.\""
+      ].filter(Boolean),
+      repeatPages: () => ["\"Twenty minutes to midnight,\" says Hayes. \"By the kitchen. Before twelve.\""],
+      clue: "A letter from Miss Hale, kept in the archive since 1925: Mr. Crane will switch his ring on again at midnight on New Year's Eve, when the Chronos ring opens. Go down the cellar stairs by the kitchen, before twelve.",
+      done: false
+    },
+
+    // ---- (1.13) New York, New Year's Eve: Otto, Mrs. Dunne, and the kitchen ----
+    {
+      id: "otto-new-year",
+      speaker: "NEW YORK · THE DOORMAN",
+      prompt: "TALK TO OTTO",
+      position: places.doorman.position,
+      range: 2.0,
+      markerHeight: 2.7,
+      turnToFace: places.doorman,
+      available: newYorkNewYear,
+      pages: [
+        "Otto has a paper hat on, tied under his chin with string. He looks at you, and doesn't take it off. \"Full,\" he says. \"Fire marshal's inside, drunk.\"",
+        "He jerks his head towards the alley. \"Miss Hale said you'd come. She said round the back, and she said hurry.\""
+      ],
+      repeatPages: () => ["\"Round the back,\" says Otto, in his paper hat. \"Hurry.\""],
+      done: false
+    },
+    {
+      id: "dunne-new-year",
+      speaker: "NEW YORK · THE COOK",
+      prompt: "TALK TO THE COOK",
+      position: places.cook.position,
+      range: 2.0,
+      markerHeight: 2.4,
+      turnToFace: places.cook,
+      available: newYorkNewYear,
+      pages: [
+        "Mrs. Dunne is by the kitchen door again, not smoking this time, with her arms folded tight. \"He's been down that cellar since Christmas,\" she says. \"The lights in my kitchen go brown every time he tries something.\"",
+        "\"Go on. Past the stoves, the door on the left, and mind the bottom step.\" She looks at you. \"If he blows the place up on New Year's Eve, I'll never forgive him.\""
+      ],
+      repeatPages: () => ["\"The door on the left,\" says Mrs. Dunne. \"Mind the bottom step.\""],
+      done: false
+    },
+    {
+      id: "cellar-way",
+      speaker: "NEW YORK · THE KITCHEN DOOR",
+      prompt: "GO DOWN TO THE CELLAR",
+      position: places.kitchenDoor,
+      range: 1.3,
+      markerHeight: 2.3,
+      available: newYorkNewYear,
+      pages: ["In through the steam and the shouting, past the stoves, through the door on the left, and down a steep brick stair. The band is right overhead. Under the music, something is humming."],
+      repeatPages: () => ["Through the kitchen, and down the cellar stairs."],
+      action: places.enterCellar,
+      done: false
+    },
+
+    // ---- (1.13) The cellar under the stage ----
+    {
+      id: "cellar-stairs",
+      speaker: "THE CELLAR · THE STAIRS",
+      prompt: "GO UP TO THE ALLEY",
+      position: places.cellarStairs,
+      range: 1.2,
+      markerHeight: 2.3,
+      pages: ["Up the brick stairs, through the kitchen, and out into the snow."],
+      repeatPages: () => ["Up, and out into the alley."],
+      action: places.leaveCellar,
+      done: false
+    },
+    {
+      id: "cellar-hale",
+      speaker: "THE CELLAR · MISS HALE",
+      prompt: "TALK TO MISS HALE",
+      position: places.haleCellar.position,
+      range: 2.2,
+      markerHeight: 2.6,
+      turnToFace: places.haleCellar,
+      available: haleInCellar,
+      pages: (s) => [
+        "Miss Hale is waiting at the bottom of the stairs with her coat buttoned to the neck. \"You got my letter.\" For a second she looks almost young. \"I didn't know if it would work. I just gave it to a lawyer and told him never to lose it.\"",
+        ({
+          help: "\"You told him the truth on the roof, and he's been happy ever since. Singing. He's had the whole thing rewired for a week.\" She looks at the ring. \"He knows exactly what he's doing now. That's what frightens me.\"",
+          lie: "\"He didn't believe you, on the roof. He's been down here every night since, guessing. Doubling the wires. Tripling them.\" She looks at the ring. \"He's going to pull every light in the city through that thing, and he doesn't know what happens then. Neither do I.\"",
+          walk: "\"He knew you'd come back. He put a chair out for you.\" There is a chair, by the switchboard, with a paper hat on it. \"He's been waiting all his life. He thinks a week more is nothing.\""
+        } as Record<string, string>)[fate(s) ?? ""] ?? "",
+        anchored(s)
+          ? `"And he has your ${gift(s) === "stud" ? "stud" : "coin"}. It's wired into the ring, right in the crack. He says it's a handhold. Something on the other side to hold on to."`
+          : "\"He has nothing from your time. The professor's box was a fake, he says, very good. So he'll make up for it with power. All of it.\"",
+        "\"Look at it before midnight: the wiring, his notebook, the crack. Then do whatever you think is right.\" She looks at the ceiling as the band starts a new tune. \"I've decided what I'd do. Nobody's asked me.\""
+      ].filter(Boolean),
+      repeatPages: () => ["\"Before midnight,\" says Miss Hale. \"The wiring, the notebook, the crack.\""],
+      clue: "Miss Hale: Mr. Crane will switch his ring on at midnight, with all the city's power behind it. She has decided what she would do, but nobody has asked her.",
+      done: false
+    },
+    {
+      id: "cellar-wiring",
+      speaker: "THE CELLAR · THE WIRING",
+      prompt: "LOOK AT THE WIRING",
+      position: places.wiring,
+      range: 1.3,
+      markerHeight: 1.4,
+      available: (s) => s.has("cellar-hale"),
+      pages: (s) => [
+        "Three thick black cables run across the floor from the ring to a switchboard on the wall, and from the switchboard a fourth goes up through the ceiling, straight into the street. Somebody has tapped the city's mains.",
+        fate(s) === "lie"
+          ? "The cables are doubled and doubled again, and the insulation is scorched brown where they meet. The junction box is too hot to touch. It's not going to last a second time."
+          : "It's careful work: every joint bound and labelled in a neat small hand. Enough for every light on Broadway, the labels say. Pull this one, and it all stops."
+      ],
+      repeatPages: () => ["The cables, the junction box, and the one that goes up into the street."],
+      clue: "Mr. Crane's ring is wired to the city's mains through a switchboard in the cellar. One cable carries it all.",
+      done: false
+    },
+    {
+      id: "cellar-notebook",
+      speaker: "THE CELLAR · CRANE'S NOTEBOOK",
+      prompt: "READ THE NOTEBOOK",
+      position: places.notebook,
+      range: 1.3,
+      markerHeight: 1.4,
+      available: (s) => s.has("cellar-hale"),
+      pages: [
+        "A school exercise book, open on a crate. Page after page of sums, and dates, and one line underlined twice: 31 Dec 1925, 12 midnight. Their ring opens to take the agent home. Hold the door, and walk through.",
+        "On the inside of the back cover, a list of names, the people who work for him. Otto. Mrs. Dunne. Josie. Frankie. Sal. And at the bottom: Miss R. Hale, books and birds. Inspector Hale's granddaughter. Keep her close.",
+        "He knows. He's always known."
+      ],
+      repeatPages: () => ["Hold the door, and walk through. And: Keep her close."],
+      clue: "Crane's notebook: at midnight he means to hold the door while the Chronos ring opens, and walk through to 2048. He knows exactly whose granddaughter Miss Hale is.",
+      done: false
+    },
+    {
+      id: "cellar-crack",
+      speaker: "THE CELLAR · THE RING",
+      prompt: "LOOK AT THE CRACK",
+      position: places.crack,
+      range: 1.3,
+      markerHeight: 1.6,
+      available: (s) => s.has("cellar-hale"),
+      pages: (s) => [
+        "Close to, the ring is taller than you are, dark metal wound with copper, humming so low you feel it in your teeth. The crack runs across the top of it, a hand's width, and a cold blue light seeps out of it like breath.",
+        anchored(s)
+          ? `Wedged right in the crack, bound in with copper wire, is your ${gift(s) === "stud" ? "Chronos stud. It's glowing" : "coin from 2048. It's glowing"}. For a second, through the blue, you hear a hum you know: the ring at Chronos, a hundred and twenty-three years away.`
+          : "There's nothing in the crack but light. For a second, through the blue, you think you hear a hum you know, very far away. Then it's gone.",
+        "When it opens at midnight, the crack will either hold, or it won't."
+      ],
+      repeatPages: () => ["The crack, and the cold blue light."],
+      clue: "Crane's ring is cracked right across the top. Through the crack, for a second, you can hear the Chronos ring.",
+      done: false
+    },
+    {
+      id: "cellar-fate",
+      speaker: "THE CELLAR · MR. CRANE",
+      prompt: "GO TO MR. CRANE",
+      position: places.craneCellar.position,
+      range: 2.3,
+      markerHeight: 2.7,
+      turnToFace: places.craneCellar,
+      available: (s) => count(CELLAR_FINDS, s.has) >= 3 && craneInCellar(s),
+      pages: (s) => [
+        ({
+          help: "Mr. Crane is in shirtsleeves at the switchboard, with his dinner jacket folded on the chair, humming along to the band. \"There you are! The very person. You told me how a door is held, and here I am, holding it.\"",
+          lie: "Mr. Crane is in shirtsleeves at the switchboard, with soot on his face, and he doesn't smile. \"The weather,\" he says. \"You told me it was the weather. Well. There's no weather down here. Only this.\" He lays his hand on the switch.",
+          walk: "Mr. Crane is in shirtsleeves at the switchboard, and when he sees you he laughs out loud. \"You came back. I said you would. I told Miss Hale, and she said a hundred years. A week, I said.\""
+        } as Record<string, string>)[fate(s) ?? ""] ?? "Mr. Crane is at the switchboard.",
+        "He takes out his watch and opens it. The little crystal inside is blazing. \"A minute to midnight. Up there they're counting. In a minute your ring opens, a hundred and twenty-three years from here, and so does mine. And I walk through.\"",
+        anchored(s)
+          ? "\"Thanks to you, it has something to hold on to.\" He nods at the crack. \"I don't think it'll go wrong. I think it'll go exactly right.\""
+          : "\"It has nothing of yours to hold on to. So I'll give it everything the city has, and hope.\" He nods at the crack. \"It might hold. It might take the street with it.\"",
+        {
+          question: "Upstairs the band stops, and a whole room starts to count. TEN. Mr. Crane's hand is on the switch. Miss Hale is watching you, not him. NINE.",
+          options: [
+            {
+              label: "Pull the cable and cut the power.",
+              id: "cut",
+              replies: ["You pull the thick cable out of the back of the switchboard. It spits blue fire and goes dead. The ring's hum drops and stops, the crack runs right round it with a sound like ice, and it's only dark metal. Upstairs, they reach ONE, and cheer, and the band plays the old year out. Mr. Crane sits down on a barrel, and after a while he begins to laugh, and he can't stop."],
+              decision: "You cut the power to Mr. Crane's ring."
+            },
+            {
+              label: "Leave it alone. Let it open.",
+              id: "open",
+              replies: ["You step back from the switch. Mr. Crane pushes it home. Every bulb in the cellar dips brown, and the ring fills with white light, and in the middle of the light there's a room you know: clean white walls, a pad, a technician looking up from her desk with her mouth open. Mr. Crane straightens his tie. \"Happy New Year,\" he says, and steps through, and the ring cracks behind him and goes dark."],
+              decision: "You let Mr. Crane's ring open, and he stepped through to 2048."
+            },
+            {
+              label: "Give the switch to Miss Hale.",
+              id: "hale",
+              replies: ["You take Mr. Crane's hand off the switch, gently, and put Miss Hale's there instead. She doesn't hesitate. She pushes it home, and the ring fills with light, and she takes the glowing watch out of Mr. Crane's waistcoat pocket and throws it straight through, back to where it came from. Then she pulls the cable out. \"My grandfather's compliments,\" she says. She picks up the notebook, and walks up the stairs, and doesn't look back."],
+              decision: "You gave the switch to Miss Hale."
+            }
+          ]
+        }
+      ],
+      repeatPages: (s) => [s.choice("cellar-fate") === "hale"
+        ? "\"She took my notebook,\" says Mr. Crane, to nobody. \"Twenty years of work.\""
+        : "\"Happy New Year,\" says Mr. Crane, sitting on his barrel. \"A hundred years. I'm a patient man.\""],
+      clue: "At midnight on New Year's Eve 1925, Mr. Crane's ring opened, or didn't, because of you.",
+      done: false
+    },
+
+    // ---- (1.13) Back at Chronos: Shaw's debrief ----
+    {
+      id: "crane-debrief",
+      speaker: "CHRONOS · DR. SHAW, DIRECTOR",
+      prompt: "REPORT TO DR. SHAW",
+      position: places.shaw.position,
+      range: 2.3,
+      markerHeight: 2.6,
+      turnToFace: places.shaw,
+      available: (s) => s.has("cellar-fate"),
+      pages: (s) => [
+        "Shaw hears it all: Kade's seven ripples, the photograph, the snow, Mr. Crane at his booth and on his roof, the cellar, and midnight.",
+        ({
+          cut: "\"Kade says the seventh ripple closed at midnight, 1925, like a door.\" Shaw leans back. \"So THE LEGACY's first ring is scrap in a nightclub cellar, and an old man in New York is still laughing.\" She almost smiles. \"I can live with that.\"",
+          open: "\"At midnight our ring opened by itself,\" says Shaw, \"and an old man in a dinner jacket stepped off the pad and asked the technician for a cup of tea. He's in room four.\" She looks at you for a long time. \"He's asked for you. Only you.\"",
+          hale: "\"At midnight our ring opened by itself for one second,\" says Shaw, \"and threw a pocket watch onto the pad. It's still warm.\" She puts it on the desk between you. \"There was a card with it. With compliments. R. H.\" She turns it over. \"Who on earth is R. H.?\""
+        } as Record<string, string>)[s.choice("cellar-fate") ?? ""] ?? "",
+        "\"Go and see Hayes,\" Shaw says. \"He has that photograph out again, and he keeps looking at it.\""
+      ].filter(Boolean),
+      repeatPages: () => ["\"THE LEGACY,\" says Shaw. \"A hundred years, and we're still learning their names.\""],
       done: false
     }
   ];

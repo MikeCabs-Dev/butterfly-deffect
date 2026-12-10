@@ -271,6 +271,52 @@ export const createMissHale = (scene: Scene, m: Materials, x: number, z: number,
   createPerson(scene, { name: "miss hale", coat: c(m.overcoat), coatLength: "long", woman: true, scarf: new Color3(0.5, 0.12, 0.14), hairStyle: "short", hair: BLACK_HAIR, eyes: new Color3(0.36, 0.3, 0.22), skin: FAIR_SKIN, size: 1.0 }, x, z, facing);
 export const createCraneOutdoors = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
   createPerson(scene, { name: "crane outdoors", coat: new Color3(0.16, 0.17, 0.2), coatLength: "long", trousers: new Color3(0.2, 0.22, 0.26), shirt: new Color3(0.94, 0.92, 0.88), scarf: new Color3(0.86, 0.84, 0.8), hat: "fedora", hatColour: new Color3(0.5, 0.5, 0.52), hair: new Color3(0.7, 0.68, 0.64), eyes: new Color3(0.4, 0.42, 0.46), old: true, skin: FAIR_SKIN, size: 1.02 }, x, z, facing);
+// (1.14) The Alps, August 1905 (all made up): Herr Imboden, the station master, in his dark blue uniform and cap;
+// Frau Zurbriggen, the cheese-maker, in a black bodice and white sleeves with a red apron; Anni, the young guide, in
+// a loden jacket with a coil of rope; and Dr. Ilse Brandt, in a long white work coat over a grey dress, fair hair in a bun.
+export const createStationMaster = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "station master", coat: new Color3(0.12, 0.16, 0.3), coatLength: "short", trousers: new Color3(0.1, 0.12, 0.22), buttons: new Color3(0.78, 0.6, 0.26), hat: "kepi", hatColour: new Color3(0.1, 0.13, 0.26), moustache: true, beard: true, hair: new Color3(0.5, 0.46, 0.42), old: true, skin: RUDDY_SKIN, size: 1.0, build: 1.15 }, x, z, facing);
+export const createCheesemaker = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "cheesemaker", coat: new Color3(0.08, 0.08, 0.09), sleeves: new Color3(0.93, 0.92, 0.88), coatLength: "dress", woman: true, apron: new Color3(0.66, 0.14, 0.14), hairStyle: "bun", hair: new Color3(0.42, 0.3, 0.18), skin: RUDDY_SKIN, size: 0.95, build: 1.1 }, x, z, facing);
+export const createGuide = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "guide", coat: new Color3(0.22, 0.3, 0.2), coatLength: "short", trousers: new Color3(0.3, 0.24, 0.16), shawl: new Color3(0.72, 0.62, 0.42), hat: "cap", hatColour: new Color3(0.22, 0.3, 0.2), woman: true, hairStyle: "bun", hair: new Color3(0.6, 0.42, 0.2), skin: RUDDY_SKIN, size: 0.9 }, x, z, facing);
+export const createBrandt = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "brandt", coat: new Color3(0.92, 0.91, 0.88), coatLength: "dress", woman: true, shirt: new Color3(0.5, 0.5, 0.52), hairStyle: "bun", hair: new Color3(0.82, 0.7, 0.42), eyes: new Color3(0.3, 0.42, 0.52), skin: FAIR_SKIN, size: 0.98 }, x, z, facing);
+// (1.15) Herr Voss, the gentleman from Berlin: a long grey coat and a grey homburg, like THE LEGACY's man in Paris.
+export const createVoss = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "voss", coat: new Color3(0.4, 0.4, 0.42), coatLength: "long", trousers: new Color3(0.22, 0.22, 0.24), hat: "fedora", hatColour: new Color3(0.36, 0.36, 0.38), moustache: true, hair: new Color3(0.5, 0.46, 0.4), eyes: new Color3(0.42, 0.44, 0.48), skin: FAIR_SKIN, size: 1.04, build: 0.92 }, x, z, facing);
+// (1.17) Rome, March 44 BC (all made up): Felix the baker, floury and bald; Drusilla, who keeps the wine shop, in a
+// dusty blue stola; Lycus, an old Greek who sells stones, in a long green tunic; and Marcus, a boy of about ten.
+const BARE_LEGS = new Color3(0.8, 0.6, 0.47);
+export const createBaker = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "felix", coat: new Color3(0.88, 0.85, 0.78), coatLength: "long", trousers: BARE_LEGS, shirt: new Color3(0.88, 0.85, 0.78), apron: new Color3(0.95, 0.94, 0.9), hairStyle: "bald", skin: BARE_LEGS, size: 1.02, build: 1.25 }, x, z, facing);
+export const createWineKeeper = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "drusilla", coat: new Color3(0.4, 0.48, 0.6), coatLength: "dress", woman: true, shawl: new Color3(0.78, 0.6, 0.3), hairStyle: "bun", hair: new Color3(0.14, 0.1, 0.08), skin: BARE_LEGS, size: 0.96 }, x, z, facing);
+export const createGemDealer = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "lycus", coat: new Color3(0.26, 0.42, 0.3), coatLength: "dress", shirt: new Color3(0.26, 0.42, 0.3), moustache: true, beard: true, hair: new Color3(0.7, 0.68, 0.64), old: true, skin: new Color3(0.76, 0.58, 0.45), size: 0.97 }, x, z, facing);
+// (1.18) Fräulein Dr. Hedda Wolff of the Gesellschaft des Erbes, Berlin 1933, in a long grey cloak over a Roman dress.
+export const createWomanInGrey = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "hedda", coat: new Color3(0.42, 0.42, 0.44), coatLength: "dress", woman: true, shawl: new Color3(0.32, 0.32, 0.34), hairStyle: "bun", hair: new Color3(0.78, 0.66, 0.42), skin: new Color3(0.86, 0.72, 0.62), size: 1.0 }, x, z, facing);
+export const createRomanBoy = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "marcus", coat: new Color3(0.58, 0.44, 0.3), coatLength: "long", trousers: BARE_LEGS, shirt: new Color3(0.58, 0.44, 0.3), hairStyle: "short", hair: new Color3(0.2, 0.13, 0.08), skin: BARE_LEGS, size: 0.72 }, x, z, facing);
+// (1.19) Berlin, January 1933 (all made up): Otto at the newspaper kiosk, in a cap and muffler; Liesl, a waitress
+// from the café, in black with a white apron and a cardigan; Herr Krüger the taxi driver, in a leather coat and
+// peaked cap; and Paul Adler, a young archivist of the Gesellschaft, thin, in a good coat that's too big for him.
+export const createNewsVendor = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "otto", coat: new Color3(0.3, 0.27, 0.22), coatLength: "short", trousers: new Color3(0.2, 0.19, 0.18), scarf: new Color3(0.5, 0.18, 0.14), hat: "cap", hatColour: new Color3(0.22, 0.2, 0.18), moustache: true, hair: new Color3(0.6, 0.58, 0.55), old: true, size: 0.95, build: 1.15 }, x, z, facing);
+export const createWaitress = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "liesl", coat: new Color3(0.1, 0.1, 0.11), coatLength: "dress", woman: true, apron: new Color3(0.94, 0.93, 0.9), shawl: new Color3(0.5, 0.44, 0.36), hairStyle: "bun", hair: new Color3(0.42, 0.26, 0.14), size: 0.95 }, x, z, facing);
+export const createTaxiDriver = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "kruger", coat: new Color3(0.2, 0.14, 0.1), coatLength: "long", trousers: new Color3(0.16, 0.15, 0.14), hat: "cap", hatColour: new Color3(0.1, 0.1, 0.11), moustache: true, hair: new Color3(0.3, 0.24, 0.18), size: 1.04, build: 1.25 }, x, z, facing);
+// (1.20) Professor Matthias Lenz, eighty, white-bearded, in a black frock coat; and the members, in evening clothes.
+export const createLenz = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "lenz", coat: new Color3(0.08, 0.08, 0.09), coatLength: "long", trousers: new Color3(0.1, 0.1, 0.11), shirt: new Color3(0.92, 0.9, 0.86), moustache: true, beard: true, hair: new Color3(0.88, 0.87, 0.84), old: true, size: 0.94 }, x, z, facing);
+export const createMember = (scene: Scene, m: Materials, x: number, z: number, facing: number, woman = false) =>
+  createPerson(scene, woman
+    ? { name: "member", coat: new Color3(0.32, 0.12, 0.16), coatLength: "dress", woman: true, hairStyle: "bun", hair: new Color3(0.3, 0.22, 0.16), size: 0.95 }
+    : { name: "member", coat: new Color3(0.07, 0.07, 0.08), coatLength: "long", trousers: new Color3(0.07, 0.07, 0.08), shirt: new Color3(0.95, 0.95, 0.93), moustache: x > 0, hair: new Color3(0.4, 0.36, 0.3), size: 1.0 }, x, z, facing);
+export const createArchivist = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "adler", coat: new Color3(0.24, 0.24, 0.26), coatLength: "long", trousers: new Color3(0.18, 0.18, 0.2), scarf: new Color3(0.6, 0.6, 0.62), hat: "fedora", hatColour: new Color3(0.2, 0.2, 0.22), hair: new Color3(0.16, 0.12, 0.08), size: 1.0, build: 0.85 }, x, z, facing);
 // Someone walking slowly back and forth between two points (e.g. a constable on his rounds).
 // They stop and turn to you when you're close, and walk on when you leave.
 // obstacle = their collision circle, kept in step with them.

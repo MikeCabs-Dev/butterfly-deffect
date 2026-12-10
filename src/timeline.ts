@@ -72,6 +72,30 @@ const CRANE: Record<string, Entry> = {
   lie: { record: "A cracked ring of dark metal is sold for scrap in Brooklyn in 1926. A Miss R. Hale, bookkeeper, buys it, and gives it to a museum that loses it.", nudge: { "PUBLIC FREEDOM": 2, "CHRONOS INFLUENCE": 1 } },
   walk: { record: "Mr. Elias Crane is seen on the roof of the Golden Hour every night that winter, in every kind of weather, looking at the sky.", nudge: { "POLITICAL STABILITY": 1 } }
 };
+// (1.13) The end of THE SEVENTH RIPPLE: what happened at midnight in the cellar.
+const CRANE_END: Record<string, Entry> = {
+  cut: { record: "On New Year's Eve 1925 the lights of one New York block dip for a second at midnight. The Golden Hour's cellar is bricked up in the spring. Mr. Elias Crane dies in 1951, aged ninety, and leaves his greenhouse to a pigeon fancier.", nudge: { "CHRONOS INFLUENCE": 2, "TECHNOLOGY": -2, "POLITICAL STABILITY": 1 } },
+  open: { record: "Mr. Elias Crane is reported missing in New York on the first of January 1926. A man of the same name, aged seventy-one, is listed in the guest book at Chronos, 2048, room four.", nudge: { "TECHNOLOGY": 4, "CHRONOS INFLUENCE": -3, "GLOBAL CONFLICT": 1 } },
+  hale: { record: "A Miss R. Hale opens a small bookshop in Boston in 1926. Its back room is never open to the public. A pocket watch with a crystal for a face is kept in the Chronos archive, under seal.", nudge: { "PUBLIC FREEDOM": 3, "CHRONOS INFLUENCE": 1, "TECHNOLOGY": -1 } }
+};
+// (1.16) The end of THE CRYSTAL: who kept crystal fourteen until Chronos bought it in 2031.
+const CRYSTAL_END: Record<string, Entry> = {
+  anni: { record: "Mrs. Anna Zurbriggen-Imboden, mountain guide, dies at Alpweg in 1981, aged ninety-three. Among her things: a cheese box, and in it a crystal that glows in the dark. Her grandchildren sell it in 2031, to a firm in London.", nudge: { "CHRONOS INFLUENCE": 2, "PUBLIC FREEDOM": 1 } },
+  brandt: { record: "Dr. Ilse Brandt, of the Sonnhorn Observatory, publishes nothing after August 1905. She dies in 1958. Her family sells a single crystal in 2031, with a note addressed to a professor who was not yet born when she wrote it.", nudge: { "CHRONOS INFLUENCE": 2, "TECHNOLOGY": 1 } },
+  sell: { record: "In 2031 Chronos buys the heart of its ring through a Zürich lawyer. The seller, in the small print: the Gesellschaft des Erbes, Berlin, founded 1889.", nudge: { "CHRONOS INFLUENCE": -3, "TECHNOLOGY": 2, "GLOBAL CONFLICT": 2 } }
+};
+// (1.18) The end of THE IDES: what became of Dr. Wolff's stone.
+const IDES_END: Record<string, Entry> = {
+  persuade: { record: "Dr. Hedda Wolff, historian, resigns from the Gesellschaft des Erbes in February 1933 and leaves Berlin for Zurich. Her book on Roman coins is never reprinted. A cave in the Valais is never dug.", nudge: { "CHRONOS INFLUENCE": 2, "PUBLIC FREEDOM": 2, "GLOBAL CONFLICT": -1 } },
+  take: { record: "In the spring of 1933 a party of Berlin \"geologists\" spends six weeks in a valley in the Valais, and leaves with forty crates. The Chronos archive holds a brass cage, Roman, with a stone in it.", nudge: { "TECHNOLOGY": 3, "GLOBAL CONFLICT": 2, "CHRONOS INFLUENCE": 1 } },
+  read: { record: "Chronos files an address in Berlin, a date, 30 January 1933, and a name: H. Wolff. A Roman stone that glows is listed among the effects of the Gesellschaft des Erbes, and never found.", nudge: { "CHRONOS INFLUENCE": 3, "POLITICAL STABILITY": -1 } }
+};
+// (1.20) The end of THE LEGACY: Professor Lenz's ring.
+const LENZ: Record<string, Entry> = {
+  break: { record: "The Gesellschaft des Erbes is dissolved in March 1933. Professor Matthias Lenz dies in 1934. In his cellar, the police find an iron ring and a little heap of glittering dust, and list them as scrap.", nudge: { "GLOBAL CONFLICT": -2, "TECHNOLOGY": -2, "CHRONOS INFLUENCE": 1 } },
+  keep: { record: "The Chronos archive holds a second great ring, riveted from a dozen pieces, one stamped HERITAGE CLUB · N.Y. The Board keeps it under three seals, and argues about it every year.", nudge: { "CHRONOS INFLUENCE": 6, "TECHNOLOGY": 3, "PUBLIC FREEDOM": -2 } },
+  show: { record: "Professor Matthias Lenz closes the Gesellschaft des Erbes in February 1933 and gives its library to a university in Switzerland. His last letter, to nobody, says only: \"I looked.\"", nudge: { "GLOBAL CONFLICT": -3, "PUBLIC FREEDOM": 3, "POLITICAL STABILITY": 1 } }
+};
 // (1.10) The fourth mission, UPSTAIRS: what became of Ms. Vale's small ring.
 const SMALL_RING: Record<string, Entry> = {
   furnace: { record: "A glassworks on the Isola dei Vetri records a furnace fire in February 1912 \"that burned blue for an hour\". Ms. Vale resigns from the Board of Chronos, for reasons of health.", nudge: { "TECHNOLOGY": -3, "CHRONOS INFLUENCE": -4 } },
@@ -87,7 +111,11 @@ export function timelineOf(s: StoryView): Timeline {
     ...(paris ? [GASTON[s.choice("guard") ?? ""], CELESTE[s.choice("celeste") ?? ""], HEART[s.choice("heart-fate") ?? ""], PARIS_REPORT[s.choice("paris-debrief") ?? ""]] : []),
     ...(s.has("belem-choice") ? [CLARA[s.choice("wynn-choice") ?? ""], BELEM[s.choice("belem-choice") ?? ""]] : []), // (1.11)
     ...(s.has("ring-fate") ? [SMALL_RING[s.choice("ring-fate") ?? ""]] : []), // (1.10)
-    ...(s.has("crane-fate") ? [CRANE[s.choice("crane-fate") ?? ""]] : []) // (1.12)
+    ...(s.has("crane-fate") ? [CRANE[s.choice("crane-fate") ?? ""]] : []), // (1.12)
+    ...(s.has("cellar-fate") ? [CRANE_END[s.choice("cellar-fate") ?? ""]] : []), // (1.13)
+    ...(s.has("crystal-hayes-end") ? [CRYSTAL_END[s.choice("brandt-fate") === "sell" ? "sell" : s.choice("brandt-dawn") ?? ""]] : []), // (1.16)
+    ...(s.has("rome-hayes-end") ? [IDES_END[s.choice("hedda") ?? ""]] : []), // (1.18)
+    ...(s.has("finale-hayes") ? [LENZ[s.choice("lenz") ?? ""]] : []) // (1.20)
   ].filter((e): e is Entry => e !== undefined);
   const measures = MEASURES.map(name => {
     const change = entries.reduce((sum, e) => sum + (e.nudge[name] ?? 0), 0);

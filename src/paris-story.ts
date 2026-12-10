@@ -374,7 +374,15 @@ export function createParisInteractables(places: ParisPlaces): Interactable[] {
       available: (s) => s.has("paris-briefing"),
       pages: (s) => [
         {
-          question: s.has("hayes-photo")
+          question: s.has("rome-hayes-end") // (1.19)
+            ? "The technician has the coordinates up, and for once she doesn't make a joke. \"Berlin. The thirtieth of January, 1933. Evening.\" She looks at you. \"Wardrobe says a warm coat. Professor Hayes says: whatever you see in the streets tonight, keep walking.\""
+            : s.has("rome-hayes") // (1.17)
+            ? "The technician has the coordinates up, and she's gone a bit pale. \"Rome. The fourteenth of March, 44 BC. The oldest jump anyone has ever made.\" She checks them again. \"Wardrobe says a tunic. And Professor Hayes says, and I quote, not the theatre of Pompey.\""
+            : s.has("crystal-hayes") // (1.14)
+            ? "The technician has the coordinates up, and sunglasses on her desk. \"The Alps, August 1905. A village called Alpweg, on a sunny afternoon.\" She looks at your boots. \"Wardrobe says walking clothes.\""
+            : s.has("ripple-letter") // (1.13)
+            ? "The technician already has the coordinates up, and a paper hat on her desk. \"New York, New Year's Eve 1925. Twenty minutes to midnight.\" She doesn't smile. \"Professor Hayes says don't be late.\""
+            : s.has("hayes-photo")
             ? "The technician already has the coordinates up. \"New York, December 1925. It's snowing.\" She looks at your coat. \"Wardrobe's left you a hat.\""
             : s.has("venice-choice")
             ? "The technician looks at the coordinates you give her, and doesn't ask where they came from. \"Venice, February 1912. Carnival.\" She glances at your wrist. \"Wardrobe's left you a mask.\""
@@ -409,9 +417,27 @@ export function createParisInteractables(places: ParisPlaces): Interactable[] {
               decision: ""
             }] : []),
             ...(s.has("hayes-photo") ? [{ // (1.11)
-              label: "New York, December 1925.",
+              label: s.has("ripple-letter") ? "New York, New Year's Eve 1925." : "New York, December 1925.",
               id: "newyork",
               replies: ["\"New York. A side street, a snowy night.\" The ring begins to sing, and the cold comes up through your boots, colder than ever. \"Mind the ice.\""],
+              decision: ""
+            }] : []),
+            ...(s.has("rome-hayes-end") ? [{ // (1.19)
+              label: "Berlin, January 1933.",
+              id: "berlin",
+              replies: ["\"Berlin. A quiet street in Charlottenburg, a winter evening.\" The ring hums, low and steady, and the air in it turns bitterly cold. \"Last one,\" says the technician quietly. \"Come back.\""],
+              decision: ""
+            }] : []),
+            ...(s.has("rome-hayes") ? [{ // (1.17)
+              label: "Rome, March 44 BC.",
+              id: "rome",
+              replies: ["\"Rome. A street by the Forum, a spring morning.\" The ring sings louder than you've ever heard it, and the heat comes up through your sandals. \"Two thousand years,\" says the technician. \"Mind the chariots.\""],
+              decision: ""
+            }] : []),
+            ...(s.has("crystal-hayes") ? [{ // (1.14)
+              label: "The Alps, August 1905.",
+              id: "alps",
+              replies: ["\"The Alps. A high meadow, a summer afternoon.\" The ring begins to sing, and for once the cold doesn't come up through your boots: warmth does, and the smell of grass. \"Mind the cows.\""],
               decision: ""
             }] : []),
             {

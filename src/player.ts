@@ -7,7 +7,7 @@ import { clamp, turnTowards } from "./utils";
 import { buildFigure, makeContactShadow, blinkAt, type Rig } from "./figure";
 import { PLAYER_START_X, PLAYER_START_Z, PLAYER_START_FACING, PLAYER_RADIUS, WALK_SPEED, RUN_SPEED } from "./config";
 
-export type Outfit = "1888" | "chronos" | "1889" | "1908" | "1912" | "1925";
+export type Outfit = "1888" | "chronos" | "1889" | "1908" | "1912" | "1925" | "1905" | "44bc" | "1933";
 
 // The traveller is built like everyone else (figure.ts).
 // root = where the player is (moves and turns). visual = the visible body inside it, which bobs and leans.
@@ -52,6 +52,29 @@ export function createPlayer(scene: Scene, materials: Materials) {
     scarf: materials.gold.diffuseColor, ...face
   });
   newYork.mesh.parent = visual;
+  // (1.14) The Alps, summer 1905: a tweed walking jacket, breeches-brown trousers, a tweed cap, and the gold scarf.
+  const alps = buildFigure(scene, {
+    name: "traveller", coat: new Color3(0.42, 0.36, 0.26), coatLength: "short", trousers: new Color3(0.3, 0.24, 0.17),
+    shirt: new Color3(0.93, 0.92, 0.88), hat: "cap", hatColour: new Color3(0.4, 0.35, 0.27),
+    scarf: materials.gold.diffuseColor, ...face
+  });
+  alps.mesh.parent = visual;
+  alps.mesh.setEnabled(false);
+  // (1.17) Rome, March 44 BC: a knee-length off-white wool tunic with a red cloak over the shoulders, bare legs.
+  const rome = buildFigure(scene, {
+    name: "traveller", coat: new Color3(0.86, 0.82, 0.7), coatLength: "long", trousers: new Color3(0.82, 0.62, 0.5),
+    shirt: new Color3(0.86, 0.82, 0.7), shawl: new Color3(0.6, 0.16, 0.12), hat: false, ...face
+  });
+  rome.mesh.parent = visual;
+  rome.mesh.setEnabled(false);
+  // (1.19) Berlin, January 1933: a long navy overcoat, a grey trilby, and the gold scarf against the cold.
+  const berlin = buildFigure(scene, {
+    name: "traveller", coat: new Color3(0.13, 0.15, 0.24), coatLength: "long", trousers: new Color3(0.16, 0.16, 0.18),
+    shirt: new Color3(0.92, 0.9, 0.86), hat: "fedora", hatColour: new Color3(0.42, 0.42, 0.44),
+    scarf: materials.gold.diffuseColor, ...face
+  });
+  berlin.mesh.parent = visual;
+  berlin.mesh.setEnabled(false);
   newYork.mesh.setEnabled(false);
   venice.mesh.setEnabled(false);
   period.mesh.parent = visual;
@@ -66,7 +89,7 @@ export function createPlayer(scene: Scene, materials: Materials) {
   root.position.set(PLAYER_START_X, 0, PLAYER_START_Z);
   root.rotation.y = PLAYER_START_FACING;
   // All the bodies move together, so changing clothes is just showing another one.
-  const rig: Rig = { pose(p) { period.rig.pose(p); uniform.rig.pose(p); paris.rig.pose(p); lisbon.rig.pose(p); venice.rig.pose(p); newYork.rig.pose(p); } };
+  const rig: Rig = { pose(p) { period.rig.pose(p); uniform.rig.pose(p); paris.rig.pose(p); lisbon.rig.pose(p); venice.rig.pose(p); newYork.rig.pose(p); alps.rig.pose(p); rome.rig.pose(p); berlin.rig.pose(p); } };
   let outfit: Outfit = "1888";
   function setOutfit(which: Outfit) {
     outfit = which;
@@ -76,8 +99,11 @@ export function createPlayer(scene: Scene, materials: Materials) {
     lisbon.mesh.setEnabled(which === "1908");
     venice.mesh.setEnabled(which === "1912");
     newYork.mesh.setEnabled(which === "1925");
+    alps.mesh.setEnabled(which === "1905");
+    rome.mesh.setEnabled(which === "44bc");
+    berlin.mesh.setEnabled(which === "1933");
   }
-  return { root, visual, rig, parts: [period.mesh, uniform.mesh, paris.mesh, lisbon.mesh, venice.mesh, newYork.mesh], setOutfit, outfit: () => outfit };
+  return { root, visual, rig, parts: [period.mesh, uniform.mesh, paris.mesh, lisbon.mesh, venice.mesh, newYork.mesh, alps.mesh, rome.mesh, berlin.mesh], setOutfit, outfit: () => outfit };
 }
 
 // The traveller's movement, made in code: legs stride and knees bend, arms swing, the hips rise with each step,

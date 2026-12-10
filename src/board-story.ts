@@ -833,7 +833,7 @@ export function createBoardInteractables(places: BoardPlaces): Interactable[] {
       range: 2.3,
       markerHeight: 2.6,
       turnToFace: places.shaw,
-      available: (s) => s.has("ring-fate"),
+      available: (s) => s.has("ring-fate") && !s.has("cellar-fate"), // (1.13) then the fifth mission's debrief
       pages: (s) => [
         "Shaw hears it all without a word: the glass island, the furnace, the drawing in Ms. Vale's hand, and the ring that sings.",
         ({

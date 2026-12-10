@@ -236,15 +236,52 @@ export function buildNewYork(scene: Scene, materials: Materials) {
   const closedCard = MeshBuilder.CreatePlane("closed card", { width: 0.6, height: 0.3 }, scene);
   closedCard.position.set(O.x + CX, 1.3, O.z + NORTH - 0.07); closedCard.rotation.y = Math.PI; closedCard.material = closedMaterial;
   closedCard.isPickable = false; closedCard.isVisible = false;
+  // (1.13) New Year's Eve: paper streamers strung between the lamps and lying in the snow, a 1926 banner over the
+  // club, and a party behind every window. Kept apart from the rest and only shown that night.
+  const nyeMeshes: Mesh[] = [];
+  const streamerColours = [new Color3(0.9, 0.2, 0.25), new Color3(0.95, 0.8, 0.2), new Color3(0.2, 0.55, 0.9), new Color3(0.3, 0.8, 0.4)]
+    .map((c, i) => plain(`streamer ${i}`, c.scale(0.6), c.scale(0.18)));
+  const nyeBox = (x: number, y: number, z: number, w: number, h: number, d: number, material: StandardMaterial, ry = 0, rz = 0) => {
+    const m = MeshBuilder.CreateBox("streamer", { width: w, height: h, depth: d }, scene);
+    m.position.set(O.x + x, y, O.z + z); m.rotation.y = ry; m.rotation.z = rz; m.material = material; nyeMeshes.push(m); return m;
+  };
+  // Strung across the street in sagging zig-zags, from the north houses to the south ones.
+  for (const [k, x] of [-10, -5, 0.5, 6, 11].entries()) {
+    for (let s = 0; s < 6; s++) {
+      const z0 = NORTH - 0.4 - s * ((NORTH - SOUTH - 0.8) / 6), z1 = z0 - (NORTH - SOUTH - 0.8) / 6;
+      const sag = (t: number) => 6.2 - Math.sin(t * Math.PI) * 1.1;
+      const t0 = s / 6, t1 = (s + 1) / 6;
+      const y0 = sag(t0), y1 = sag(t1), len = Math.hypot(z1 - z0, y1 - y0);
+      const piece = nyeBox(x + (s % 2 ? 0.25 : -0.25), (y0 + y1) / 2, (z0 + z1) / 2, 0.06, 0.04, len, streamerColours[(k + s) % 4]);
+      piece.rotation.x = Math.atan2(y1 - y0, z0 - z1);
+    }
+  }
+  // Bits of streamer lying in the snow.
+  for (let i = 0; i < 40; i++) nyeBox(WEST + rnd() * (EAST - WEST), 0.07, SOUTH + 1 + rnd() * (NORTH - SOUTH - 2), 0.22 + rnd() * 0.3, 0.015, 0.04, streamerColours[i % 4], rnd() * 3);
+  const bannerTex = new DynamicTexture("1926 banner", { width: 512, height: 128 }, scene, true);
+  { const c = bannerTex.getContext() as unknown as CanvasRenderingContext2D;
+    c.fillStyle = "#1a1208"; c.fillRect(0, 0, 512, 128); c.fillStyle = "#f4d27a"; c.textAlign = "center";
+    c.font = "bold 58px Georgia, serif"; c.fillText("★ 1926 ★", 256, 84); bannerTex.update(); }
+  const bannerMaterial = plain("1926 banner", new Color3(1, 1, 1), new Color3(0.7, 0.6, 0.4)); bannerMaterial.diffuseTexture = bannerTex;
+  const banner = MeshBuilder.CreatePlane("1926 banner", { width: 2.4, height: 0.6 }, scene);
+  banner.position.set(O.x + CX, 4.2, O.z + NORTH - 0.06); banner.rotation.y = Math.PI; banner.material = bannerMaterial;
+  const nyeNodes: Mesh[] = [...mergeByMaterial(nyeMeshes, "new year streamers"), banner];
+  for (const m of nyeNodes) { m.isPickable = false; m.isVisible = false; }
+
   const greenOn = green.emissiveColor.clone();
+  const darkWindowOff = darkWindow.emissiveColor.clone();
   let snowSpeed = 0.9;
-  const setLate = (late: boolean) => {
+  // (1.12) "late" = the next night; (1.13) "newyear" = New Year's Eve.
+  const setPhase = (phase: "first" | "late" | "newyear") => {
+    const late = phase === "late", nye = phase === "newyear";
     closedCard.isVisible = late;
     green.emissiveColor = late ? new Color3(0.02, 0.05, 0.03) : greenOn;
     clubLight.intensity = late ? 0 : 0.6;
-    snowSpeed = late ? 1.7 : 0.9;
-    area.ambient = late ? 0.36 : 0.42;
-    area.location = late ? "NEW YORK · THE NEXT NIGHT · DECEMBER 1925" : "NEW YORK · DECEMBER 1925";
+    snowSpeed = late ? 1.7 : nye ? 0.6 : 0.9;
+    area.ambient = late ? 0.36 : nye ? 0.46 : 0.42;
+    darkWindow.emissiveColor = nye ? new Color3(0.8, 0.6, 0.36) : darkWindowOff; // a party behind every window
+    for (const m of nyeNodes) m.isVisible = nye;
+    area.location = late ? "NEW YORK · THE NEXT NIGHT · DECEMBER 1925" : nye ? "NEW YORK · NEW YEAR'S EVE · 1925" : "NEW YORK · DECEMBER 1925";
   };
   let drift = 0;
   const updateSnow = (dt: number) => {
@@ -258,7 +295,7 @@ export function buildNewYork(scene: Scene, materials: Materials) {
   };
 
   const merged = mergeByMaterial(meshes, "new york");
-  const nodes: TransformNode[] = [...merged, sky, ...glows, ...steam, ...layers, closedCard];
+  const nodes: TransformNode[] = [...merged, sky, ...glows, ...steam, ...layers, closedCard, ...nyeNodes];
   for (const node of nodes) node.setEnabled(false);
   for (const l of lights) l.setEnabled(false);
 
@@ -282,7 +319,7 @@ export function buildNewYork(scene: Scene, materials: Materials) {
   return {
     area,
     updateSnow,
-    setLate,
+    setPhase,
     arrival: at(-10, 0.2), arrivalFacing: Math.PI / 2,          // in the middle of the road at the west end, looking east
     newsboySpot: at(NX + 1.4, NZ + 0.9),                         // the newsboy, by his stand
     doormanSpot: at(CX + 1.3, NORTH - 1.4),                      // the doorman, beside the club's stair
@@ -363,6 +400,120 @@ export function buildClub(scene: Scene, materials: Materials) {
     bandSpots: [room.at(-2.6, 4.75 - 1.6), room.at(1.0, 4.75 - 1.4), room.at(2.2, 4.75 - 1.6)],
     boothSpot: room.at(6.5 - 2.6, 4.75 - 2.8),    // the man with the tie pin, standing at his booth
     stageY: 0.4
+  };
+}
+
+// (1.13) The cellar under the Golden Hour's stage, New Year's Eve: brick arches, barrels, a coal chute, and in the
+// middle Mr. Crane's ring, cracked, as tall as a door, wired across the floor to a switchboard on the east wall.
+// The stairs come down from the kitchen at the south-west.
+export function buildCellar(scene: Scene, materials: Materials) {
+  const metal = new StandardMaterial("ring metal", scene);
+  metal.diffuseColor = new Color3(0.12, 0.12, 0.14); metal.specularColor = new Color3(0.45, 0.45, 0.5); metal.specularPower = 40;
+  const copper = new StandardMaterial("copper wire", scene);
+  copper.diffuseColor = new Color3(0.55, 0.3, 0.16); copper.specularColor = new Color3(0.5, 0.35, 0.2);
+  const cable = new StandardMaterial("black cable", scene);
+  cable.diffuseColor = new Color3(0.05, 0.05, 0.05);
+  const crackGlow = new StandardMaterial("ring crack", scene);
+  crackGlow.diffuseColor = new Color3(0, 0, 0); crackGlow.emissiveColor = new Color3(0.6, 0.85, 1); crackGlow.disableLighting = true;
+  const barrelWood = new StandardMaterial("barrel", scene);
+  barrelWood.diffuseColor = new Color3(0.36, 0.22, 0.12);
+  const coal = new StandardMaterial("coal", scene);
+  coal.diffuseColor = new Color3(0.04, 0.04, 0.045); coal.specularColor = new Color3(0.3, 0.3, 0.3);
+  const RING_X = 0.5, RING_Z = 2.3, RING_Y = 1.45, RING_D = 2.4;
+  const room = buildRoom(scene, materials, {
+    name: "golden hour cellar",
+    location: "NEW YORK · UNDER THE GOLDEN HOUR · NEW YEAR'S EVE 1925",
+    origin: { x: 430, z: 100 },
+    width: 11, depth: 8, height: 3.0,
+    floor: materials.road, walls: materials.brick2, ceiling: materials.dark,
+    doors: [{ side: "south", along: -3.6, material: materials.dark, arriveDistance: 1.8 }],
+    lamps: [{ x: -2.8, z: -1.2, intensity: 0.55 }, { x: 3.4, z: -1.0, intensity: 0.45 }],
+    ambient: 0.36,
+    furnish: ({ box, block, add, at, materials: m, halfWidth: W, halfDepth: D, height: H }) => {
+      // Brick arches: piers on both long walls, with a brick rib across the ceiling between them.
+      for (const z of [-1.6, 1.4]) {
+        for (const s of [-1, 1]) box("brick pier", s * (W - 0.25), H / 2, z, 0.5, H, 0.6, m.brick, { solid: true });
+        box("brick rib", 0, H - 0.2, z, 2 * W, 0.4, 0.6, m.brick);
+        for (const s of [-1, 1]) { const haunch = box("arch haunch", s * (W - 0.9), H - 0.55, z, 1.2, 0.5, 0.6, m.brick); haunch.rotation.z = s * 0.5; }
+      }
+      // Barrels along the west wall, lying on their sides two high, and one standing.
+      for (let i = 0; i < 3; i++) for (let j = 0; j < (i === 1 ? 2 : 1); j++) {
+        const b = MeshBuilder.CreateCylinder("barrel", { height: 1.0, diameterTop: 0.62, diameterBottom: 0.62, tessellation: 12 }, scene);
+        b.position = at(-W + 0.45, -0.2 + i * 0.68).add(new Vector3(0, 0.32 + j * 0.6, 0)); b.rotation.z = Math.PI / 2; b.material = barrelWood; add(b);
+      }
+      block(-W, -W + 1.0, -0.6, 1.5);
+      const standing = MeshBuilder.CreateCylinder("barrel", { height: 0.95, diameter: 0.66, tessellation: 12 }, scene);
+      standing.position = at(-W + 0.6, -2.6).add(new Vector3(0, 0.48, 0)); standing.material = barrelWood; add(standing);
+      block(-W, -W + 1.0, -3.0, -2.2);
+      // The coal chute in the north-west corner, sloping down from a hatch high in the wall, and its heap.
+      const chute = box("coal chute", -W + 1.4, 1.9, D - 0.7, 0.8, 0.08, 1.8, m.steel); chute.rotation.x = -0.75;
+      box("coal hatch", -W + 1.4, 2.6, D - 0.03, 0.9, 0.6, 0.05, m.dark);
+      const heap = MeshBuilder.CreateSphere("coal heap", { diameter: 1.6, segments: 6 }, scene);
+      heap.scaling.y = 0.4; heap.position = at(-W + 1.4, D - 1.6).add(new Vector3(0, 0.15, 0)); heap.material = coal; add(heap);
+      block(-W + 0.6, -W + 2.2, D - 2.3, D);
+      // Crane's notebook, open on an upturned crate by the barrels, with a lamp.
+      box("crate", -3.0, 0.35, 1.3, 0.8, 0.7, 0.6, m.wood, { solid: true });
+      box("notebook", -3.0, 0.72, 1.25, 0.36, 0.03, 0.26, m.paper);
+      box("pencil", -2.85, 0.75, 1.2, 0.02, 0.02, 0.18, m.dark);
+      // The ring: a dark-metal ring as tall as a door, standing on a plinth, braced with iron struts.
+      const ring = MeshBuilder.CreateTorus("crane's ring", { diameter: RING_D, thickness: 0.26, tessellation: 32 }, scene);
+      ring.position = at(RING_X, RING_Z).add(new Vector3(0, RING_Y, 0)); ring.rotation.x = Math.PI / 2; ring.material = metal; add(ring);
+      box("ring plinth", RING_X, 0.1, RING_Z, 1.8, 0.2, 0.7, m.dark);
+      for (const s of [-1, 1]) { const strut = box("ring strut", RING_X + s * 0.85, 0.5, RING_Z, 0.08, 1.0, 0.08, m.steel); strut.rotation.z = s * 0.5; }
+      for (let k = 0; k < 8; k++) { // copper coils round the ring
+        const a = k * Math.PI / 4;
+        box("ring coil", RING_X + Math.cos(a) * RING_D / 2, RING_Y + Math.sin(a) * RING_D / 2, RING_Z, 0.32, 0.32, 0.36, copper, { rotY: 0 }).rotation.z = a;
+      }
+      // The crack, across the top right of the ring, glowing faintly.
+      const crack = box("ring crack", RING_X + 0.72, RING_Y + 0.88, RING_Z - 0.14, 0.05, 0.34, 0.03, crackGlow); crack.rotation.z = -0.7;
+      block(RING_X - 1.3, RING_X + 1.3, RING_Z - 0.45, RING_Z + 0.45);
+      // The cables: from the ring across the floor to a junction box, then to the switchboard on the east wall.
+      for (const dz of [-0.12, 0, 0.12]) box("cable", (RING_X + 1.2 + W) / 2, 0.04, 1.5 + dz, W - RING_X - 1.2, 0.06, 0.06, cable);
+      box("junction box", 3.0, 0.2, 1.5, 0.5, 0.4, 0.5, m.steel, { solid: true });
+      for (const dx of [-0.1, 0.1]) box("cable up the wall", W - 0.08, 1.0, 1.5 + dx, 0.05, 2.0, 0.05, cable);
+      box("cable to the ceiling", W - 0.08, 2.4, 0.4, 0.05, 1.2, 0.05, cable); // from the city's mains above
+      // The switchboard: a slate panel with dials and the big knife switch.
+      box("switchboard", W - 0.08, 1.4, 0.6, 0.08, 1.3, 1.3, m.soot);
+      for (const dz of [-0.35, 0.35]) box("dial", W - 0.14, 1.75, 0.6 + dz, 0.04, 0.22, 0.22, m.paper);
+      box("knife switch", W - 0.2, 1.25, 0.6, 0.12, 0.5, 0.08, copper);
+      box("switch handle", W - 0.35, 1.5, 0.6, 0.3, 0.08, 0.08, m.dark);
+      block(W - 0.4, W, -0.2, 1.4);
+      // The chair he put out for his guest, by the switchboard.
+      box("chair seat", 4.7, 0.45, -1.4, 0.42, 0.06, 0.42, m.wood);
+      box("chair back", 4.92, 0.75, -1.4, 0.05, 0.6, 0.42, m.wood);
+      for (const [dx, dz] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) box("chair leg", 4.7 + dx, 0.22, -1.4 + dz, 0.04, 0.44, 0.04, m.dark);
+      block(4.45, 4.95, -1.65, -1.15);
+    }
+  });
+  // The light inside the ring: a disc of cold blue that flickers while the ring hums (kept apart, not merged).
+  const glowMaterial = new StandardMaterial("ring glow", scene);
+  glowMaterial.diffuseColor = new Color3(0, 0, 0); glowMaterial.emissiveColor = new Color3(0.45, 0.7, 1); glowMaterial.disableLighting = true;
+  glowMaterial.alpha = 0.3; glowMaterial.backFaceCulling = false;
+  const glow = MeshBuilder.CreateDisc("ring glow", { radius: RING_D / 2 - 0.12, tessellation: 32 }, scene);
+  glow.position = room.at(RING_X, RING_Z).add(new Vector3(0, RING_Y, 0)); glow.material = glowMaterial; glow.isPickable = false;
+  glow.setEnabled(false);
+  room.area.nodes.push(glow);
+  const ringLight = new PointLight("ring light", room.at(RING_X, RING_Z - 0.8).add(new Vector3(0, RING_Y, 0)), scene);
+  ringLight.diffuse = new Color3(0.5, 0.75, 1); ringLight.intensity = 0.7; ringLight.range = 7; ringLight.setEnabled(false);
+  room.area.lights.push(ringLight);
+  let humming = true, time = 0;
+  const setRing = (on: boolean) => { humming = on; glow.isVisible = on; ringLight.diffuse = on ? new Color3(0.5, 0.75, 1) : new Color3(0, 0, 0); };
+  const update = (dt: number) => {
+    if (!humming) return;
+    time += dt;
+    const flicker = 0.5 + 0.5 * Math.sin(time * 7) * Math.sin(time * 2.3 + 1) + (Math.sin(time * 31) > 0.97 ? 0.6 : 0);
+    glowMaterial.alpha = 0.18 + 0.22 * flicker;
+    ringLight.intensity = 0.4 + 0.6 * flicker;
+  };
+  const [stairs] = room.doors;
+  return {
+    area: room.area, update, setRing,
+    entrance: stairs.arrive, entranceFacing: stairs.facing, stairs: stairs.use,
+    craneSpot: room.at(4.4, 0.2),        // at the switchboard
+    haleSpot: room.at(-1.8, -2.1),       // at the bottom of the stairs
+    wiringSpot: room.at(3.0, 0.8),       // by the junction box
+    notebookSpot: room.at(-3.0, 0.6),    // at the crate
+    crackSpot: room.at(RING_X + 0.5, 1.2) // in front of the ring
   };
 }
 

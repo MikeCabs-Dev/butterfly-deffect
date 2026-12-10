@@ -46,11 +46,13 @@ import { buildBelem } from "./belem";
 import { buildUpstairs } from "./upstairs";
 import { buildVenice, buildBackRoom } from "./venice";
 import { buildIsland } from "./island";
-import { buildNewYork, buildClub, buildRooftop } from "./newyork";
+import { buildNewYork, buildClub, buildRooftop, buildCellar } from "./newyork";
 import {
   createRippleInteractables, RIPPLE_OBJECTIVES, RIPPLE_MISSION_TITLE, NEW_YORK_ARRIVED, RIPPLE_CHAPTER_END, RIPPLE_CHAPTER_END_TITLE,
   rippleChapterComplete, rippleChapterEndText, rippleDecisions, newYorkArrivalNote,
-  NEW_YORK_LATE, newYorkLate, RIPPLE_CHAPTER_TWO_END, RIPPLE_CHAPTER_TWO_END_TITLE, rippleChapterTwoComplete, rippleChapterTwoEndText, rippleChapterTwoDecisions
+  NEW_YORK_LATE, newYorkLate, RIPPLE_CHAPTER_TWO_END, RIPPLE_CHAPTER_TWO_END_TITLE, rippleChapterTwoComplete, rippleChapterTwoEndText, rippleChapterTwoDecisions,
+  newYorkPhase, newYorkNewYear, NEW_YORK_NEW_YEAR, CELLAR_ARRIVED, craneInCellar, haleInCellar, type NewYorkPhase,
+  RIPPLE_MISSION_END, RIPPLE_MISSION_END_TITLE, rippleMissionComplete, rippleMissionEndText, rippleMissionDecisions
 } from "./newyork-story";
 import {
   createBoardInteractables, BOARD_OBJECTIVES, BOARD_MISSION_TITLE, UPSTAIRS_ARRIVED, VENICE_ARRIVED, BOARD_CHAPTER_END, BOARD_CHAPTER_END_TITLE,
@@ -76,8 +78,31 @@ import {
   createInspector, createLandladyRoux, createForeman, createCeleste, createKeeper,
   createPhotographer, createConductor, createAmelia, createWasherwoman, createNewsboy, createTraveller, createFernanda, createWatchman,
   createFortKeeper, createAgent, createShaw1908, createVale, createPenrose, createKade,
-  createMaskSeller, createGondolier, createMusician, createReveller, createBauta, createTomas, createLucia, createOrso, createVale1912, createDoorman, createCook, createSinger, createClubBarman, createBandPlayer, createCrane, createSal, createMissHale, createCraneOutdoors, type Person
+  createMaskSeller, createGondolier, createMusician, createReveller, createBauta, createTomas, createLucia, createOrso, createVale1912, createDoorman, createCook, createSinger, createClubBarman, createBandPlayer, createCrane, createSal, createMissHale, createCraneOutdoors,
+  createStationMaster, createCheesemaker, createGuide, createBrandt, createVoss, createBaker, createWineKeeper, createGemDealer, createRomanBoy, createWomanInGrey, createNewsVendor, createWaitress, createTaxiDriver, createArchivist, createLenz, createMember, type Person
 } from "./people";
+import { buildAlps, buildObservatory, buildHut } from "./alps";
+import { createCameos } from "./cameos";
+import { buildRome, buildRomeRoom } from "./rome";
+import { buildBerlin, buildGesellschaft } from "./berlin";
+import {
+  createLegacyInteractables, LEGACY_OBJECTIVES, LEGACY_MISSION_TITLE, BERLIN_ARRIVED, berlinArrivalNote,
+  LEGACY_CHAPTER_END, LEGACY_CHAPTER_END_TITLE, legacyChapterComplete, legacyChapterEndText, legacyDecisions,
+  LEGACY_MISSION_END, LEGACY_MISSION_END_TITLE, legacyMissionComplete, legacyMissionEndText, legacyMissionDecisions,
+  GAME_END, GAME_END_TITLE, gameComplete, gameEndText, gameEndDecisions, heddaInHall, lenzChoice
+} from "./berlin-story";
+import {
+  createIdesInteractables, IDES_OBJECTIVES, IDES_MISSION_TITLE, ROME_ARRIVED, romeArrivalNote,
+  IDES_CHAPTER_END, IDES_CHAPTER_END_TITLE, idesChapterComplete, idesChapterEndText, idesDecisions,
+  ROME_DUSK, romeDusk, IDES_MISSION_END, IDES_MISSION_END_TITLE, idesMissionComplete, idesMissionEndText, idesMissionDecisions
+} from "./rome-story";
+import {
+  createCrystalInteractables, CRYSTAL_OBJECTIVES, CRYSTAL_MISSION_TITLE, ALPS_ARRIVED, OBSERVATORY_INSIDE, craneAtChronos,
+  CRYSTAL_CHAPTER_END, CRYSTAL_CHAPTER_END_TITLE, crystalChapterComplete, crystalChapterEndText, crystalDecisions, alpsArrivalNote,
+  ALPS_NIGHT, ALPS_DAWN, alpsPhase, isHutFind, hutFindsCount, vossAtObservatory,
+  CRYSTAL_CHAPTER_TWO_END, CRYSTAL_CHAPTER_TWO_END_TITLE, crystalChapterTwoComplete, crystalChapterTwoEndText, crystalChapterTwoDecisions,
+  CRYSTAL_MISSION_END, CRYSTAL_MISSION_END_TITLE, crystalMissionComplete, crystalMissionEndText, crystalMissionDecisions
+} from "./alps-story";
 import { createThirdPersonCamera } from "./camera";
 import { createControls } from "./controls";
 import { createInteractions } from "./interactions";
@@ -124,9 +149,17 @@ const island = buildIsland(scene, materials);           // (1.10) the Isola dei 
 const newYork = buildNewYork(scene, materials);         // (1.11) New York, a snowy night in December 1925
 const club = buildClub(scene, materials);               // (1.11) ...and the Golden Hour, the club on that street
 const rooftop = buildRooftop(scene, materials);         // (1.12) ...and Mr. Crane's roof above it, the next night
+const cellar = buildCellar(scene, materials);           // (1.13) ...and the cellar under its stage, New Year's Eve
+const alps = buildAlps(scene, materials);               // (1.14) The Alps, a high meadow in August 1905
+const observatory = buildObservatory(scene, materials); // (1.14) ...and the observatory on the mountain above it
+const hut = buildHut(scene, materials);
+const rome = buildRome(scene, materials);               // (1.17) Rome, a street by the Forum, 14 March 44 BC
+const romeRoom = buildRomeRoom(scene, materials);       // (1.18) the room over the wine shop
+const berlin = buildBerlin(scene, materials);           // (1.19) Berlin, a street in Charlottenburg, 30 January 1933
+const house = buildGesellschaft(scene, materials);      // (1.20) inside the Gesellschaft's house: the hall and the cellar                 // (1.15) ...and Frau Zurbriggen's cheese hut, at night
 const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area, wharf.area, lantern.area, kitchen.area, topRoom.area, hq.area,
   paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area, lisbon.area, pensao.hall.area, pensao.room.area, belem.area,
-  upstairs.area, venice.area, backRoom.area, island.area, newYork.area, club.area, rooftop.area];
+  upstairs.area, venice.area, backRoom.area, island.area, newYork.area, club.area, rooftop.area, cellar.area, alps.area, observatory.area, hut.area, rome.area, romeRoom.area, berlin.area, house.hall, house.cellar];
 const lisbonAreas = [lisbon.area, pensao.hall.area, pensao.room.area, belem.area];
 const parisAreas = [paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area];
 const player = createPlayer(scene, materials);
@@ -342,7 +375,81 @@ const craneRoof = createCraneOutdoors(scene, materials, rooftop.craneSpot.x, roo
 const roofPeople = [missHale, craneRoof];
 rooftop.area.nodes.push(...roofPeople.map(p => p.root));
 for (const p of roofPeople) rooftop.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
-let newYorkShownLate = false; // like Venice's midnight, it only changes behind a fade
+let newYorkShown: NewYorkPhase = "first"; // like Venice's midnight, it only changes behind a fade
+// (1.13) In the cellar on New Year's Eve: Miss Hale at the bottom of the stairs, Mr. Crane at the switchboard.
+const haleCellar = createMissHale(scene, materials, cellar.haleSpot.x, cellar.haleSpot.z, Math.PI / 2 + 0.6);
+const craneCellar = createCrane(scene, materials, cellar.craneSpot.x, cellar.craneSpot.z, -Math.PI / 2 - 0.4);
+const cellarPeople = [haleCellar, craneCellar];
+const haleCellarComer = comer(haleCellar, cellar.area), craneCellarComer = comer(craneCellar, cellar.area);
+// (1.14) The Alps: Herr Imboden on the platform, Frau Zurbriggen by her cheeses, Anni by the signpost; Dr. Brandt in
+// her observatory; and, if he stepped through the ring in 1925, Mr. Crane by the windows at Chronos.
+const stationMaster = createStationMaster(scene, materials, alps.stationMasterSpot.x, alps.stationMasterSpot.z, Math.PI + 0.3);
+const cheesemaker = createCheesemaker(scene, materials, alps.cheesemakerSpot.x, alps.cheesemakerSpot.z, Math.PI - 0.4);
+const guide = createGuide(scene, materials, alps.guideSpot.x, alps.guideSpot.z, Math.PI + 0.8);
+const alpsPeople = [stationMaster, cheesemaker, guide];
+alps.area.nodes.push(...alpsPeople.map(p => p.root));
+for (const p of alpsPeople) alps.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+const brandt = createBrandt(scene, materials, observatory.brandtSpot.x, observatory.brandtSpot.z, -Math.PI / 2);
+observatory.area.nodes.push(brandt.root);
+observatory.area.obstacles.push({ x: brandt.root.position.x, z: brandt.root.position.z, r: 0.4 });
+// (1.15) Herr Voss, at the west bench on the night of the shooting stars, once he's come up the path.
+const voss = createVoss(scene, materials, observatory.vossSpot.x, observatory.vossSpot.z, Math.PI / 2);
+const vossComer = comer(voss, observatory.area);
+// (1.17) Rome: Felix behind his bread, Drusilla at her wine counter, Lycus at his stones, Marcus at the fountain.
+const baker = createBaker(scene, materials, rome.bakerSpot.x, rome.bakerSpot.z, Math.PI / 2);
+const wineKeeper = createWineKeeper(scene, materials, rome.wineSpot.x, rome.wineSpot.z, -Math.PI / 2);
+const lycus = createGemDealer(scene, materials, rome.lycusSpot.x, rome.lycusSpot.z, -Math.PI / 2);
+const romanBoy = createRomanBoy(scene, materials, rome.boySpot.x, rome.boySpot.z, Math.PI + 0.5);
+const romePeople = [baker, wineKeeper, lycus, romanBoy];
+rome.area.nodes.push(...romePeople.map(p => p.root));
+for (const p of romePeople) rome.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+// (1.18) Dr. Wolff, by the window of her room, until you've talked to her.
+const hedda = createWomanInGrey(scene, materials, romeRoom.greteSpot.x, romeRoom.greteSpot.z, Math.PI / 2 + 0.6);
+const heddaComer = comer(hedda, romeRoom.area);
+let romeShownDusk = false; // changes only behind a fade
+// (1.19) Berlin: Otto at his kiosk, Liesl outside the café, Herr Krüger by his taxi, Paul Adler by the gate.
+const otto = createNewsVendor(scene, materials, berlin.kioskSpot.x, berlin.kioskSpot.z, -Math.PI / 2);
+const liesl = createWaitress(scene, materials, berlin.waitressSpot.x, berlin.waitressSpot.z, Math.PI / 2 + 0.3);
+const kruger = createTaxiDriver(scene, materials, berlin.driverSpot.x, berlin.driverSpot.z, -Math.PI / 2 + 0.5);
+const adler = createArchivist(scene, materials, berlin.adlerSpot.x, berlin.adlerSpot.z, 0.5);
+const berlinPeople = [otto, liesl, kruger];
+berlin.area.nodes.push(...berlinPeople.map(p => p.root));
+for (const p of berlinPeople) berlin.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+const adlerComer = comer(adler, berlin.area); // he goes home if you take his card
+// (1.20) In the house: the members round the long table, Dr. Wolff apart (on two of the Rome endings), Lenz below.
+const membersAt = house.membersSpot;
+const members = [createMember(scene, materials, membersAt.x - 1.6, membersAt.z - 0.1, 0.3), createMember(scene, materials, membersAt.x - 0.6, membersAt.z + 0.1, -0.2, true),
+  createMember(scene, materials, membersAt.x + 0.6, membersAt.z - 0.2, 0.4), createMember(scene, materials, membersAt.x - 2.8, membersAt.z + 0.2, 0)];
+house.hall.nodes.push(...members.map(p => p.root));
+for (const p of members) house.hall.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+const heddaHall = createWomanInGrey(scene, materials, house.heddaSpot.x, house.heddaSpot.z, -Math.PI / 2 - 0.5);
+const heddaHallComer = comer(heddaHall, house.hall);
+const lenz = createLenz(scene, materials, house.lenzSpot.x, house.lenzSpot.z, -Math.PI / 2);
+house.cellar.nodes.push(lenz.root);
+house.cellar.obstacles.push({ x: lenz.root.position.x, z: lenz.root.position.z, r: 0.4 });
+let alpsShown: "day" | "night" | "dawn" = "day"; // like Venice's midnight, it only changes behind a fade
+const craneHQ = createCrane(scene, materials, hq.windowSpot.x + 1.0, hq.windowSpot.z - 1.2, 0.2);
+const craneHQComer = comer(craneHQ, hq.area);
+// (1.14) Cameos: a real person from history in each old mission, with one small question, and the details they leave.
+const lift = (v: Vector3, dx: number, dz: number, y: number) => new Vector3(v.x + dx, y, v.z + dz);
+const cameos = createCameos(scene, {
+  doyle: { x: 3.0, z: 7.6, area: street.area },
+  eiffel: { x: paris.lamplighterSpot.x - 1.6, z: paris.lamplighterSpot.z - 3.6, area: paris.area },
+  pessoa: { x: lisbon.cafeOwnerSpot.x + 1.0, z: lisbon.cafeOwnerSpot.z + 2.4, area: lisbon.area },
+  fortuny: { x: venice.arrival.x + 2.8, z: venice.arrival.z - 1.0, area: venice.area },
+  houdini: { x: newYork.arrival.x + 2.5, z: newYork.arrival.z + 1.6, area: newYork.area },
+  einstein: { x: alps.einsteinSpot.x, z: alps.einsteinSpot.z, area: alps.area },
+  poster: lift(hq.at(-6.6, -4.97), 0, 0, 2.0),
+  cicero: { x: rome.ciceroSpot.x, z: rome.ciceroSpot.z, area: rome.area },
+  motto: lift(hq.at(7.93, 0.2), 0, 0, 2.62),
+  meitner: { x: berlin.meitnerSpot.x, z: berlin.meitnerSpot.z, area: berlin.area },
+  sketch: lift(hq.at(-5.5, -4.97), 0, 0, 1.75),
+  globe: lift(hq.at(3.7, -3.9), 0, 0, 1.17), hq: hq.area,
+  readingTable: lift(hq.at(5.5, -2.45), 0, 0, 0.77),
+  bar: lift(club.barmanSpot, 0.85, -2.2, 1.145), club: club.area,
+  boardTable: lift(upstairs.tableSpot, -3.2, -1.55, 0.8), upstairs: upstairs.area,
+  blackboard: lift(observatory.boardSpot, -2.5, 1.66, 1.2), observatory: observatory.area
+});
 club.area.nodes.push(...clubPeople.map(p => p.root));
 for (const p of [sal, doorman]) newYork.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
 for (const p of clubPeople) club.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
@@ -354,7 +461,7 @@ let tramRiding = false;
 let ridingWithWynn = false; // (1.6) the ride with her; (1.7) alone, down to Belém
 const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable, riverLandlady, lighterman, waterman, mudlark, watcher, riverHale, ada, adaStreet, observer, shaw, hayes, technician,
   ...parisRegulars, flowerSeller, ...strollers, jules, grey, inspector, roux, julesDeck, foreman, celeste, keeper, celesteTop, greyTop, lucienTop, ...lisbonPeopleAll, fernanda, wynnRoom, fortKeeper, claraBelem, agent, shawBelem,
-  ...boardPeople, ...venicePeople, bautaBridge, tomas, lucia, orso, vale1912, ...newYorkPeople, ...clubPeople, ...roofPeople];
+  ...boardPeople, ...venicePeople, bautaBridge, tomas, lucia, orso, vale1912, ...newYorkPeople, ...clubPeople, ...roofPeople, ...cellarPeople, ...alpsPeople, brandt, craneHQ, voss, ...romePeople, hedda, ...berlinPeople, adler, ...members, heddaHall, lenz, ...cameos.people];
 // Each person belongs to a place and is only drawn while you're there. (Hale is handled by refreshStoryWorld.)
 street.area.nodes.push(resident.root, costermonger.root, sailor.root, nell.root, constable.root);
 office.area.nodes.push(clerk.root);
@@ -376,19 +483,29 @@ function applyArea(area: Area) {
   currentArea = area;
   lisbonShownTime = lisbonTime({ choice: journal.choiceOf, has: journal.hasFinished }); // (1.6) changes only behind a fade
   veniceShownNight = veniceNight({ choice: journal.choiceOf, has: journal.hasFinished }); // (1.9) likewise
-  newYorkShownLate = newYorkLate({ has: journal.hasFinished }); // (1.12) likewise
-  newYork.setLate(newYorkShownLate);
+  newYorkShown = newYorkPhase({ has: journal.hasFinished }); // (1.12) likewise; (1.13) New Year's Eve
+  newYork.setPhase(newYorkShown);
+  cellar.setRing(!journal.hasFinished("cellar-fate")); // (1.13) the ring hums until midnight
+  alpsShown = alpsPhase({ has: journal.hasFinished }); // (1.15) the night of the shooting stars; (1.16) the dawn
+  observatory.setPhase(alpsShown);
+  romeShownDusk = romeDusk(journal.hasFinished); // (1.18)
   refreshStoryWorld();
-  // the street murmur is muffled indoors; voices in the pub; water, ropes and a bell by the river
-  sound.setOutdoors(area.sun, area === redLion.area || area === lantern.area, area === wharf.area || area === belem.area || area === venice.area || area === island.area);
+  if (area === alps.area && alpsShown === "night" && !journal.hasFinished(ALPS_NIGHT)) {
+    journal.recordFinished(ALPS_NIGHT);
+    showNotice("ALPWEG · NIGHT", "By the time the little car reaches the bottom, the sun has gone behind the mountains. The sky turns blue, then black, then fills with stars, and the stars begin to fall. A lantern on the platform. Someone has come up on the last car.");
+  }
+  // the street murmur is muffled indoors; voices in the pub (and a party: the club, the cellar under it, and the
+  // street on New Year's Eve); water, ropes and a bell by the river
+  const party = area === club.area || area === cellar.area || (area === newYork.area && newYorkShown === "newyear");
+  sound.setOutdoors(area.sun, area === redLion.area || area === lantern.area || party, area === wharf.area || area === belem.area || area === venice.area || area === island.area);
   lights.ambient.intensity = area.ambient;
   lights.sun.setEnabled(area.sun);
   // The Chronos uniform at HQ, lighter spring clothes in Paris, the dark coat and top hat in 1888.
   const inParis = parisAreas.includes(area);
-  player.setOutfit(area === hq.area || area === upstairs.area ? "chronos" : area === venice.area || area === backRoom.area || area === island.area ? "1912" : area === newYork.area || area === club.area || area === rooftop.area ? "1925" : inParis ? "1889" : lisbonAreas.includes(area) ? "1908" : "1888");
+  player.setOutfit(area === hq.area || area === upstairs.area ? "chronos" : area === venice.area || area === backRoom.area || area === island.area ? "1912" : area === newYork.area || area === club.area || area === rooftop.area || area === cellar.area ? "1925" : area === alps.area || area === observatory.area || area === hut.area ? "1905" : area === rome.area || area === romeRoom.area ? "44bc" : area === berlin.area || area === house.hall || area === house.cellar ? "1933" : inParis ? "1889" : lisbonAreas.includes(area) ? "1908" : "1888");
   // Fog and cold sky outdoors (a warm haze in Paris, a thin blue one at night), warm light and no fog indoors
   // (cool white at HQ).
-  setAtmosphere(area.sun, area.cold, area.warm, area.night, area.fog);
+  setAtmosphere(area.sun, area.cold, area.warm, area.night, area.fog, area.clear);
   camera.setViewDistance(area.viewDistance ?? 150);
   setLocation(area.location);
 }
@@ -520,14 +637,27 @@ const jumpByRing = () => {
   else if (where === "lisbon") void jumpToLisbon();
   else if (where === "venice") void jumpToVenice();
   else if (where === "newyork") void jumpToNewYork();
+  else if (where === "alps") void jumpToAlps();
+  else if (where === "rome") void jumpToRome();
+  else if (where === "berlin") void jumpToBerlin();
 };
 // (1.11) To New York: you arrive at the west end of the street, looking along it to the club's green light.
 const jumpToNewYork = () => jump(newYork.area, newYork.arrival.x, newYork.arrival.z, newYork.arrivalFacing,
-  "NEW YORK · DECEMBER 1925", newYorkArrivalNote({ choice: journal.choiceOf, has: journal.hasFinished }),
+  newYorkNewYear({ has: journal.hasFinished }) ? "NEW YORK · NEW YEAR'S EVE 1925" : "NEW YORK · DECEMBER 1925",
+  newYorkArrivalNote({ choice: journal.choiceOf, has: journal.hasFinished }),
   () => {
     if (!journal.hasFinished(NEW_YORK_ARRIVED)) journal.recordFinished(NEW_YORK_ARRIVED);
     if (newYorkLate({ has: journal.hasFinished }) && !journal.hasFinished(NEW_YORK_LATE)) journal.recordFinished(NEW_YORK_LATE); // (1.12)
+    if (newYorkNewYear({ has: journal.hasFinished }) && !journal.hasFinished(NEW_YORK_NEW_YEAR)) journal.recordFinished(NEW_YORK_NEW_YEAR); // (1.13)
   });
+// (1.13) Down the cellar stairs from the kitchen (the first time is marked), and back up to the alley.
+async function enterCellar() {
+  await travel(cellar.area, cellar.entrance, cellar.entranceFacing);
+  if (!journal.hasFinished(CELLAR_ARRIVED)) {
+    journal.recordFinished(CELLAR_ARRIVED);
+    showNotice("UNDER THE GOLDEN HOUR", "Brick arches, barrels, the smell of coal, and the band thumping right overhead. In the middle of the cellar stands a ring of dark metal as tall as a door, humming, with cold blue light leaking out of a crack across the top.");
+  }
+}
 // (1.11) Into the Golden Hour by the front steps or the kitchen (the first time is marked), and back out.
 async function enterClub(front: boolean) {
   await travel(club.area, front ? club.frontEntrance : club.kitchenEntrance, front ? club.frontFacing : club.kitchenFacing);
@@ -538,6 +668,26 @@ async function enterClub(front: boolean) {
 }
 const afterClubWay = () => { const w = journal.choiceOf("club-way"); if (w === "password" || w === "bluff") void enterClub(true); };
 // (1.8) To Venice: you arrive in a corner of the square, looking across it to the bridge.
+// (1.14) To the Alps: you arrive on the path across the meadow, looking up at the mountain.
+const jumpToAlps = () => jump(alps.area, alps.arrival.x, alps.arrival.z, alps.arrivalFacing,
+  "THE ALPS · AUGUST 1905", alpsArrivalNote({ choice: journal.choiceOf, has: journal.hasFinished }),
+  () => { if (!journal.hasFinished(ALPS_ARRIVED)) journal.recordFinished(ALPS_ARRIVED); });
+// (1.19) To Berlin: you arrive at the north end of the street, looking down it to the Gesellschaft's house.
+const jumpToBerlin = () => jump(berlin.area, berlin.arrival.x, berlin.arrival.z, berlin.arrivalFacing,
+  "BERLIN · 30 JANUARY 1933", berlinArrivalNote({ choice: journal.choiceOf, has: journal.hasFinished }),
+  () => { if (!journal.hasFinished(BERLIN_ARRIVED)) journal.recordFinished(BERLIN_ARRIVED); });
+// (1.17) To Rome: you arrive under the arch at the top of the street, looking down it to the temple.
+const jumpToRome = () => jump(rome.area, rome.arrival.x, rome.arrival.z, rome.arrivalFacing,
+  "ROME · 14 MARCH 44 BC", romeArrivalNote({ choice: journal.choiceOf, has: journal.hasFinished }),
+  () => { if (!journal.hasFinished(ROME_ARRIVED)) journal.recordFinished(ROME_ARRIVED); });
+// (1.14) Up to the observatory (the first time is marked), and back down to the station.
+async function enterObservatory() {
+  await travel(observatory.area, observatory.entrance, observatory.entranceFacing);
+  if (!journal.hasFinished(OBSERVATORY_INSIDE)) {
+    journal.recordFinished(OBSERVATORY_INSIDE);
+    showNotice("THE SONNHORN OBSERVATORY", "A round white room under a dome, full of light from the slit in the roof. A brass telescope, a blackboard covered in chalk, and two long benches of crystals, every one of them glowing faintly blue. A woman in a long white coat, with her back to you, is humming.");
+  }
+}
 const jumpToVenice = () => jump(venice.area, venice.arrival.x, venice.arrival.z, venice.arrivalFacing,
   "VENICE · FEBRUARY 1912", veniceArrivalNote({ choice: journal.choiceOf, has: journal.hasFinished }),
   () => { if (!journal.hasFinished(VENICE_ARRIVED)) journal.recordFinished(VENICE_ARRIVED); });
@@ -794,11 +944,22 @@ function refreshStoryWorld() {
   for (const c of duskComers) place(c, !veniceShownNight);
   place(luciaComer, veniceShownNight && luciaAtBridge(view));
   place(tomasComer, veniceShownNight && tomasInBackRoom(view));
-  place(cookComer, !newYorkShownLate); // (1.12)
+  place(cookComer, newYorkShown !== "late"); // (1.12)
+  place(haleCellarComer, haleInCellar(view)); // (1.13) she goes up the stairs if you give her the switch
+  place(craneCellarComer, craneInCellar(view)); // (1.13) he goes through if you let the ring open
+  place(craneHQComer, craneAtChronos(view)); // (1.14) ...and turns up at Chronos
+  alps.setPhase(alpsShown, currentArea === alps.area); // (1.15) (1.16)
+  place(vossComer, vossAtObservatory(view) && !journal.hasFinished("brandt-fate")); // (1.15) he leaves once she's decided
+  rome.setPhase(romeShownDusk, currentArea === rome.area); // (1.18) dusk
+  place(heddaComer, !journal.hasFinished("hedda"));
+  place(adlerComer, journal.choiceOf("adler") !== "card" && !journal.hasFinished("berlin-enter")); // (1.19) (1.20) inside at nine
+  place(heddaHallComer, heddaInHall(view)); // (1.20)
+  { const c = lenzChoice(view); house.setRing(!c ? "humming" : c === "keep" ? "gone" : "dead", currentArea === house.cellar); }
   // (1.10) Ms. Vale: on the island once you've looked round; in her office upstairs unless she's gone.
   place(vale1912Comer, valeOnIsland(view));
   place(valeComer, valeInOffice(view));
   // The five bars on the timeline wall at HQ follow your decisions.
+  cameos.refresh(view, currentArea); // (1.14) the small things the cameos leave behind
   hq.setMeasures(timelineOf({ choice: journal.choiceOf, has: journal.hasFinished }).measures.map(m => m.value));
 }
 
@@ -886,6 +1047,68 @@ function checkChapterEnd() {
     const view = { choice: journal.choiceOf, has: journal.hasFinished };
     showChapterCard(RIPPLE_CHAPTER_TWO_END_TITLE, rippleChapterTwoEndText(view), rippleChapterTwoDecisions(view), undefined, RIPPLE_MISSION_TITLE);
   }
+  // (1.14) The sixth mission, chapter one: you meet Dr. Brandt.
+  if (crystalChapterComplete(journal.hasFinished) && !journal.hasFinished(CRYSTAL_CHAPTER_END)) {
+    journal.recordFinished(CRYSTAL_CHAPTER_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(CRYSTAL_CHAPTER_END_TITLE, crystalChapterEndText(view), crystalDecisions(view), undefined, CRYSTAL_MISSION_TITLE);
+  }
+  // (1.15) Chapter two: what Dr. Brandt does about Herr Voss.
+  if (crystalChapterTwoComplete(journal.hasFinished) && !journal.hasFinished(CRYSTAL_CHAPTER_TWO_END)) {
+    journal.recordFinished(CRYSTAL_CHAPTER_TWO_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(CRYSTAL_CHAPTER_TWO_END_TITLE, crystalChapterTwoEndText(view), crystalChapterTwoDecisions(view), undefined, CRYSTAL_MISSION_TITLE);
+  }
+  // (1.16) The end of the sixth mission: what the bill of sale says now.
+  if (crystalMissionComplete(journal.hasFinished) && !journal.hasFinished(CRYSTAL_MISSION_END)) {
+    journal.recordFinished(CRYSTAL_MISSION_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(CRYSTAL_MISSION_END_TITLE, crystalMissionEndText(view), crystalMissionDecisions(view), undefined, CRYSTAL_MISSION_TITLE);
+  }
+  // (1.17) The seventh mission, chapter one: Lycus and his last stone.
+  if (idesChapterComplete(journal.hasFinished) && !journal.hasFinished(IDES_CHAPTER_END)) {
+    journal.recordFinished(IDES_CHAPTER_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(IDES_CHAPTER_END_TITLE, idesChapterEndText(view), idesDecisions(view), undefined, IDES_MISSION_TITLE);
+  }
+  // (1.18) The end of the seventh mission: Dr. Wolff.
+  if (idesMissionComplete(journal.hasFinished) && !journal.hasFinished(IDES_MISSION_END)) {
+    journal.recordFinished(IDES_MISSION_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(IDES_MISSION_END_TITLE, idesMissionEndText(view), idesMissionDecisions(view), undefined, IDES_MISSION_TITLE);
+  }
+  // (1.19) The eighth mission, chapter one: Paul Adler.
+  if (legacyChapterComplete(journal.hasFinished) && !journal.hasFinished(LEGACY_CHAPTER_END)) {
+    journal.recordFinished(LEGACY_CHAPTER_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(LEGACY_CHAPTER_END_TITLE, legacyChapterEndText(view), legacyDecisions(view), undefined, LEGACY_MISSION_TITLE);
+  }
+  // (1.20) The end of the last mission, and then of the game.
+  if (legacyMissionComplete(journal.hasFinished) && !journal.hasFinished(LEGACY_MISSION_END)) {
+    journal.recordFinished(LEGACY_MISSION_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(LEGACY_MISSION_END_TITLE, legacyMissionEndText(view), legacyMissionDecisions(view), undefined, LEGACY_MISSION_TITLE);
+  }
+  if (gameComplete(journal.hasFinished) && !journal.hasFinished(GAME_END)) {
+    journal.recordFinished(GAME_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(GAME_END_TITLE, gameEndText(view), gameEndDecisions(view), undefined, "THE END");
+  }
+  // (1.13) The end of the fifth mission: what happened at midnight in the cellar.
+  if (rippleMissionComplete(journal.hasFinished) && !journal.hasFinished(RIPPLE_MISSION_END)) {
+    journal.recordFinished(RIPPLE_MISSION_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(RIPPLE_MISSION_END_TITLE, rippleMissionEndText(view), rippleMissionDecisions(view), undefined, RIPPLE_MISSION_TITLE);
+  }
   // (1.11) The end of the fifth mission's first chapter: you sit down opposite Mr. Crane.
   if (rippleChapterComplete(journal.hasFinished) && !journal.hasFinished(RIPPLE_CHAPTER_END)) {
     journal.recordFinished(RIPPLE_CHAPTER_END);
@@ -936,7 +1159,7 @@ function newGame() {
 }
 
 // ---- Story, journal and controls ----
-const journal = createJournal(MISSION_TITLE, [...OBJECTIVES, ...PARIS_OBJECTIVES, ...LISBON_OBJECTIVES, ...BOARD_OBJECTIVES, ...RIPPLE_OBJECTIVES], saved, saveGame); // missions one to five
+const journal = createJournal(MISSION_TITLE, [...OBJECTIVES, ...PARIS_OBJECTIVES, ...LISBON_OBJECTIVES, ...BOARD_OBJECTIVES, ...RIPPLE_OBJECTIVES, ...CRYSTAL_OBJECTIVES, ...IDES_OBJECTIVES, ...LEGACY_OBJECTIVES], saved, saveGame); // missions one to eight
 const interactables = [...createWhitechapelInteractables({
   resident: resident.root,
   clerk: clerk.root,
@@ -1167,8 +1390,90 @@ const interactables = [...createWhitechapelInteractables({
   goDownFromRoof: () => void travel(newYork.area, newYork.outsideClub, newYork.outsideClubFacing),
   missHale: missHale.root,
   craneRoof: craneRoof.root,
-  greenhouse: rooftop.greenhouseSpot
-})];
+  greenhouse: rooftop.greenhouseSpot,
+  shaw: shaw.root,
+  enterCellar: () => void enterCellar(),
+  cellarStairs: cellar.stairs,
+  leaveCellar: () => void travel(newYork.area, newYork.outsideKitchen, newYork.outsideKitchenFacing),
+  haleCellar: haleCellar.root,
+  craneCellar: craneCellar.root,
+  wiring: cellar.wiringSpot,
+  notebook: cellar.notebookSpot,
+  crack: cellar.crackSpot
+}), ...createCrystalInteractables({
+  kade: kade.root,
+  hayes: hayes.root,
+  craneHQ: craneHQ.root,
+  alpsArrival: alps.arrival,
+  jumpHome,
+  stationMaster: stationMaster.root,
+  cheesemaker: cheesemaker.root,
+  guide: guide.root,
+  car: alps.carSpot,
+  goUp: () => void enterObservatory(),
+  observatoryExit: observatory.exit,
+  goDown: () => void travel(alps.area, alps.fromObservatory, alps.fromObservatoryFacing),
+  brandt: brandt.root,
+  crystals: observatory.crystalsSpot,
+  board: observatory.boardSpot,
+  hutDoor: alps.hutDoor,
+  enterHut: () => void travel(hut.area, hut.entrance, hut.entranceFacing),
+  hutExit: hut.exit,
+  leaveHut: () => void travel(alps.area, alps.fromHut, alps.fromHutFacing),
+  hutCase: hut.caseSpot,
+  hutLetter: hut.letterSpot,
+  hutCoat: hut.coatSpot,
+  voss: voss.root,
+  waitForDawn: () => void (async () => { // (1.16) the night passes behind a fade, and it's dawn
+    journal.recordFinished(ALPS_DAWN);
+    await travel(observatory.area, observatory.crystalsSpot.add(new Vector3(1.2, 0, 0.6)), -Math.PI / 2);
+    showNotice("THE SONNHORN OBSERVATORY · DAWN", "The slit in the dome turns from black to grey to rose. Somewhere far below, a cowbell. Dr. Brandt stands up, stiff, and goes to the big mirror.");
+  })()
+}), ...createIdesInteractables({
+  kade: kade.root,
+  hayes: hayes.root,
+  romeArrival: rome.arrival,
+  jumpHome,
+  baker: baker.root,
+  boy: romanBoy.root,
+  wine: wineKeeper.root,
+  lycus: lycus.root,
+  waitSpot: rome.waitSpot,
+  waitForDusk: () => void (async () => { // (1.18) the afternoon passes behind a fade
+    journal.recordFinished(ROME_DUSK);
+    await travel(rome.area, rome.waitSpot.add(new Vector3(0.9, 0, 1.4)), Math.PI);
+    showNotice("ROME · DUSK", "The street goes gold, then pink, then blue. Lamps in the shops. Somebody is singing, badly, in a room upstairs. And a grey cloak comes up the street from the Forum, and goes in beside the wine shop.");
+  })(),
+  stairs: rome.stairs,
+  goUpstairs: () => void travel(romeRoom.area, romeRoom.entrance, romeRoom.entranceFacing),
+  roomExit: romeRoom.exit,
+  goDownstairs: () => void travel(rome.area, rome.fromStairs, rome.fromStairsFacing),
+  hedda: hedda.root,
+  table: romeRoom.tableSpot
+}), ...createLegacyInteractables({
+  berlinArrival: berlin.arrival,
+  jumpHome,
+  otto: otto.root,
+  liesl: liesl.root,
+  kruger: kruger.root,
+  adler: adler.root,
+  gate: berlin.gateSpot,
+  goIn: () => void (journal.choiceOf("adler") === "key"
+    ? travel(house.cellar, house.cellarEntrance, house.cellarEntranceFacing)
+    : travel(house.hall, house.hallEntrance, house.hallEntranceFacing)),
+  hallExit: house.hallExit,
+  leaveHall: () => void travel(berlin.area, berlin.gateSpot.add(new Vector3(0, 0, 0.8)), 0),
+  photo: house.photoSpot,
+  members: house.membersSpot,
+  hedda: heddaHall.root,
+  stairsDown: house.stairsDown,
+  goDown: () => void travel(house.cellar, house.cellarEntrance, house.cellarEntranceFacing),
+  cellarExit: house.cellarExit,
+  goUp: () => void travel(house.hall, house.fromCellar, house.fromCellarFacing),
+  ring: house.ringSpot,
+  lenz: lenz.root,
+  hayes: hayes.root
+}), ...cameos.interactables];
 // Things already read in an earlier visit are marked done (dimmed markers, "repeat" lines, no second clue).
 for (const item of interactables) item.done = journal.hasFinished(item.id);
 const interactions = createInteractions(scene, player.root, interactables, {
@@ -1194,6 +1499,7 @@ const interactions = createInteractions(scene, player.root, interactables, {
     // (1.6) Searching her room: when you've found the third thing, she comes back.
     if (item.id === "bauta-bridge") veniceTimeToPass = true; // (1.9) after the chapter card, midnight
     if (isIslandFind(item.id) && islandFindsCount(journal.hasFinished) === 3) showNotice("ISOLA DEI VETRI", "A boat bumps against the landing. Quick light steps on the stones, and someone in a long grey coat walks past you to the furnace without a glance.");
+    if (isHutFind(item.id) && hutFindsCount(journal.hasFinished) === 3) showNotice("THE CHEESE HUT", "Through the little window: a lantern, far up the mountain, bobbing slowly towards the blue dome.");
     if (item.id === "belem-time") showNotice("BELÉM", "Footsteps along the quay from the tram: quick, and too neat for the quay.");
     if (isSearch(item.id) && searchedCount(journal.hasFinished) === 3) showNotice("THE ROOM AT THE TOP", "Footsteps on the back stairs. The door opens behind you.");
     checkChapterEnd();
@@ -1203,6 +1509,7 @@ const interactions = createInteractions(scene, player.root, interactables, {
     if (item.id === "ring") { ringDestination = option.id; return; } // where the ring sends you isn't a story decision
     journal.recordChoice(item.id, option.id, option.decision);
     if (item.id === "book-fate") leavingWithBook = true;
+    if (item.id === "cellar-fate") cellar.setRing(false); // (1.13) midnight: the ring goes dark, whatever you chose
     if (item.id === "traveller" || item.id === "wynn-choice") lisbonTimeToPass = true; // (1.6) after the chapter card; (1.7) to the 31st
     refreshStoryWorld();
   },
@@ -1277,6 +1584,7 @@ engine.runRenderLoop(() => {
   if (currentArea === wharf.area) wharf.update(time); // ripples and light on the water
   if (currentArea === newYork.area) newYork.updateSnow(dt); // (1.11) the snow falling
   if (currentArea === rooftop.area) rooftop.updateSnow(dt); // (1.12)
+  if (currentArea === cellar.area) cellar.update(dt); // (1.13) the ring's light flickering
   // Ada steps out on deck only while she's talking to you, once her door opens (the third page). Without Nell's
   // word she stays inside ("not yet" conversations don't count as talking to her).
   ada.root.setEnabled(currentArea === wharf.area && interactions.activeId() === "ada" && interactions.activePage() >= 2);
