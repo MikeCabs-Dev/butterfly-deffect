@@ -167,6 +167,11 @@ export const createForeman = (scene: Scene, m: Materials, x: number, z: number, 
 export const createCeleste = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
   createPerson(scene, { name: "celeste", coat: new Color3(0.18, 0.3, 0.52), coatLength: "short", trousers: new Color3(0.26, 0.23, 0.19), woman: true, hat: "cap", hatColour: new Color3(0.22, 0.2, 0.18), hairStyle: "bun", hair: new Color3(0.25, 0.16, 0.09), eyes: new Color3(0.32, 0.42, 0.36), skin: FAIR_SKIN, size: 0.93, build: 0.88 }, x, z, facing);
 
+// ---- Paris, chapter three (Prototype 1.4) ----
+// Old Morel, the beacon's keeper at the top of the tower: a navy pea jacket, a cap, a white moustache, weathered.
+export const createKeeper = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "keeper", coat: new Color3(0.1, 0.13, 0.24), coatLength: "short", trousers: new Color3(0.16, 0.16, 0.18), buttons: BRASS, scarf: new Color3(0.5, 0.46, 0.4), hat: "cap", hatColour: new Color3(0.08, 0.1, 0.18), moustache: true, hair: new Color3(0.88, 0.86, 0.82), skin: RUDDY_SKIN, old: true, size: 0.96 }, x, z, facing);
+
 // Someone walking slowly back and forth between two points (e.g. a constable on his rounds).
 // They stop and turn to you when you're close, and walk on when you leave.
 // obstacle = their collision circle, kept in step with them.

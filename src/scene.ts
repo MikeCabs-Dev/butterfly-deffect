@@ -115,7 +115,7 @@ export function createScene(canvas: HTMLCanvasElement) {
     } else if (outdoors && warm) {
       ambient.diffuse = new Color3(0.95, 0.8, 0.74);
       ambient.groundColor = new Color3(0.3, 0.24, 0.22);
-      scene.fogDensity = 0.011;
+      scene.fogDensity = fog ?? 0.011; // (1.4) the top of the tower at dawn has a thinner haze
       scene.fogColor = new Color3(0.78, 0.6, 0.55);
     } else if (outdoors) {
       ambient.diffuse = new Color3(0.6, 0.63, 0.7);
