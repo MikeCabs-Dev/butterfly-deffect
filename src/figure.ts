@@ -36,6 +36,8 @@ export type FigureLook = {
   old?: boolean;                // age lines on the face
   mask?: Color3;                // (1.8) a carnival half-mask over the eyes (Venice, 1912)
   maskFull?: boolean;           // ...or a full white face mask (the bauta), in that colour
+  toga?: boolean;               // (1.0) Rome: a toga in the coat colour, to the ankles, draped over the left shoulder
+  togaStripe?: Color3;          // ...with the drape roll in this colour (a senator's purple; the player's red)
 };
 
 // A pose for one moment. walk = where the legs are in their stride (an angle that keeps growing as you walk);
@@ -445,7 +447,8 @@ export function buildFigure(scene: Scene, look: FigureLook) {
     }, scene), skin.scale(0.97), bone);
   };
 
-  const dress = look.coatLength === "dress";
+  const toga = !!look.toga;
+  const dress = look.coatLength === "dress" || toga; // a toga falls to the ankles, like a dress
   const long = look.coatLength === "long";
   const trousers = look.trousers ?? DEFAULT_TROUSERS;
 
@@ -501,6 +504,20 @@ export function buildFigure(scene: Scene, look: FigureLook) {
   // Pocket flaps
   if (!dress) for (const s of [-1, 1]) block("hips", darker(look.coat, 0.82), s * 0.1, 0.9, 0.152, 0.1, 0.035, 0.012, 0, s * 0.35);
   if (!dress && !look.woman) block("spine", darker(look.coat, 0.82), -0.1, 1.3, 0.125, 0.07, 0.02, 0.012, 0, -0.45); // breast pocket
+  if (toga) {
+    // (1.0) The toga's drape: a thick roll of cloth from the left shoulder, across the chest to the right hip and round
+    // the back (a tilted loop round the body), a little shaded so it stands out from the cloth under it...
+    const drape = darker(look.coat, 0.9);
+    const loop: Vector3[] = [];
+    for (let i = 0; i <= 32; i++) {
+      const a = (i / 32) * Math.PI * 2;
+      // a = 0 on the left shoulder, a = pi at the right hip; the front of the chest in between, the back on the way round.
+      const k = Math.cos(a), f = Math.sin(a);
+      loop.push(new Vector3(0.02 - 0.19 * k, 1.235 + 0.265 * k, 0.165 * f * (f > 0 ? 1 : 0.95)));
+    }
+    // The roll carries the colour: a senator's purple, the player's red; plain togas keep it in the toga's own colour.
+    finish(MeshBuilder.CreateTube("part", { path: loop, tessellation: 10, radius: 0.042 }, scene), look.togaStripe ?? drape, "spine");
+  }
 
   // ---- Arms: shoulder, upper arm, forearm with cuff, and a hand with a thumb ----
   for (const s of [-1, 1]) {
@@ -516,15 +533,17 @@ export function buildFigure(scene: Scene, look: FigureLook) {
 
   // ---- Neck, collar, and the front of the coat ----
   disc("head", skin, 0, 1.575, 0.0, 0.098, 0.08, 0.09);
-  disc("spine", shirt, 0, 1.54, 0.005, 0.125, 0.06, 0.1);
-  if (look.woman) {
+  disc("spine", toga ? look.coat : shirt, 0, 1.54, 0.005, 0.125, 0.06, 0.1);
+  if (toga) {
+    // no lapels, tie, bodice or buttons under a toga
+  } else if (look.woman) {
     block("spine", darker(look.coat, 0.85), 0, 1.3, 0.143, 0.16, 0.24, 0.012);
   } else {
     block("spine", shirt, 0, 1.38, 0.142, 0.08, 0.16, 0.01);
     disc("spine", darker(look.coat, 0.5), 0, 1.47, 0.148, 0.03, 0.02); // tie knot
     for (const s of [-1, 1]) block("spine", darker(look.coat), s * 0.06, 1.35, 0.147, 0.045, 0.24, 0.012, 0, 0, -s * 0.3);
   }
-  for (let i = 0; i < 3; i++) ball("spine", look.buttons ?? darker(look.coat, 0.4), 0, 1.22 - i * 0.09, 0.128 + i * 0.002, 0.022, 1, 1, 0.6, 6);
+  if (!toga) for (let i = 0; i < 3; i++) ball("spine", look.buttons ?? darker(look.coat, 0.4), 0, 1.22 - i * 0.09, 0.128 + i * 0.002, 0.022, 1, 1, 0.6, 6);
   if (look.scarf) {
     disc("spine", look.scarf, 0, 1.5, 0.005, 0.17, 0.07, 0.15);
     block("spine", look.scarf, 0.04, 1.38, 0.15, 0.07, 0.2, 0.02, 0.1, 0, -0.08);

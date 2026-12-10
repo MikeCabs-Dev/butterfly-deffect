@@ -4,7 +4,11 @@
 //   QUIT      - asks first; then a "thank you for playing" screen. (A web page can't close its own window,
 //               so that screen stays up, with a way back to the menu.)
 // (1.0) The MAIN MENU button (top right, by SOUND) opens the same menu during play, asking first whether to save.
+// (1.0) Tapping any of its buttons also puts the game in full screen (where the browser allows it: not iPhone Safari,
+// where the home-screen app is full screen anyway).
 // After NEW GAME the page reloads to start clean; a flag in sessionStorage skips the menu that one time.
+
+import { goFullscreen, fullscreenAgainAfterReload } from "./fullscreen";
 
 const SKIP_KEY = "butterfly-deffect-skip-menu";
 
@@ -37,7 +41,7 @@ export function showMainMenu(root: HTMLElement, actions: MenuActions) {
     const b = document.createElement("button");
     b.className = "menu-button " + extra;
     b.textContent = label;
-    b.addEventListener("click", (e) => { e.stopPropagation(); onClick(); });
+    b.addEventListener("click", (e) => { e.stopPropagation(); goFullscreen(); onClick(); }); // (1.0) any menu button: full screen
     return b;
   };
   const card = (...children: (HTMLElement | string)[]) => {
@@ -61,7 +65,7 @@ export function showMainMenu(root: HTMLElement, actions: MenuActions) {
 
   let declinedSave = false; // NO to "save first?": then QUIT doesn't save either
   const close = () => { menu.remove(); actions.closed(); };
-  const startNew = () => { markSkipMenu(); actions.newGame(); };
+  const startNew = () => { markSkipMenu(); fullscreenAgainAfterReload(); actions.newGame(); };
 
   function main() {
     const cont = button("CONTINUE", close, "primary");

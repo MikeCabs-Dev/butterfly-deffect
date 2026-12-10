@@ -2,28 +2,47 @@
 // and how they stand, breathe, glance around and walk.
 import { Scene, TransformNode, Color3, Vector3 } from "@babylonjs/core";
 import type { Materials } from "./scene";
-import { buildFigure, makeContactShadow, blinkAt, talkAt, createGaze, EYE_HEIGHT, type FigureLook } from "./figure";
+import { buildFigure, makeContactShadow, blinkAt, talkAt, createGaze, EYE_HEIGHT, type FigureLook, type Rig } from "./figure";
 
 export type PersonLook = FigureLook & {
   size?: number;   // 1 = normal height; 1.06 = a bit taller, 0.94 = a bit shorter
   build?: number;  // 1 = normal; 1.15 = stout, 0.85 = slight
 };
 
+// (1.0) Everyone in the game, so their bodies can be built when they're first seen (see buildPeopleInSight).
+const everyone: { root: TransformNode; build: () => void; built: () => boolean }[] = [];
+
 // A person standing still. facing = the angle they look at until you come near.
+// (1.0) Where they stand is set straight away, but the body itself (the slow part: head, hair, clothes, skeleton)
+// is built the first time they're on screen. Building all 130-odd people at launch took most of a minute on a phone.
 export function createPerson(scene: Scene, look: PersonLook, x: number, z: number, facing: number) {
   const npc = new TransformNode(look.name, scene);
-  const { mesh, rig } = buildFigure(scene, look);
-  mesh.parent = npc;
-  mesh.scaling.x = mesh.scaling.z = look.build ?? 1;
+  let rig: Rig | null = null;
+  const build = () => {
+    if (rig) return rig;
+    const figure = buildFigure(scene, look);
+    figure.mesh.parent = npc;
+    figure.mesh.scaling.x = figure.mesh.scaling.z = look.build ?? 1;
+    rig = figure.rig;
+    return rig;
+  };
+  everyone.push({ root: npc, build, built: () => rig !== null });
   makeContactShadow(scene, 0.9 * (look.build ?? 1)).parent = npc;
   npc.position.set(x, 0, z);
   npc.rotation.y = facing;
   npc.scaling.setAll(look.size ?? 1);
   // walk/walkAmount are set by createPatrol for people who walk about; headYaw eases towards where they look;
   // gaze moves the eyes.
-  return { root: npc, rig, walk: 0, walkAmount: 0, headYaw: 0, gaze: createGaze(x * 3.1 + z) };
+  return { root: npc, get rig() { return build(); }, walk: 0, walkAmount: 0, headYaw: 0, gaze: createGaze(x * 3.1 + z) };
 }
 export type Person = ReturnType<typeof createPerson>;
+
+// (1.0) Called every frame: builds the body of anyone now in sight (in the place you're in) who hasn't got one yet.
+// Changing place happens behind a black fade or the ring's white light, so the moment it takes isn't seen.
+export function buildPeopleInSight() {
+  for (const p of everyone) if (!p.built() && p.root.isEnabled()) p.build();
+}
+export const peopleBuilt = () => everyone.filter(p => p.built()).length + " of " + everyone.length;
 
 // Colours taken from the shared materials, so people match the rest of the palette.
 const c = (m: { diffuseColor: Color3 }) => m.diffuseColor;
@@ -288,17 +307,18 @@ export const createVoss = (scene: Scene, m: Materials, x: number, z: number, fac
 // (1.17) Rome, March 44 BC (all made up): Felix the baker, floury and bald; Drusilla, who keeps the wine shop, in a
 // dusty blue stola; Lycus, an old Greek who sells stones, in a long green tunic; and Marcus, a boy of about ten.
 const BARE_LEGS = new Color3(0.8, 0.6, 0.47);
+// (1.0) Rome's townspeople all wear plain togas, no stripes: beige, grey or white.
 export const createBaker = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, { name: "felix", coat: new Color3(0.88, 0.85, 0.78), coatLength: "long", trousers: BARE_LEGS, shirt: new Color3(0.88, 0.85, 0.78), apron: new Color3(0.95, 0.94, 0.9), hairStyle: "bald", skin: BARE_LEGS, size: 1.02, build: 1.25 }, x, z, facing);
+  createPerson(scene, { name: "felix", coat: new Color3(0.78, 0.68, 0.52), toga: true, hairStyle: "bald", skin: BARE_LEGS, size: 1.02, build: 1.25 }, x, z, facing);
 export const createWineKeeper = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, { name: "drusilla", coat: new Color3(0.4, 0.48, 0.6), coatLength: "dress", woman: true, shawl: new Color3(0.78, 0.6, 0.3), hairStyle: "bun", hair: new Color3(0.14, 0.1, 0.08), skin: BARE_LEGS, size: 0.96 }, x, z, facing);
+  createPerson(scene, { name: "drusilla", coat: new Color3(0.6, 0.6, 0.58), toga: true, woman: true, hairStyle: "bun", hair: new Color3(0.14, 0.1, 0.08), skin: BARE_LEGS, size: 0.96 }, x, z, facing);
 export const createGemDealer = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, { name: "lycus", coat: new Color3(0.26, 0.42, 0.3), coatLength: "dress", shirt: new Color3(0.26, 0.42, 0.3), moustache: true, beard: true, hair: new Color3(0.7, 0.68, 0.64), old: true, skin: new Color3(0.76, 0.58, 0.45), size: 0.97 }, x, z, facing);
+  createPerson(scene, { name: "lycus", coat: new Color3(0.9, 0.88, 0.83), toga: true, moustache: true, beard: true, hair: new Color3(0.7, 0.68, 0.64), old: true, skin: new Color3(0.76, 0.58, 0.45), size: 0.97 }, x, z, facing);
 // (1.18) Fräulein Dr. Hedda Wolff of the Gesellschaft des Erbes, Berlin 1933, in a long grey cloak over a Roman dress.
 export const createWomanInGrey = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
   createPerson(scene, { name: "hedda", coat: new Color3(0.42, 0.42, 0.44), coatLength: "dress", woman: true, shawl: new Color3(0.32, 0.32, 0.34), hairStyle: "bun", hair: new Color3(0.78, 0.66, 0.42), skin: new Color3(0.86, 0.72, 0.62), size: 1.0 }, x, z, facing);
 export const createRomanBoy = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
-  createPerson(scene, { name: "marcus", coat: new Color3(0.58, 0.44, 0.3), coatLength: "long", trousers: BARE_LEGS, shirt: new Color3(0.58, 0.44, 0.3), hairStyle: "short", hair: new Color3(0.2, 0.13, 0.08), skin: BARE_LEGS, size: 0.72 }, x, z, facing);
+  createPerson(scene, { name: "marcus", coat: new Color3(0.82, 0.74, 0.6), toga: true, hairStyle: "short", hair: new Color3(0.2, 0.13, 0.08), skin: BARE_LEGS, size: 0.72 }, x, z, facing);
 // (1.19) Berlin, January 1933 (all made up): Otto at the newspaper kiosk, in a cap and muffler; Liesl, a waitress
 // from the café, in black with a white apron and a cardigan; Herr Krüger the taxi driver, in a leather coat and
 // peaked cap; and Paul Adler, a young archivist of the Gesellschaft, thin, in a good coat that's too big for him.
@@ -351,6 +371,7 @@ export function createPatrol(person: Person, from: { x: number; z: number }, to:
 // speech = while they're saying a line: how far into it and how long it is (seconds); null when quiet.
 export function animateIdlePerson(person: Person, dt: number, time: number, attentive: boolean, seed = 0, eyesOf?: Vector3,
   speech: { into: number; length: number } | null = null) {
+  if (!person.root.isEnabled()) return; // (1.0) not here: nothing to see, and no body needed yet
   const t = time + seed;
   // Two slow waves mixed together, so the glances don't look mechanical.
   const glance = attentive ? 0 : Math.sin(t * 0.45) * Math.sin(t * 0.17 + 1) * 0.9;

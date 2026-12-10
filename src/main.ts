@@ -79,7 +79,7 @@ import {
   createPhotographer, createConductor, createAmelia, createWasherwoman, createNewsboy, createTraveller, createFernanda, createWatchman,
   createFortKeeper, createAgent, createShaw1908, createVale, createPenrose, createKade,
   createMaskSeller, createGondolier, createMusician, createReveller, createBauta, createTomas, createLucia, createOrso, createVale1912, createDoorman, createCook, createSinger, createClubBarman, createBandPlayer, createCrane, createSal, createMissHale, createCraneOutdoors,
-  createStationMaster, createCheesemaker, createGuide, createBrandt, createVoss, createBaker, createWineKeeper, createGemDealer, createRomanBoy, createWomanInGrey, createNewsVendor, createWaitress, createTaxiDriver, createArchivist, createLenz, createMember, type Person
+  createStationMaster, createCheesemaker, createGuide, createBrandt, createVoss, createBaker, createWineKeeper, createGemDealer, createRomanBoy, createWomanInGrey, createNewsVendor, createWaitress, createTaxiDriver, createArchivist, createLenz, createMember, buildPeopleInSight, peopleBuilt, type Person
 } from "./people";
 import { buildAlps, buildObservatory, buildHut } from "./alps";
 import { createCameos } from "./cameos";
@@ -1657,8 +1657,10 @@ engine.runRenderLoop(() => {
   camera.update(dt, currentArea.camera);
   interactions.update(dt, time);
   sound.update();
+  buildPeopleInSight(); // (1.0) bodies are built the first time someone is in sight
   scene.render();
   stats.update(dt);
 });
 window.addEventListener("resize", fitCanvas);
+(window as any).__peopleBuilt = peopleBuilt; // (1.0) for testing: how many bodies are built so far
 hideLoading();

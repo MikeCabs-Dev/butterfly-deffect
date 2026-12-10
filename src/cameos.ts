@@ -65,7 +65,7 @@ export function createCameos(scene: Scene, spots: CameoSpots) {
   const einstein = createPerson(scene, { name: "einstein", coat: new Color3(0.3, 0.26, 0.22), coatLength: "short", trousers: new Color3(0.26, 0.24, 0.22), moustache: true, hairStyle: "short", hair: new Color3(0.14, 0.1, 0.08), eyes: new Color3(0.3, 0.22, 0.14), skin: SKIN, size: 0.98 }, spots.einstein.x, spots.einstein.z, 0.6);
   einstein.root.setEnabled(false);
   const einsteinObstacle = { x: spots.einstein.x, z: spots.einstein.z, r: 0.4 };
-  const cicero = person(spots.cicero, { name: "cicero", coat: new Color3(0.93, 0.91, 0.85), coatLength: "dress", shirt: new Color3(0.93, 0.91, 0.85), shawl: new Color3(0.93, 0.91, 0.85), hairStyle: "short", hair: new Color3(0.66, 0.64, 0.6), old: true, skin: new Color3(0.8, 0.62, 0.5), size: 0.98 }, 0.4);
+  const cicero = person(spots.cicero, { name: "cicero", coat: new Color3(0.93, 0.91, 0.85), toga: true, togaStripe: new Color3(0.4, 0.1, 0.42), hairStyle: "short", hair: new Color3(0.66, 0.64, 0.6), old: true, skin: new Color3(0.8, 0.62, 0.5), size: 0.98 }, 0.4);
   const meitner = person(spots.meitner, { name: "meitner", coat: new Color3(0.2, 0.2, 0.24), coatLength: "dress", woman: true, shawl: new Color3(0.36, 0.3, 0.3), hairStyle: "bun", hair: new Color3(0.3, 0.24, 0.2), skin: SKIN, size: 0.9 }, -Math.PI / 2 - 0.4);
   const houdini = person(spots.houdini, { name: "houdini", coat: new Color3(0.12, 0.12, 0.14), coatLength: "short", trousers: new Color3(0.12, 0.12, 0.14), hairStyle: "short", hair: new Color3(0.2, 0.18, 0.16), eyes: new Color3(0.3, 0.32, 0.4), skin: SKIN, size: 0.93, build: 1.1 }, Math.PI / 2 + 0.4);
 

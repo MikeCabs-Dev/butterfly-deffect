@@ -1,10 +1,10 @@
 // The player character: how it looks, how it moves and how it bumps into things.
-import { Scene, Vector3, TransformNode, Color3 } from "@babylonjs/core";
+import { Scene, Vector3, TransformNode, Color3, Mesh } from "@babylonjs/core";
 import type { Materials } from "./scene";
 import type { Area } from "./areas";
 import type { MoveInput } from "./controls";
 import { clamp, turnTowards } from "./utils";
-import { buildFigure, makeContactShadow, blinkAt, type Rig } from "./figure";
+import { buildFigure, makeContactShadow, blinkAt, type Rig, type FigureLook } from "./figure";
 import { PLAYER_START_X, PLAYER_START_Z, PLAYER_START_FACING, PLAYER_RADIUS, WALK_SPEED, RUN_SPEED } from "./config";
 
 export type Outfit = "1888" | "chronos" | "1889" | "1908" | "1912" | "1925" | "1905" | "44bc" | "1933";
@@ -15,97 +15,65 @@ export function createPlayer(scene: Scene, materials: Materials) {
   const root = new TransformNode("player", scene);
   const visual = new TransformNode("player visual", scene);
   visual.parent = root;
-  // Two outfits, the same person. In 1888: a long dark coat, a top hat and a gold scarf (the scarf shows which way
-  // they face). At Chronos HQ in 2048: the grey Chronos uniform, no hat.
+  // The same person in each time's clothes. (1.0) Each outfit's body is built the first time it's worn, not all
+  // nine at launch (each one takes a moment to build, a long one on a phone).
   const face = { hair: new Color3(0.12, 0.09, 0.07), eyes: new Color3(0.25, 0.35, 0.45) };
-  const period = buildFigure(scene, {
-    name: "traveller", coat: materials.coat.diffuseColor, coatLength: "long", hat: "top",
-    hatColour: materials.hat.diffuseColor, scarf: materials.gold.diffuseColor, ...face
-  });
-  const uniform = buildFigure(scene, {
-    name: "traveller", coat: new Color3(0.33, 0.35, 0.38), coatLength: "short", trousers: new Color3(0.17, 0.18, 0.2),
-    shirt: new Color3(0.86, 0.88, 0.91), buttons: new Color3(0.55, 0.8, 1), ...face
-  });
-  // Paris, spring 1889 (1.2): a lighter fawn coat, short, a pale waistcoat and a straw boater with the same gold scarf.
-  const paris = buildFigure(scene, {
-    name: "traveller", coat: new Color3(0.56, 0.48, 0.36), coatLength: "short", trousers: new Color3(0.3, 0.28, 0.25),
-    shirt: new Color3(0.9, 0.88, 0.82), hat: "boater", hatColour: new Color3(0.82, 0.7, 0.45),
-    scarf: materials.gold.diffuseColor, ...face
-  });
-  // Lisbon, autumn 1908 (1.5): a light grey suit, a dark waistcoat, a grey bowler, and the same gold scarf.
-  const lisbon = buildFigure(scene, {
-    name: "traveller", coat: new Color3(0.6, 0.6, 0.58), coatLength: "short", trousers: new Color3(0.48, 0.48, 0.46),
-    shirt: new Color3(0.92, 0.9, 0.86), hat: "bowler", hatColour: new Color3(0.36, 0.36, 0.36),
-    scarf: materials.gold.diffuseColor, ...face
-  });
-  // Venice, carnival 1912 (1.8): a long black cloak, a black top hat, a gold half-mask, and the gold scarf.
-  const venice = buildFigure(scene, {
-    name: "traveller", coat: new Color3(0.06, 0.06, 0.07), coatLength: "long", trousers: new Color3(0.1, 0.1, 0.11),
-    shirt: new Color3(0.92, 0.9, 0.86), hat: "top", hatColour: new Color3(0.05, 0.05, 0.06),
-    scarf: materials.gold.diffuseColor, mask: new Color3(0.86, 0.7, 0.32), ...face
-  });
-  venice.mesh.parent = visual;
-  // New York, winter 1925 (1.11): a long charcoal overcoat, a grey fedora, and the gold scarf.
-  const newYork = buildFigure(scene, {
-    name: "traveller", coat: new Color3(0.2, 0.2, 0.22), coatLength: "long", trousers: new Color3(0.14, 0.14, 0.16),
-    shirt: new Color3(0.92, 0.9, 0.86), hat: "fedora", hatColour: new Color3(0.32, 0.32, 0.34),
-    scarf: materials.gold.diffuseColor, ...face
-  });
-  newYork.mesh.parent = visual;
-  // (1.14) The Alps, summer 1905: a tweed walking jacket, breeches-brown trousers, a tweed cap, and the gold scarf.
-  const alps = buildFigure(scene, {
-    name: "traveller", coat: new Color3(0.42, 0.36, 0.26), coatLength: "short", trousers: new Color3(0.3, 0.24, 0.17),
-    shirt: new Color3(0.93, 0.92, 0.88), hat: "cap", hatColour: new Color3(0.4, 0.35, 0.27),
-    scarf: materials.gold.diffuseColor, ...face
-  });
-  alps.mesh.parent = visual;
-  alps.mesh.setEnabled(false);
-  // (1.17) Rome, March 44 BC: a knee-length off-white wool tunic with a red cloak over the shoulders, bare legs.
-  const rome = buildFigure(scene, {
-    name: "traveller", coat: new Color3(0.86, 0.82, 0.7), coatLength: "long", trousers: new Color3(0.82, 0.62, 0.5),
-    shirt: new Color3(0.86, 0.82, 0.7), shawl: new Color3(0.6, 0.16, 0.12), hat: false, ...face
-  });
-  rome.mesh.parent = visual;
-  rome.mesh.setEnabled(false);
-  // (1.19) Berlin, January 1933: a long navy overcoat, a grey trilby, and the gold scarf against the cold.
-  const berlin = buildFigure(scene, {
-    name: "traveller", coat: new Color3(0.13, 0.15, 0.24), coatLength: "long", trousers: new Color3(0.16, 0.16, 0.18),
-    shirt: new Color3(0.92, 0.9, 0.86), hat: "fedora", hatColour: new Color3(0.42, 0.42, 0.44),
-    scarf: materials.gold.diffuseColor, ...face
-  });
-  berlin.mesh.parent = visual;
-  berlin.mesh.setEnabled(false);
-  newYork.mesh.setEnabled(false);
-  venice.mesh.setEnabled(false);
-  period.mesh.parent = visual;
-  uniform.mesh.parent = visual;
-  paris.mesh.parent = visual;
-  lisbon.mesh.parent = visual;
-  lisbon.mesh.setEnabled(false);
-  uniform.mesh.setEnabled(false);
-  paris.mesh.setEnabled(false);
+  const gold = materials.gold.diffuseColor;
+  const shirt = new Color3(0.92, 0.9, 0.86);
+  const looks: Record<Outfit, FigureLook> = {
+    // In 1888: a long dark coat, a top hat and a gold scarf (the scarf shows which way they face).
+    "1888": { name: "traveller", coat: materials.coat.diffuseColor, coatLength: "long", hat: "top", hatColour: materials.hat.diffuseColor, scarf: gold, ...face },
+    // At Chronos HQ in 2048: the grey Chronos uniform, no hat.
+    "chronos": { name: "traveller", coat: new Color3(0.33, 0.35, 0.38), coatLength: "short", trousers: new Color3(0.17, 0.18, 0.2),
+      shirt: new Color3(0.86, 0.88, 0.91), buttons: new Color3(0.55, 0.8, 1), ...face },
+    // Paris, spring 1889 (1.2): a lighter fawn coat, short, a pale waistcoat and a straw boater with the same gold scarf.
+    "1889": { name: "traveller", coat: new Color3(0.56, 0.48, 0.36), coatLength: "short", trousers: new Color3(0.3, 0.28, 0.25),
+      shirt: new Color3(0.9, 0.88, 0.82), hat: "boater", hatColour: new Color3(0.82, 0.7, 0.45), scarf: gold, ...face },
+    // Lisbon, autumn 1908 (1.5): a light grey suit, a dark waistcoat, a grey bowler, and the same gold scarf.
+    "1908": { name: "traveller", coat: new Color3(0.6, 0.6, 0.58), coatLength: "short", trousers: new Color3(0.48, 0.48, 0.46),
+      shirt, hat: "bowler", hatColour: new Color3(0.36, 0.36, 0.36), scarf: gold, ...face },
+    // Venice, carnival 1912 (1.8): a long black cloak, a black top hat, a gold half-mask, and the gold scarf.
+    "1912": { name: "traveller", coat: new Color3(0.06, 0.06, 0.07), coatLength: "long", trousers: new Color3(0.1, 0.1, 0.11),
+      shirt, hat: "top", hatColour: new Color3(0.05, 0.05, 0.06), scarf: gold, mask: new Color3(0.86, 0.7, 0.32), ...face },
+    // New York, winter 1925 (1.11): a long charcoal overcoat, a grey fedora, and the gold scarf.
+    "1925": { name: "traveller", coat: new Color3(0.2, 0.2, 0.22), coatLength: "long", trousers: new Color3(0.14, 0.14, 0.16),
+      shirt, hat: "fedora", hatColour: new Color3(0.32, 0.32, 0.34), scarf: gold, ...face },
+    // (1.14) The Alps, summer 1905: a tweed walking jacket, breeches-brown trousers, a tweed cap, and the gold scarf.
+    "1905": { name: "traveller", coat: new Color3(0.42, 0.36, 0.26), coatLength: "short", trousers: new Color3(0.3, 0.24, 0.17),
+      shirt: new Color3(0.93, 0.92, 0.88), hat: "cap", hatColour: new Color3(0.4, 0.35, 0.27), scarf: gold, ...face },
+    // (1.17) Rome, March 44 BC: (1.0) a white toga like the senator's, but with a red stripe instead of purple.
+    "44bc": { name: "traveller", coat: new Color3(0.93, 0.91, 0.85), toga: true, togaStripe: new Color3(0.7, 0.12, 0.1), hat: false, ...face },
+    // (1.19) Berlin, January 1933: a long navy overcoat, a grey trilby, and the gold scarf against the cold.
+    "1933": { name: "traveller", coat: new Color3(0.13, 0.15, 0.24), coatLength: "long", trousers: new Color3(0.16, 0.16, 0.18),
+      shirt, hat: "fedora", hatColour: new Color3(0.42, 0.42, 0.44), scarf: gold, ...face }
+  };
+  const bodies: Partial<Record<Outfit, { mesh: Mesh; rig: Rig }>> = {};
+  const parts: Mesh[] = []; // the bodies built so far (the camera fades them when it comes too close)
+  function bodyFor(which: Outfit) {
+    let body = bodies[which];
+    if (!body) {
+      body = buildFigure(scene, looks[which]);
+      body.mesh.parent = visual;
+      bodies[which] = body;
+      parts.push(body.mesh);
+    }
+    return body;
+  }
   visual.scaling.setAll(1.05);
   makeContactShadow(scene, 1.0).parent = root; // stays on the ground while the body bobs
   root.position.set(PLAYER_START_X, 0, PLAYER_START_Z);
   root.rotation.y = PLAYER_START_FACING;
-  // All the bodies move together, so changing clothes is just showing another one.
-  const rig: Rig = { pose(p) { period.rig.pose(p); uniform.rig.pose(p); paris.rig.pose(p); lisbon.rig.pose(p); venice.rig.pose(p); newYork.rig.pose(p); alps.rig.pose(p); rome.rig.pose(p); berlin.rig.pose(p); } };
   let outfit: Outfit = "1888";
+  let current = bodyFor(outfit);
+  // Only the body being worn moves; changing clothes is showing another one (built the first time).
+  const rig: Rig = { pose(p) { current.rig.pose(p); } };
   function setOutfit(which: Outfit) {
     outfit = which;
-    period.mesh.setEnabled(which === "1888");
-    uniform.mesh.setEnabled(which === "chronos");
-    paris.mesh.setEnabled(which === "1889");
-    lisbon.mesh.setEnabled(which === "1908");
-    venice.mesh.setEnabled(which === "1912");
-    newYork.mesh.setEnabled(which === "1925");
-    alps.mesh.setEnabled(which === "1905");
-    rome.mesh.setEnabled(which === "44bc");
-    berlin.mesh.setEnabled(which === "1933");
+    current = bodyFor(which);
+    for (const [name, body] of Object.entries(bodies)) body!.mesh.setEnabled(name === which);
   }
-  return { root, visual, rig, parts: [period.mesh, uniform.mesh, paris.mesh, lisbon.mesh, venice.mesh, newYork.mesh, alps.mesh, rome.mesh, berlin.mesh], setOutfit, outfit: () => outfit };
+  return { root, visual, rig, parts, setOutfit, outfit: () => outfit };
 }
-
 // The traveller's movement, made in code: legs stride and knees bend, arms swing, the hips rise with each step,
 // a forward lean when running, and slow breathing when standing still. speed = how fast the player actually moved (m/s).
 export function createPlayerAnimator(rig: Rig) {
