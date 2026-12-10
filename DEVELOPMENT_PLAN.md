@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Uploaded 2026-12-08 (build #36 passed; #34 and #35 were replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.4, "The top of the tower" (Paris, chapter three and the mission's end): approved 2026-12-10 and built (sections 29–30). PC test pass done; uploaded 2026-12-10 (build #39). The owner's phone check: "looks good".** Next: **Prototype 1.5, "The other traveller" (Lisbon, 1908; the third mission, chapter one): approved 2026-12-10 and built (sections 31–32). PC test pass done; uploaded 2026-12-10 (build #42 passed). The owner's phone check: "looks good".** Next: **Prototype 1.6, "The room at the top" (Lisbon, chapter two): approved with the defaults and built 2026-12-10 (section 33), checked on the PC (section 34). Not uploaded yet (the owner said "not yet").** Next: **Prototype 1.7, "Belém" (the end of Lisbon): approved with the defaults and built 2026-12-10 (section 35), checked on the PC (section 36). 1.6 and 1.7 uploaded together 2026-12-10 (build #45 passed, with the type check). The owner's phone check: "looks good". 1.6 and 1.7 are done.** Next: **Prototype 1.8, "Upstairs" (the fourth mission, chapter one): built and tested on the PC 2026-12-10 (sections 37 and 38). Waiting for the owner's go-ahead to upload.** Next: **Prototype 1.9, "Midnight" (UPSTAIRS, chapter two): built and tested on the PC 2026-12-10 (sections 39 and 40). 1.8 and 1.9 wait to be uploaded together, when the owner says so.** **Prototype 1.10, "The Glass Island" (the end of UPSTAIRS), built and tested on the PC 2026-12-10 (sections 41 and 42). 1.8, 1.9 and 1.10 wait to be uploaded together, when the owner says so.** **Prototype 1.11, "The Seventh Ripple" (the fifth mission, chapter one), built and tested on the PC 2026-12-10 (sections 43 and 44). Uploaded 2026-12-10 together with 1.8, 1.9 and 1.10 (build #48, passed). Next: the owner's phone check, and **Prototype 1.12, "Tomorrow Night", built and tested on the PC 2026-12-10 (sections 45 and 46), waiting to be uploaded.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
+| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Uploaded 2026-12-08 (build #36 passed; #34 and #35 were replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.4, "The top of the tower" (Paris, chapter three and the mission's end): approved 2026-12-10 and built (sections 29–30). PC test pass done; uploaded 2026-12-10 (build #39). The owner's phone check: "looks good".** Next: **Prototype 1.5, "The other traveller" (Lisbon, 1908; the third mission, chapter one): approved 2026-12-10 and built (sections 31–32). PC test pass done; uploaded 2026-12-10 (build #42 passed). The owner's phone check: "looks good".** Next: **Prototype 1.6, "The room at the top" (Lisbon, chapter two): approved with the defaults and built 2026-12-10 (section 33), checked on the PC (section 34). Not uploaded yet (the owner said "not yet").** Next: **Prototype 1.14, "The Crystal" (the sixth mission begins): approved with the defaults, built and tested on the PC 2026-12-10 (sections 49 and 50). Not uploaded yet; 1.13 and 1.14 wait together for the owner's word.** **The road to the end (section 51): two more chapters of THE CRYSTAL, then Rome 44 BC and Berlin 1933 with two chapters each; the game ends with 1.20.** **Cameos (section 52): a real historical figure in every mission; the five old ones are built.** **Prototype 1.15 and 1.16 built and checked on the PC: THE CRYSTAL is finished (sections 53, 54). 1.17 and 1.18, THE IDES (Rome), built and checked: the mission is finished (sections 55, 56). 1.19 and 1.20, THE LEGACY (Berlin), built and checked: **the game is complete, from London 1888 to THE END** (sections 57, 58). 1.13 to 1.20 uploaded to GitHub on 2026-12-10.** Next: **Prototype 1.7, "Belém" (the end of Lisbon): approved with the defaults and built 2026-12-10 (section 35), checked on the PC (section 36). 1.6 and 1.7 uploaded together 2026-12-10 (build #45 passed, with the type check). The owner's phone check: "looks good". 1.6 and 1.7 are done.** Next: **Prototype 1.8, "Upstairs" (the fourth mission, chapter one): built and tested on the PC 2026-12-10 (sections 37 and 38). Waiting for the owner's go-ahead to upload.** Next: **Prototype 1.9, "Midnight" (UPSTAIRS, chapter two): built and tested on the PC 2026-12-10 (sections 39 and 40). 1.8 and 1.9 wait to be uploaded together, when the owner says so.** **Prototype 1.10, "The Glass Island" (the end of UPSTAIRS), built and tested on the PC 2026-12-10 (sections 41 and 42). 1.8, 1.9 and 1.10 wait to be uploaded together, when the owner says so.** **Prototype 1.11, "The Seventh Ripple" (the fifth mission, chapter one), built and tested on the PC 2026-12-10 (sections 43 and 44). Uploaded 2026-12-10 together with 1.8, 1.9 and 1.10 (build #48, passed). Next: the owner's phone check, and **Prototype 1.12, "Tomorrow Night", built and tested on the PC 2026-12-10 (sections 45 and 46), uploaded 2026-12-10 (build #51). Next: the owner's phone check, and **Prototype 1.13, "The Cellar" (the end of THE SEVENTH RIPPLE): approved with the defaults, built and tested on the PC 2026-12-10 (sections 47 and 48). Not uploaded yet (the owner said "not yet").** Next: **Prototype 1.14, "The Crystal" (the sixth mission begins): approved with the defaults, built and tested on the PC 2026-12-10 (sections 49 and 50). Not uploaded yet; 1.13 and 1.14 wait together for the owner's word.** **The road to the end (section 51): two more chapters of THE CRYSTAL, then Rome 44 BC and Berlin 1933 with two chapters each; the game ends with 1.20.** **Cameos (section 52): a real historical figure in every mission; the five old ones are built.** **Prototype 1.15 and 1.16 built and checked on the PC: THE CRYSTAL is finished (sections 53, 54). 1.17 and 1.18, THE IDES (Rome), built and checked: the mission is finished (sections 55, 56). 1.19 and 1.20, THE LEGACY (Berlin), built and checked: **the game is complete, from London 1888 to THE END** (sections 57, 58). 1.13 to 1.20 uploaded to GitHub on 2026-12-10.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -1319,7 +1319,7 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 ---
 ## 46. Prototype 1.12 results (built 2026-12-10)
 
-✅ **Built, tested on the PC, waiting for the owner's go-ahead to upload.**
+✅ **Built, tested on the PC, uploaded 2026-12-10 (build #51, passed).**
 
 | # | Task | Done | Checked |
 |---|---|---|---|
@@ -1333,6 +1333,308 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 **Not tested:** the stud and fake versions, the lie and walk-out endings, the fire escape back down; the phone; the type check (runs on GitHub at upload).
 **Noticed:** the test browser's own saved game had been reset to Chronos HQ when the browser pane was reopened; it was kept and put back as it was. The game on the owner's iPhone is not affected.
 ---
+## 47. Prototype 1.13 plan: "The Cellar" (THE SEVENTH RIPPLE, chapter three, the end of the fifth mission; drafted 2026-12-10, approved with the defaults the same day)
+
+**Goal:** finish the fifth mission. Same rules: made in code, light enough for the phone, made-up people, one focused check per task.
+
+**The story, in short:**
+- **Miss Hale's message.** Back in 2048, Hayes finds an envelope in the archive that has waited a hundred and twenty-three years for you, from Miss Hale: "He's going to switch it on again. New Year's Eve, at midnight, when your ring opens for the jump. Come down the cellar stairs, through the kitchen. R. H."
+- **What changes with chapter two:**
+  - if you **helped** Crane, he knows exactly what he needs and he's ready;
+  - if you **lied**, he's trying anyway, half-blind, and it's dangerous;
+  - if you **walked out**, he's waiting to see whether you come back.
+  - If he has your **stud** or your **coin**, his ring has something from the future to hold on to.
+- **New York, New Year's Eve 1925 (the same street).** Party noise from every window, paper streamers in the snow, and the club full. You go in through the kitchen and down the cellar stairs.
+- **The cellar under the stage (a new place).** Brick arches, barrels, a coal chute, and in the middle Crane's ring: a cracked, dark-metal ring as tall as a door, wired to the city's electricity, with Crane at the switch and Miss Hale beside him.
+- **Three things to find while the band plays overhead:** the wiring, Crane's notebook, and the crack in the ring.
+- **The last choice, at midnight:**
+  - **cut the power**: the ring never opens, and the seventh ripple ends here;
+  - **let it open**: Crane steps through towards 2048, and you'll meet him there;
+  - **give the switch to Miss Hale**: the decision is hers, as her grandfather would have wanted.
+- Then MISSION COMPLETE, Shaw's debrief, and a line on the timeline wall.
+
+**What 1.13 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **The envelope** | Hayes and Miss Hale's letter, and the ring set for New Year's Eve. | One talk. |
+| 2 | **New Year's Eve** | The street with streamers and party noise; the kitchen and the cellar stairs. | Picture. |
+| 3 | **The cellar** | The new place, with the ring as tall as a door, sparking. | Picture; speed. |
+| 4 | **Chapter three** | Crane and Miss Hale (lines change with chapter two), three finds, the midnight choice, the MISSION COMPLETE card, Shaw's debrief, the timeline line. | One path, the card. |
+| 5 | **1.13 test pass** | PC check, labels to 1.13, short evaluation; upload when you say so; your phone check. | |
+
+**Questions for you (defaults in bold):**
+1. **New Year's Eve 1925, in the cellar under the stage (default)**, or somewhere else?
+2. **The last choice: cut the power, let it open, or give the switch to Miss Hale (default)?**
+3. **This ends THE SEVENTH RIPPLE (default)**, or should it run longer?
+---
+## 48. Prototype 1.13 test pass (2026-12-10, on the PC)
+
+**What was built:**
+- **Miss Hale's letter.** Hayes has the envelope once you've answered Mr. Crane on the roof. Its lines change with what you told him. The ring then offers "New York, New Year's Eve 1925".
+- **New Year's Eve on the same street.** Paper streamers are strung across the street and lie in the snow, there's a "★ 1926 ★" banner over the club, every window is lit, the snow is gentle, and there's party noise. Otto, in a paper hat, sends you round the back. Mrs. Dunne is at the kitchen door, and the kitchen door now leads down to the cellar.
+- **The cellar under the stage (new place).** Brick arches, barrels, the coal chute and its heap, the crate with Crane's notebook, a chair, and the ring, as tall as a door and wound with copper. Its crack glows, and blue light flickers inside it. Cables run across the floor to a switchboard with a knife switch, and one cable goes up to the city's mains.
+- **Chapter three.**
+  - Miss Hale first. Her words change with what you told Crane (help, lie or walk) and with what you gave him (stud or coin: it's wired into the crack; the fake: nothing to hold on to).
+  - Three finds: the wiring, the notebook (Crane knows whose granddaughter she is), and the crack.
+  - At midnight, Crane and the choice: cut the power, let it open, or give the switch to Miss Hale. The ring goes dark whatever you choose. Crane is gone if he stepped through; Miss Hale is gone if she took the switch.
+- **The ending.** The MISSION COMPLETE card shows all your fifth-mission decisions. Shaw's debrief changes with the ending, there's a new line on the timeline wall, and a last objective.
+- **Fixes on the way:**
+  - The id "hale-letter" was already used in the first mission, so it is now "ripple-letter". Without this, anyone who had read Hale's letter in 1888 would have jumped straight to New Year's Eve.
+  - Ms. Vale's debrief with Shaw now steps aside for the new one.
+  - The crane-gift choice at Hayes steps aside for the letter.
+
+**Tested (one path, with a test save from just after chapter two: back door, coin, "help"):**
+- Hayes's letter (the "help" lines), then the ring's New Year's Eve question, then the New Year's Eve street (heading and arrival note).
+- Otto, Mrs. Dunne, the kitchen door, then the cellar (notice and objective).
+- Miss Hale (the "help" and coin lines), the three finds (objective counts to 3), and Crane ("give the switch to Miss Hale"). The MISSION COMPLETE card shows the right text and four decisions. Afterwards Miss Hale is gone, Crane is still there, and the ring is dark.
+- Up the stairs, home, Shaw's "hale" debrief, the last objective, and the timeline wall's new line.
+- **Speed:** 60 fps on the PC both in the cellar (19 meshes drawn) and on the New Year's Eve street (46).
+- The ground streamers were first too big and too bright. They are now smaller and duller (checked again).
+- No duplicate interactable ids.
+- The owner's local save was restored afterwards.
+
+**Not tested:** the other endings ("cut" and "open"), the other chapter-two combinations (lie or walk, stud or fake), the phone, and the strict type check (it runs on GitHub when we upload).
+
+---
+
+## 49. Prototype 1.14 plan: "The Crystal" (the sixth mission begins, chapter one; drafted 2026-12-10, approved with the defaults the same day)
+
+**Goal:** start the sixth mission with somewhere new and bright after the New York snow. Same rules: made in code, light enough for the phone, made-up people, one focused check per task.
+
+**The story, in short:**
+- **Back at Chronos: what came through.** Kade has studied the little crystal from Mr. Crane's watch. Where she gets it from depends on the last ending:
+  - **cut:** Hayes's archive kept it;
+  - **open:** Crane hands it over himself in room four, and you talk to him;
+  - **Miss Hale:** it's the watch she threw onto the pad.
+- **The crystal is the same stuff as the heart of the Chronos ring.** Nobody at Chronos ever asked where the ring's heart came from. Hayes's archive says: a mountain observatory in the Alps, summer 1905, where a made-up scientist, Dr. Ilse Brandt, grew crystals that "remembered light".
+- **The Alps, August 1905 (a new place).** A sunny high meadow with cowbells, a wooden village station, a little funicular railway, pine trees and snowy peaks all round. At the top stands the observatory with its white dome.
+- **Chapter one:**
+  - talk your way up the mountain (the station master, a cheese-maker, a young guide);
+  - three ways into the observatory: a delivery, a letter of introduction from Hayes, or the climbers' path;
+  - meet Dr. Brandt among her crystals. She is kind and curious, and a little too pleased to see someone "from later".
+  - On her wall hangs THE LEGACY's circle and line, drawn in chalk, as an idea she hasn't named yet.
+- **The END OF CHAPTER ONE card.**
+
+**What 1.14 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **The crystal** | Kade, Hayes and Shaw (with Crane in room four on one ending); the ring offers "The Alps, August 1905"; a summer outfit. | One talk. |
+| 2 | **The Alps** | The meadow, the station, the funicular, the peaks; a sunny sky. | Picture; speed. |
+| 3 | **The observatory** | Inside the dome: the telescope, the crystal benches, the chalk wall. | Picture; speed. |
+| 4 | **Chapter one** | The new people, the three ways in, Dr. Brandt, the chapter card. | One path, the card. |
+| 5 | **1.14 test pass** | PC check, labels to 1.14, short evaluation; upload when you say so; your phone check. | |
+
+**Questions for you (defaults in bold):**
+1. **The Alps, summer 1905 (default)**, or somewhere else for the sixth mission?
+2. **The mission is about where the Chronos ring's crystal came from (default)**, or something else?
+3. **Three chapters like the last two missions (default)**, or shorter or longer?
+
+---
+
+## 50. Prototype 1.14 test pass (2026-12-10, on the PC)
+
+**What was built:**
+- **The new mission, THE CRYSTAL.**
+  - Kade, upstairs, has the crystal from Mr. Crane's watch. How she got it depends on how New York ended. It's the same stuff as the heart of the Chronos ring.
+  - If you let the ring open, Mr. Crane is at Chronos by the windows with a cup of tea, and you can talk to him.
+  - Hayes has the bill of sale from 2031, a glass photograph of Dr. Brandt, and a letter of introduction for you.
+  - The ring offers "The Alps, August 1905".
+- **A summer outfit:** a tweed jacket and cap.
+- **A new clear, sunny daylight** for the mountains. Every earlier outdoor place is foggy, warm or night.
+- **Alpweg (new place).**
+  - A flowery meadow, the wooden funicular station with its sign, the platform and the red car.
+  - The track runs along the ground and straight up the Sonnhorn's green flank to the observatory.
+  - A cheese hut with wheels of cheese, four cows with bells, a fence, pine trees, a signpost for the climbers' path, and snowy peaks all round.
+- **The Sonnhorn Observatory (new place).** The dome from inside, the brass telescope on its pier, two benches of glowing crystals, and Dr. Brandt's desk and blackboard. The blackboard has her chalk sums and THE LEGACY's circle and line.
+- **Chapter one:**
+  - Herr Imboden the station master, Frau Zurbriggen the cheese-maker and Anni the guide.
+  - Three ways up: as the cheese delivery, with Hayes's letter, or by the climbers' path.
+  - Two things to look at: the crystals and the blackboard.
+  - Dr. Brandt, whose first lines depend on how you came in.
+  - The END OF CHAPTER ONE card.
+- **Earlier talks step aside:** Kade's "what to bring" talk, Hayes's New Year letter, and THE SEVENTH RIPPLE's last objective all give way to the new mission.
+
+**Tested (one path; test save just after New York's "let it open" ending):**
+- Mr. Crane at Chronos, Kade (the "open" lines), Hayes, and the ring to the Alps (heading and arrival note).
+- The three villagers, then "Show Herr Imboden Professor Hayes's letter", then the observatory.
+- The two looks, then Dr. Brandt (the "letter" lines). The END OF CHAPTER ONE card shows the right text and decision, then the final objective.
+- **Speed:** 60 fps on the PC on the meadow (27 meshes drawn) and in the observatory (17).
+- **Fixed during the test:**
+  - The mountain was first far too close and filled the whole sky. It's now a wide green flank, with the track lying on it.
+  - The flowers looked like flat tiles; they're now small dots.
+  - A cow stood in front of the arrival view.
+  - The observatory was too dim.
+  - The dome hid the room when the camera was outside it.
+  - An editing slip left the blackboard blank.
+  - One line said Hayes "won't be born for a hundred years" in 1905; it now says eighty.
+- No duplicate interactable ids.
+- The owner's local save was restored afterwards.
+
+**Not tested:** the other two ways up (cheese, path), the other New York endings at Kade (cut, Miss Hale), the phone, and the strict type check (it runs on GitHub when we upload).
+
+---
+
+## 51. The road to the end (decided by the owner, 2026-12-10)
+
+The game has a fixed end now. After THE CRYSTAL there are **two more missions, two chapters each**, and then the game is finished.
+
+| Prototype | Mission | Chapter | Where |
+|---|---|---|---|
+| 1.14 | 6. THE CRYSTAL | one (built) | Alpweg and the Sonnhorn Observatory, August 1905 |
+| 1.15 | 6. THE CRYSTAL | two | the Alps, 1905 (to be planned) |
+| 1.16 | 6. THE CRYSTAL | three, the mission's end | the Alps, 1905 (to be planned) |
+| 1.17 | 7. Rome | one | Rome, 44 BC |
+| 1.18 | 7. Rome | two, the mission's end | Rome, 44 BC |
+| 1.19 | 8. Berlin | one | Berlin, 1933 |
+| 1.20 | 8. Berlin | two, the mission's end, and **the end of the game** | Berlin, 1933 |
+
+**How we'll do it:**
+- Each prototype is one chapter, planned and approved first, as before, with the same rules: made in code, light enough for the phone, one focused check per task, and uploads only when the owner says so.
+- **Rome, 44 BC:** the oldest jump of all, far older than anything THE LEGACY or Chronos has touched. The story will be about the game's own made-up people at the edges of the famous days, never rewriting real history.
+- **Berlin, 1933:** handled with care. Made-up people, a side story, no real leaders on screen, and nothing that makes light of what that year began.
+- **The ending (1.20)** should bring the six earlier missions together: THE LEGACY, the crystal and the ring, and the choices the player made. The timeline wall then shows the final picture.
+- Mission titles and the exact story of chapters 1.15–1.20 are planned one at a time, when we get there.
+
+---
+
+## 52. Cameos: real people from history (owner's request, 2026-12-10; built into 1.14)
+
+Every mission gets one real historical figure, met in passing. Each asks one small question with **two answers**, and the answer leaves a small detail somewhere later in the game, at Chronos or in another place and time, for the player to spot and smile at. Nothing that changes the story, and nothing that rewrites what really happened to them. The code is in `src/cameos.ts`.
+
+| Mission | Who, where | The question | What it leaves behind |
+|---|---|---|---|
+| 1. London 1888 | Dr. Arthur Conan Doyle, in the street near where you arrive | What should his detective wear on his head: a deerstalker or a top hat? | That hat sits on Professor Hayes's globe at Chronos (look at it). |
+| 2. Paris 1889 | Gustave Eiffel, on the Champ de Mars | Keep the tower red, or paint it golden yellow? | A little tin Eiffel Tower in that colour on the bar of the Golden Hour, New York 1925 (look at it; Frankie explains). |
+| 3. Lisbon 1908 | Fernando Pessoa, near Dona Amélia's café | Sign his poems with his own name, or invent other poets? | On Hayes's reading table: one book (Mensagem), or four books by four poets who are all him. |
+| 4. Venice 1912 | Mariano Fortuny, in the square near where you arrive | His new silk lamp: ruby red or sea green? | That lamp glows at the end of the board table, upstairs at Chronos. |
+| 5. New York 1925 | Harry Houdini, in the street near where you arrive | Pick a card: the ace of hearts or the queen of spades? | That card is tucked into Dr. Brandt's blackboard in the Alps, 1905, twenty years earlier. |
+| 6. The Alps 1905 (1.15–1.16) | planned: a young patent clerk from Bern on holiday (Albert Einstein, 1905) | to be written with the chapter | |
+| 7. Rome 44 BC (1.17–1.18) | planned: Cicero | to be written with the chapter | |
+| 8. Berlin 1933 (1.19–1.20) | planned: a scientist or artist (for example Lise Meitner); no political leaders on screen | to be written with the chapter | |
+
+**Checked on the PC:** all five cameos talk, record their answer in the journal, and their detail appears in the right place with its look text; no duplicate ids; the hat on Hayes's globe looked right. The owner's save was restored. **Not checked:** how each cameo looks standing in its street (positions checked by numbers, not by eye), and the phone.
+
+**From now on (owner, 2026-12-10):** no more waiting for plan or test approvals. Chapters are planned in this file for the record and built straight away, with only a quick check. Uploads still only when the owner says.
+
+---
+
+## 53. Prototype 1.15, "The Night of the Shooting Stars" (THE CRYSTAL, chapter two; built and checked 2026-12-10)
+
+Built straight away, without a separate approval, as the owner now prefers.
+
+**The story:**
+- At the end of chapter one, Dr. Brandt asks you to come back after dark. When you go down the mountain, night falls on Alpweg: the Perseids, a sky full of stars and falling stars, a lantern on the platform, lit windows, and the observatory's dome glowing blue on the mountain.
+- **Ask around (3):** a gentleman from Berlin, in a grey coat and hat, came up on the last car with a heavy case and paid in gold (Herr Imboden). He has taken the bed in Frau Zurbriggen's hut and gone up the climbers' path with a lantern; the door isn't locked (Frau Zurbriggen). He went up in the dark without a rope, watching a little glowing watch (Anni).
+- **Frau Zurbriggen's hut (new place):** a low larch room with a copper cauldron over the hearth, shelves of cheese wheels, a table with a candle, and the bed she lets out. Three things to look at:
+  - his case, with THE LEGACY's mark by the lock and twelve empty velvet slots for crystals;
+  - a letter from the "Gesellschaft des Erbes, Berlin" (the Society of the Legacy): get crystal no. 14 by any means, don't harm or tell her, the rest may be destroyed;
+  - his coat, with a Berlin ticket, a card that says only VOSS, and the same glass photograph of Dr. Brandt that Hayes keeps.
+- **Herr Voss at the observatory:** he knows you're from Chronos, and says one side or the other always gets the crystal in the end: "Ask your Professor Hayes who he bought his from."
+- **The decision (Dr. Brandt):** tell her the truth about yourself and him, show her only his letter, or tell her to sell him number fourteen. Then the END OF CHAPTER TWO card. Chapter three (1.16) will follow from it.
+- **The Einstein cameo (section 52):** on the night meadow, a young patent clerk from Bern watching the stars asks whether to get his hair cut before going home. The answer decides the poster of him by the ring at Chronos (wild hair, or neatly combed).
+
+**Checked on the PC (one path: Hayes's letter, then "tell her the truth"):** night falls on leaving the observatory with its notice; the three talks, the hut and its three finds, Voss, the decision, the card and the final objective all work; Einstein's answer is recorded; no duplicate ids; 60 fps. One look at the night meadow; afterwards the stars were made a bit bigger and the night a bit lighter (not looked at again). The owner's save was restored.
+
+**Not checked:** the other two decisions, the poster at Chronos by eye, and the phone.
+
+---
+
+## 54. Prototype 1.16, "The Dawn" (THE CRYSTAL, chapter three and the mission's end; built and checked 2026-12-10)
+
+**The story:**
+- After chapter two, Dr. Brandt asks you to wait with her for the dawn. The night passes behind a fade (coffee, the last shooting stars). The observatory and the meadow now have a **dawn** look: a rose-and-gold sky, a warm haze, and the crystals blazing.
+- **The experiment:** the first sunlight goes through the slit onto crystal nine. Every crystal blazes (and number fourteen too, through her desk, unless she sold it). The stud in your cuff picks up the Chronos technician's voice from 2048. Dr. Brandt understands: her crystal is the heart of your door, across years.
+- **Dr. Brandt's last talk.** If she sold number fourteen, she says goodbye. Otherwise you decide who keeps it until 2031: **Anni** ("the mountain is lock enough", in a cheese box) or **Dr. Brandt herself**.
+- **Home to Chronos:** Hayes rereads the 2031 bill of sale, and it has always said:
+  - the estate of Anni, mountain guide, 1888–1981 (it came in a cheese box); or
+  - the Brandt family, with a 1905 note to "the Professor Hayes who sent the letter"; or
+  - a Zürich lawyer, and in the small print **THE LEGACY** (Gesellschaft des Erbes, Berlin).
+  
+  "Berlin. It always comes back to Berlin." Then the **THE CRYSTAL · MISSION COMPLETE** card, a new line on the timeline wall, and the final objective pointing to the two missions left.
+
+**Checked on the PC (one path: truth, then Anni):** dawn, the experiment, the choice, the jump home, Hayes, the mission card and its three decisions, the final objective; no duplicate ids; 60 fps at Chronos. The owner's save was restored.
+
+**Not checked:** the dawn sky by eye, the "sell" and "keep it herself" endings, the timeline wall text, and the phone.
+
+---
+
+## 55. Prototype 1.17, "The Day Before the Ides" (THE IDES, chapter one; built and checked 2026-12-10)
+
+The seventh mission, **THE IDES**. Like every mission, it keeps to made-up people at the edges of real events: Julius Caesar is never on screen, and nothing changes what happened on the Ides of March.
+
+**The story:**
+- **At Chronos:** when Dr. Brandt's dawn lit her crystals, the ring heard a third, much older crystal answer: Rome, 14 March 44 BC (Dr. Kade, upstairs). Hayes gives you his oldest coin, a Roman denarius from the Forum with THE LEGACY's circle and line where a head should be, and a warning to stay away from the theatre of Pompey. The ring offers "Rome, March 44 BC". THE CRYSTAL's last objective now points to Kade.
+- **Rome (new place):** a street by the Forum on a warm spring morning. Tall plastered houses in ochre, terracotta, cream and rose; shops at street level with brick counters (bread, fruit, wine jars) and striped awnings; a marble fountain; a white temple with six columns and a pediment at the south end; a brick arch at the north end. **New outfit:** an off-white tunic with a red cloak.
+- **Ask around (3):**
+  - Felix the baker: Lycus the Greek sold a stone yesterday for a fortune.
+  - Marcus, a boy at the fountain: a woman in a grey cloak appeared under the arch in a flash at dawn, and paid him to keep quiet with a coin bearing the mark.
+  - Drusilla at the wine shop: the foreign woman rents her upstairs room, and writes at night on a glowing piece of glass.
+- **Lycus, the seller of stones:** the glowing stones come from a cave beyond the Alps. The woman in grey bought one of his two and wrote down where they come from. **The decision:** buy his last stone with Hayes's coin (which turns out to be one of hers: a coin going round in a two-thousand-year circle), tell him to hide it, or ask him to whistle when she comes back at dusk. Then the END OF CHAPTER ONE card.
+- **The Cicero cameo (section 52):** on the temple steps, Cicero asks which line about history people should remember: "the teacher of life" or "the witness of the ages". The answer is cut into a steel plate under the Chronos mark, over the staff door: HISTORIA MAGISTRA VITAE or HISTORIA TESTIS TEMPORUM (look at it).
+
+**Checked on the PC (one path: the coin):** Kade, Hayes, the ring, arrival and outfit, the three talks, Cicero, Lycus, the card and the final objective; no duplicate ids; 60 fps in the street (34 meshes drawn); one look at the street. Fixed on the way: the journal stayed on THE CRYSTAL's last line, so it now hands over to THE IDES. The owner's save was restored.
+
+**Not checked:** the other two decisions at Lycus, the motto at Chronos by eye, and the phone.
+
+---
+
+## 56. Prototype 1.18, "The Woman in Grey" (THE IDES, chapter two; built and checked 2026-12-10)
+
+The end of the seventh mission. Caesar still never appears, and the Ides happen exactly as they always did.
+
+**The story:**
+- **Dusk:** wait at the fountain (with Lycus's two-note whistle if you asked for it) and the street turns to dusk: an orange and violet sky, oil lamps lit in the shops. Drusilla says the woman is back upstairs, and that the door at the top of the back stairs doesn't lock.
+- **The room over the wine shop (new room):** a bed, a chest, a table with an oil lamp, a glowing glass tablet, and Lycus's stone in a little brass cage. By the window: **Dr. Hedda Wolff**, historian, of the Gesellschaft des Erbes, Berlin (THE LEGACY, in its own words). She has heard the Chronos ring for years, she knows where the stones come from now (a cave beyond the Alps), and her words change with what you did with Lycus.
+- **The decision:** tell her what the stones did in 1905 (she leaves the stone and goes home without it), take the stone while she talks ("Berlin will be ready for you"), or let her go and read her glass: Berlin, 30 January 1933. Then the **THE IDES · MISSION COMPLETE** card, and a last look at her table.
+- **Home:** Hayes has her book on Roman coins (Berlin, 1932). She went home to Berlin, 30 January 1933, where the Gesellschaft began. One more jump. The timeline wall gets an entry for each of the three endings.
+
+**Checked on the PC (one path: the whistle, then read her glass):** dusk, Drusilla, the stairs, Dr. Wolff, the card, the table, the way home and Hayes, the final objective; no duplicate ids; 60 fps; one look at the street at dusk. The owner's save was restored.
+
+**Not checked:** the other two decisions with Dr. Wolff, the room by eye, and the phone.
+
+---
+
+## 57. Prototype 1.19, "Tonight the Door Opens" (THE LEGACY, chapter one; built and checked 2026-12-10)
+
+The eighth and last mission, **THE LEGACY**. Berlin, the evening of 30 January 1933. The game keeps to made-up people in a quiet street: no politicians, no flags or party symbols on screen. The day's events are only a glow of torches in the eastern sky and what people say about it.
+
+**The story:**
+- **At Chronos:** after Hayes's Rome debrief, the ring offers "Berlin, January 1933". THE IDES's last objective now points there.
+- **Berlin (new place):** a street in Charlottenburg on a freezing evening. Tall grey and cream houses with lit windows, old snow on the kerbs, gas lamps, a café with a long lit window and a red awning, a green newspaper kiosk, an advertising column, a black taxi with a yellow band. At the south end, behind iron railings and a shut gate, the dark stone house of the Gesellschaft des Erbes, with a brass plate and THE LEGACY's mark. **New outfit:** a long navy overcoat and a grey trilby.
+- **Ask around (3):**
+  - Otto at the kiosk: black cars all evening; the old Professor comes at nine.
+  - Liesl, a waitress outside the café: Dr. Hedda Wolff was there today. What she did depends on the Rome ending: she left a note ("They are going to open the old ring. I'm sorry. H.W."), she was furious, or she was waiting for you.
+  - Herr Krüger, a taxi driver: Professor Matthias Lenz founded the Gesellschaft in 1889 after the Paris exhibition, and tonight he said "tonight the door opens".
+- **Paul Adler, a junior archivist** by the gate: there's a ring in the cellar that hums, and tonight the Professor means to use it to make history go the Gesellschaft's way, every year. **The decision:** go in at nine as his guest, take his key to the archive door, or take his membership card and send him home. Then the END OF CHAPTER ONE card.
+- **The Lise Meitner cameo (section 52):** by the advertising column, sketching on the back of a Brahms concert ticket. Is the heart of an atom like a little solar system, or a wobbling drop of water? The ticket ends up framed at Chronos beside the Einstein poster. The drop is a nod to how she and her nephew explained fission in 1938.
+
+**Checked on the PC (one path: Rome's "persuade" ending, then the card):** ring, arrival, outfit, the three talks, the gate, Meitner, Adler, the card, Adler going home, the final objective; no duplicate ids; 60 fps (20 meshes drawn); looked at the street twice and lightened it (more ambient light, less fog, lighter stone on the house).
+
+**Not checked:** the guest and key decisions, Liesl's other two lines, the framed sketch at Chronos by eye, and the phone.
+
+**Next (1.20, the end of the game):** inside the house at nine. The cellar ring, Professor Lenz, and everything tied together (the 1889 Paris exhibition, the pocket watch from New York, Brandt's crystals, Hayes's coin, Hedda Wolff), with a final choice and the ending.
+
+---
+
+## 58. Prototype 1.20, "The Door" (THE LEGACY, chapter two: the end of the game; built and checked 2026-12-10)
+
+The last chapter. Everything that THE LEGACY did across the game comes back to one man and one ring.
+
+**The story:**
+- **Nine o'clock:** at the gate, Paul Adler's help decides how you get in: as his guest, or with his card, through the front door into the hall; or with his key, through the archive door straight down to the cellar.
+- **The hall (new room):** oak panelling, a long green table with glasses, a fire, bookcases. Over the fireplace, a photograph: **Paris, May 1889**, Céleste Vautrin beside her machine, and beside her the young Matthias Lenz in a grey suit with a gold ring: "the founding" (its last line changes with what you did with her crystal heart). The members toast "to the door"; one has come from the Heritage Club in New York. **Dr. Hedda Wolff** is there if Rome ended with "take" or "read", and talks to you.
+- **The cellar (new room):** brick vaults, crates, and the great ring: three metres of dark metal riveted from a dozen pieces (one stamped HERITAGE CLUB · N.Y.), humming, with a glowing stone at the top.
+- **Professor Matthias Lenz:** the gentleman with the gold ring in Whitechapel in 1888 and the man in grey in Paris in 1889. He saw Chronos for one second through Céleste's machine and spent 44 years building his own ring, using the Heritage Club, Herr Voss and Hedda Wolff. Tonight he means to look ahead and send back word, every year, to steer history: "history in the hands of historians". **The final decision:** smash the stone; take the whole ring home to Chronos ("Chronos inherits it: that is the legacy"); or let him look, and show him Berlin in 1945, so that he closes the ring himself and gives you the stone ("Tell them I looked"). Then the **THE LEGACY · MISSION COMPLETE** card.
+- **Home, and the end:** Hayes's last debrief changes with the ending. It closes with the timeline wall ("the big things all happened... the small things are what you changed") and a wink about Alexandria. Then **THE BUTTERFLY (D)EFFECT · THE END** card, which recalls your own choices from across the game (Ada, Céleste's heart, Mr. Crane, the Brandt crystal, Hedda Wolff). The last objective thanks the player and leaves the world open to explore. The timeline wall gets an entry for each ending.
+
+**Checked on the PC (one path: guest, Hedda "read", then "show"):** the gate, the hall (photograph, members, Hedda), the stairs, the cellar and ring, Lenz, the mission card, signalling home, Hayes, THE END card and the final objective; 60 fps; one look at the cellar. Fixed on the way: two new ids clashed with older rooms (renamed), and one quote in Lenz's lines would have been cut off. The owner's save was restored.
+
+**Not checked:** the key and card ways in, the break and keep endings (and the ring vanishing on keep), the hall by eye, and the phone. The strict type check runs on the GitHub upload.
+
+---
+
 ## 10. Change log
 
 - **2026-12-06:** Reviewed Prototype 0.1 by reading the code. Found 4 critical bugs (B1–B4), 9 shortcomings and 2 setup risks. Wrote the Prototype 0.2 plan. Nothing in the game code has changed yet.
@@ -2107,4 +2409,19 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 - **2026-12-10 (uploaded):** 1.8 to 1.11 uploaded in three commits (root, tools, src: 17 files); build #48 passed (type check included); the play link shows PROTOTYPE 1.11 and loads with no errors. Then paused at the owner's request.
 - **2026-12-10 (1.12 planned):** the owner said "continue": the 1.12 plan, "Tomorrow Night", THE SEVENTH RIPPLE chapter two (section 45). Waiting for approval.
 - **2026-12-10 (1.12 built):** chapter two of THE SEVENTH RIPPLE: the advice and the gift, the next night, Crane's rooftop, Miss Hale, the last choice (section 46). Tested on the PC.
-- **Files changed since the last upload:** `index.html`, `DEVELOPMENT_PLAN.md`, `tools/make-test-page.ps1`, `src/main.ts`, `src/people.ts`, `src/timeline.ts`, `src/newyork.ts`, `src/newyork-story.ts` (8 files).
+- **2026-12-10 (1.12 uploaded):** three commits (root, tools, src: 8 files) after the owner signed the browser pane back in to GitHub; build #51 passed (type check included); the play link shows PROTOTYPE 1.12 and loads with no errors.
+- **2026-12-10 (1.13 planned):** the owner said "move on": the 1.13 plan, "The Cellar", the end of THE SEVENTH RIPPLE (section 47). Waiting for approval.
+- **2026-12-10 (1.13 built):** the owner approved section 47 with the defaults. Built: Miss Hale's letter, New Year's Eve on the street, the cellar, chapter three and the end of THE SEVENTH RIPPLE (section 48). Tested on the PC; the owner's save restored. Waiting for the word to upload.
+- **2026-12-10 (1.13, not yet):** the owner said "not yet" to uploading 1.13. It stays local until they say so.
+- **2026-12-10 (1.14 planned):** the owner said "move on": the 1.14 plan, "The Crystal", the sixth mission begins (section 49). Waiting for approval.
+- **2026-12-10 (1.14 built):** the owner approved section 49 with the defaults. Built: the crystal at Chronos, Alpweg and the Sonnhorn Observatory, the summer outfit, the clear daylight, chapter one of THE CRYSTAL (section 50). Tested on the PC; the owner's save restored. 1.13 and 1.14 wait to be uploaded together.
+- **2026-12-10 (the road to the end):** the owner decided the game's length: after THE CRYSTAL is finished, two more missions with two chapters each, Rome 44 BC and Berlin 1933 (section 51).
+- **2026-12-10 (cameos):** the owner asked for a real historical cameo in every mission, each with a two-answer question that leaves a small detail elsewhere. Built the five for the old missions (section 52). The owner also said to stop waiting for plan and test approvals from now on.
+- **2026-12-10 (1.15 built):** THE CRYSTAL, chapter two: the night of the shooting stars, Frau Zurbriggen's hut, Herr Voss, Dr. Brandt's decision, and the Einstein cameo (section 53). Checked on the PC.
+- **2026-12-10 (1.16 built):** THE CRYSTAL, chapter three and the mission's end: the dawn, the experiment, who keeps crystal fourteen, and the bill of sale at Chronos (section 54). Checked on the PC.
+- **2026-12-10 (1.17 built):** THE IDES, chapter one: the echo from Rome, Hayes's coin, the street by the Forum, Lycus's stone and the Cicero cameo (section 55). Checked on the PC.
+- **2026-12-10 (1.18 built):** THE IDES, chapter two: dusk in Rome, the room over the wine shop, Dr. Hedda Wolff, the mission card, Hayes, and the timeline entries (section 56). Checked on the PC.
+- **2026-12-10 (1.19 built):** THE LEGACY, chapter one: Berlin, 30 January 1933, the Gesellschaft's house, Paul Adler and the Lise Meitner cameo (section 57). Checked on the PC.
+- **2026-12-10 (1.20 built):** THE LEGACY, chapter two, the end of the game: the hall, the cellar ring, Professor Lenz, the mission and THE END cards, Hayes's last debrief, the timeline entries (section 58). Checked on the PC.
+- **2026-12-10 (uploaded):** 1.13 to 1.20 uploaded to GitHub: all of `src/`, `index.html`, `DEVELOPMENT_PLAN.md` and `tools/make-test-page.ps1`. Before the upload, the strict type check on the test page found one slip in `src/berlin-story.ts` (the photograph's last line); it was fixed.
+- **Files changed since the last upload:** none.
