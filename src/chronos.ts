@@ -200,7 +200,8 @@ export function buildChronosHQ(scene: Scene, materials: Materials) {
     area: hq.area,
     setMeasures,                               // the timeline wall's five bars (values 0–100)
     setJumpPower,                              // the jump: spinner speed and the column of light (0–1)
-    staffDoor: staffDoor.use,                  // the door to the rest of HQ (staff only)
+    staffDoor: staffDoor.use,                  // the door to the rest of HQ (staff only); (1.8) the lift upstairs
+    fromLift: staffDoor.arrive, fromLiftFacing: staffDoor.facing, // (1.8) coming back down in the lift
     ringSpot: hq.at(-5, 0),                    // in the middle of the ring: where you jump from and arrive
     fromRing: hq.at(-3.0, 0), fromRingFacing: Math.PI / 2, // stepping off the ring, facing into the room
     deskSpot: hq.at(-2.1, -2.4),               // in front of the control desk

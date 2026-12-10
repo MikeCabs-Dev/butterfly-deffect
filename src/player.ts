@@ -7,7 +7,7 @@ import { clamp, turnTowards } from "./utils";
 import { buildFigure, makeContactShadow, blinkAt, type Rig } from "./figure";
 import { PLAYER_START_X, PLAYER_START_Z, PLAYER_START_FACING, PLAYER_RADIUS, WALK_SPEED, RUN_SPEED } from "./config";
 
-export type Outfit = "1888" | "chronos" | "1889" | "1908";
+export type Outfit = "1888" | "chronos" | "1889" | "1908" | "1912" | "1925";
 
 // The traveller is built like everyone else (figure.ts).
 // root = where the player is (moves and turns). visual = the visible body inside it, which bobs and leans.
@@ -38,6 +38,22 @@ export function createPlayer(scene: Scene, materials: Materials) {
     shirt: new Color3(0.92, 0.9, 0.86), hat: "bowler", hatColour: new Color3(0.36, 0.36, 0.36),
     scarf: materials.gold.diffuseColor, ...face
   });
+  // Venice, carnival 1912 (1.8): a long black cloak, a black top hat, a gold half-mask, and the gold scarf.
+  const venice = buildFigure(scene, {
+    name: "traveller", coat: new Color3(0.06, 0.06, 0.07), coatLength: "long", trousers: new Color3(0.1, 0.1, 0.11),
+    shirt: new Color3(0.92, 0.9, 0.86), hat: "top", hatColour: new Color3(0.05, 0.05, 0.06),
+    scarf: materials.gold.diffuseColor, mask: new Color3(0.86, 0.7, 0.32), ...face
+  });
+  venice.mesh.parent = visual;
+  // New York, winter 1925 (1.11): a long charcoal overcoat, a grey fedora, and the gold scarf.
+  const newYork = buildFigure(scene, {
+    name: "traveller", coat: new Color3(0.2, 0.2, 0.22), coatLength: "long", trousers: new Color3(0.14, 0.14, 0.16),
+    shirt: new Color3(0.92, 0.9, 0.86), hat: "fedora", hatColour: new Color3(0.32, 0.32, 0.34),
+    scarf: materials.gold.diffuseColor, ...face
+  });
+  newYork.mesh.parent = visual;
+  newYork.mesh.setEnabled(false);
+  venice.mesh.setEnabled(false);
   period.mesh.parent = visual;
   uniform.mesh.parent = visual;
   paris.mesh.parent = visual;
@@ -50,7 +66,7 @@ export function createPlayer(scene: Scene, materials: Materials) {
   root.position.set(PLAYER_START_X, 0, PLAYER_START_Z);
   root.rotation.y = PLAYER_START_FACING;
   // All the bodies move together, so changing clothes is just showing another one.
-  const rig: Rig = { pose(p) { period.rig.pose(p); uniform.rig.pose(p); paris.rig.pose(p); lisbon.rig.pose(p); } };
+  const rig: Rig = { pose(p) { period.rig.pose(p); uniform.rig.pose(p); paris.rig.pose(p); lisbon.rig.pose(p); venice.rig.pose(p); newYork.rig.pose(p); } };
   let outfit: Outfit = "1888";
   function setOutfit(which: Outfit) {
     outfit = which;
@@ -58,8 +74,10 @@ export function createPlayer(scene: Scene, materials: Materials) {
     uniform.mesh.setEnabled(which === "chronos");
     paris.mesh.setEnabled(which === "1889");
     lisbon.mesh.setEnabled(which === "1908");
+    venice.mesh.setEnabled(which === "1912");
+    newYork.mesh.setEnabled(which === "1925");
   }
-  return { root, visual, rig, parts: [period.mesh, uniform.mesh, paris.mesh, lisbon.mesh], setOutfit, outfit: () => outfit };
+  return { root, visual, rig, parts: [period.mesh, uniform.mesh, paris.mesh, lisbon.mesh, venice.mesh, newYork.mesh], setOutfit, outfit: () => outfit };
 }
 
 // The traveller's movement, made in code: legs stride and knees bend, arms swing, the hips rise with each step,

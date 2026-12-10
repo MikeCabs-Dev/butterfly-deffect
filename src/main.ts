@@ -43,6 +43,20 @@ import {
 } from "./paris-story";
 import { buildLisbon, buildPensao, type LisbonTime } from "./lisbon";
 import { buildBelem } from "./belem";
+import { buildUpstairs } from "./upstairs";
+import { buildVenice, buildBackRoom } from "./venice";
+import { buildIsland } from "./island";
+import { buildNewYork, buildClub } from "./newyork";
+import {
+  createRippleInteractables, RIPPLE_OBJECTIVES, RIPPLE_MISSION_TITLE, NEW_YORK_ARRIVED, RIPPLE_CHAPTER_END, RIPPLE_CHAPTER_END_TITLE,
+  rippleChapterComplete, rippleChapterEndText, rippleDecisions, newYorkArrivalNote
+} from "./newyork-story";
+import {
+  createBoardInteractables, BOARD_OBJECTIVES, BOARD_MISSION_TITLE, UPSTAIRS_ARRIVED, VENICE_ARRIVED, BOARD_CHAPTER_END, BOARD_CHAPTER_END_TITLE,
+  boardChapterComplete, boardChapterEndText, boardDecisions, veniceArrivalNote,
+  veniceNight, tomasInBackRoom, luciaAtBridge, BOARD_CHAPTER_TWO_END, BOARD_CHAPTER_TWO_END_TITLE, boardChapterTwoComplete, boardChapterTwoEndText, boardChapterTwoDecisions,
+  ISLAND_ARRIVED, isIslandFind, islandFindsCount, valeOnIsland, valeInOffice, BOARD_MISSION_END, BOARD_MISSION_END_TITLE, boardMissionComplete, boardMissionEndText, boardMissionDecisions
+} from "./board-story";
 import {
   createLisbonInteractables, LISBON_OBJECTIVES, LISBON_ARRIVED, LISBON_MISSION_TITLE, LISBON_CHAPTER_END, LISBON_CHAPTER_END_TITLE,
   lisbonChapterComplete, lisbonChapterEndText, lisbonDecisions, lisbonArrivalNote,
@@ -60,7 +74,8 @@ import {
   createLamplighter, createFlowerSeller, createGuard, createCafeOwner, createJournalist, createJules, createStrollerLady, createStrollerMan,
   createInspector, createLandladyRoux, createForeman, createCeleste, createKeeper,
   createPhotographer, createConductor, createAmelia, createWasherwoman, createNewsboy, createTraveller, createFernanda, createWatchman,
-  createFortKeeper, createAgent, createShaw1908, type Person
+  createFortKeeper, createAgent, createShaw1908, createVale, createPenrose, createKade,
+  createMaskSeller, createGondolier, createMusician, createReveller, createBauta, createTomas, createLucia, createOrso, createVale1912, createDoorman, createCook, createSinger, createClubBarman, createBandPlayer, createCrane, createSal, type Person
 } from "./people";
 import { createThirdPersonCamera } from "./camera";
 import { createControls } from "./controls";
@@ -101,8 +116,15 @@ const towerTop = buildTowerTop(scene, materials);       // (1.4) the top of the 
 const lisbon = buildLisbon(scene, materials);           // (1.5) Lisbon, October 1908: the Rua do Mirante
 const pensao = buildPensao(scene, materials);           // (1.6) inside the Pensão Estrela: the hall, and her room at the top
 const belem = buildBelem(scene, materials);             // (1.7) Belém, the 31st of October, at dusk: the quay and the way home
+const upstairs = buildUpstairs(scene, materials);       // (1.8) the Board floor, above the hall at Chronos
+const venice = buildVenice(scene, materials);           // (1.8) Venice, carnival, February 1912: a little square on a canal
+const backRoom = buildBackRoom(scene, materials);       // (1.9) the back room of the café, at midnight
+const island = buildIsland(scene, materials);           // (1.10) the Isola dei Vetri, before dawn
+const newYork = buildNewYork(scene, materials);         // (1.11) New York, a snowy night in December 1925
+const club = buildClub(scene, materials);               // (1.11) ...and the Golden Hour, the club on that street
 const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area, wharf.area, lantern.area, kitchen.area, topRoom.area, hq.area,
-  paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area, lisbon.area, pensao.hall.area, pensao.room.area, belem.area];
+  paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area, lisbon.area, pensao.hall.area, pensao.room.area, belem.area,
+  upstairs.area, venice.area, backRoom.area, island.area, newYork.area, club.area];
 const lisbonAreas = [lisbon.area, pensao.hall.area, pensao.room.area, belem.area];
 const parisAreas = [paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area];
 const player = createPlayer(scene, materials);
@@ -264,13 +286,65 @@ const claraBelem = createTraveller(scene, materials, belem.claraSpot.x, belem.cl
 const agent = createAgent(scene, materials, belem.agentSpot.x, belem.agentSpot.z, Math.PI / 2 + 0.6);
 const shawBelem = createShaw1908(scene, materials, belem.shawSpot.x, belem.shawSpot.z, Math.PI / 2 + 0.3);
 const belemComers = { clara: comer(claraBelem, belem.area), agent: comer(agent, belem.area), shaw: comer(shawBelem, belem.area) };
+// (1.8) Upstairs: Ms. Vale in her office, Mr. Penrose at the window, Dr. Kade at the head of the table.
+const vale = createVale(scene, materials, upstairs.valeSpot.x, upstairs.valeSpot.z, Math.PI);
+const penrose = createPenrose(scene, materials, upstairs.penroseSpot.x, upstairs.penroseSpot.z, 0.3);
+const kade = createKade(scene, materials, upstairs.kadeSpot.x, upstairs.kadeSpot.z, -Math.PI / 2);
+const boardPeople = [vale, penrose, kade];
+upstairs.area.nodes.push(penrose.root, kade.root);
+for (const p of [penrose, kade]) upstairs.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+const valeComer = comer(vale, upstairs.area); // (1.10) gone, on some endings
+// (1.8) Venice: the mask seller, the gondolier, the fiddler, two revellers, and three white masks (one from 2048).
+const maskSeller = createMaskSeller(scene, materials, venice.sellerSpot.x, venice.sellerSpot.z, Math.PI / 2);
+const gondolier = createGondolier(scene, materials, venice.gondolierSpot.x, venice.gondolierSpot.z, 0.4);
+const musician = createMusician(scene, materials, venice.musicianSpot.x, venice.musicianSpot.z, Math.PI + 0.4);
+const revellers = [
+  createReveller(scene, materials, venice.revellerSpots[0].x, venice.revellerSpots[0].z, 0.9, true),
+  createReveller(scene, materials, venice.revellerSpots[1].x, venice.revellerSpots[1].z, -2.2, false)
+];
+const bautaDancer = createBauta(scene, materials, venice.bautaDancerSpot.x, venice.bautaDancerSpot.z, -1.2, 0.93);
+const bautaCafe = createBauta(scene, materials, venice.bautaCafeSpot.x, venice.bautaCafeSpot.z, Math.PI);
+const bautaBridge = createBauta(scene, materials, venice.bautaBridgeSpot.x, venice.bautaBridgeSpot.z, Math.PI, 1.04); // looking at the water
+const venicePeople = [maskSeller, gondolier, musician, ...revellers, bautaDancer, bautaCafe];
+venice.area.nodes.push(gondolier.root);
+venice.area.obstacles.push({ x: gondolier.root.position.x, z: gondolier.root.position.z, r: 0.4 });
+// (1.9) At midnight the crowd goes home; Lucia waits by the bridge; Tomas is in the back room until you decide.
+const duskComers = [maskSeller, musician, ...revellers, bautaDancer, bautaCafe].map(p => comer(p, venice.area));
+const tomas = createTomas(scene, materials, backRoom.tomasSpot.x, backRoom.tomasSpot.z, -Math.PI / 2 - 0.3);
+const lucia = createLucia(scene, materials, venice.luciaSpot.x, venice.luciaSpot.z, 0.4);
+const tomasComer = comer(tomas, backRoom.area), luciaComer = comer(lucia, venice.area);
+let veniceShownNight = false; // like Lisbon's time of day, it only changes behind a fade
+// (1.10) On the island: Maestro Orso by his furnace, and Ms. Vale once you've looked round; Vale upstairs only while
+// she still has her office.
+const orso = createOrso(scene, materials, island.orsoSpot.x, island.orsoSpot.z, Math.PI - 0.3);
+island.area.nodes.push(orso.root);
+island.area.obstacles.push({ x: orso.root.position.x, z: orso.root.position.z, r: 0.4 });
+const vale1912 = createVale1912(scene, materials, island.valeSpot.x, island.valeSpot.z, Math.PI + 0.4);
+const vale1912Comer = comer(vale1912, island.area);
+// (1.11) New York: Sal by his newsstand, Otto at the club's steps, Mrs. Dunne in the alley; inside, Josie on the
+// stage with the band, Frankie behind the bar, and Mr. Crane at the back booth.
+const sal = createSal(scene, materials, newYork.newsboySpot.x, newYork.newsboySpot.z, 0.3);
+const doorman = createDoorman(scene, materials, newYork.doormanSpot.x, newYork.doormanSpot.z, Math.PI);
+const cook = createCook(scene, materials, newYork.cookSpot.x, newYork.cookSpot.z, Math.PI + 0.5);
+const singer = createSinger(scene, materials, club.singerSpot.x, club.singerSpot.z, Math.PI);
+const clubBarman = createClubBarman(scene, materials, club.barmanSpot.x, club.barmanSpot.z, Math.PI / 2);
+const band = club.bandSpots.map((p, i) => createBandPlayer(scene, materials, p.x, p.z, Math.PI + (i - 1) * 0.3, i));
+const crane = createCrane(scene, materials, club.boothSpot.x, club.boothSpot.z, -Math.PI / 2 - 0.6);
+for (const p of [singer, ...band]) p.root.position.y = club.stageY; // up on the stage
+const newYorkPeople = [sal, doorman, cook], clubPeople = [singer, clubBarman, ...band, crane];
+newYork.area.nodes.push(...newYorkPeople.map(p => p.root));
+club.area.nodes.push(...clubPeople.map(p => p.root));
+for (const p of newYorkPeople) newYork.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+for (const p of clubPeople) club.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
+const bautaBridgeComer = comer(bautaBridge, venice.area); // he goes over the bridge once you've found him
 const travellerComer = comer(traveller, lisbon.area); // at the railing (chapter one; and at night while you search her room)
 let lisbonShownTime: LisbonTime = "day"; // the time of day the street is showing (it changes behind a fade)
 let conductorAtStop = false;
 let tramRiding = false;
 let ridingWithWynn = false; // (1.6) the ride with her; (1.7) alone, down to Belém
 const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable, riverLandlady, lighterman, waterman, mudlark, watcher, riverHale, ada, adaStreet, observer, shaw, hayes, technician,
-  ...parisRegulars, flowerSeller, ...strollers, jules, grey, inspector, roux, julesDeck, foreman, celeste, keeper, celesteTop, greyTop, lucienTop, ...lisbonPeopleAll, fernanda, wynnRoom, fortKeeper, claraBelem, agent, shawBelem];
+  ...parisRegulars, flowerSeller, ...strollers, jules, grey, inspector, roux, julesDeck, foreman, celeste, keeper, celesteTop, greyTop, lucienTop, ...lisbonPeopleAll, fernanda, wynnRoom, fortKeeper, claraBelem, agent, shawBelem,
+  ...boardPeople, ...venicePeople, bautaBridge, tomas, lucia, orso, vale1912, ...newYorkPeople, ...clubPeople];
 // Each person belongs to a place and is only drawn while you're there. (Hale is handled by refreshStoryWorld.)
 street.area.nodes.push(resident.root, costermonger.root, sailor.root, nell.root, constable.root);
 office.area.nodes.push(clerk.root);
@@ -291,14 +365,15 @@ function applyArea(area: Area) {
   for (const a of allAreas) for (const node of a.nodes) node.setEnabled(a === area);
   currentArea = area;
   lisbonShownTime = lisbonTime({ choice: journal.choiceOf, has: journal.hasFinished }); // (1.6) changes only behind a fade
+  veniceShownNight = veniceNight({ choice: journal.choiceOf, has: journal.hasFinished }); // (1.9) likewise
   refreshStoryWorld();
   // the street murmur is muffled indoors; voices in the pub; water, ropes and a bell by the river
-  sound.setOutdoors(area.sun, area === redLion.area || area === lantern.area, area === wharf.area || area === belem.area);
+  sound.setOutdoors(area.sun, area === redLion.area || area === lantern.area, area === wharf.area || area === belem.area || area === venice.area || area === island.area);
   lights.ambient.intensity = area.ambient;
   lights.sun.setEnabled(area.sun);
   // The Chronos uniform at HQ, lighter spring clothes in Paris, the dark coat and top hat in 1888.
   const inParis = parisAreas.includes(area);
-  player.setOutfit(area === hq.area ? "chronos" : inParis ? "1889" : lisbonAreas.includes(area) ? "1908" : "1888");
+  player.setOutfit(area === hq.area || area === upstairs.area ? "chronos" : area === venice.area || area === backRoom.area || area === island.area ? "1912" : area === newYork.area || area === club.area ? "1925" : inParis ? "1889" : lisbonAreas.includes(area) ? "1908" : "1888");
   // Fog and cold sky outdoors (a warm haze in Paris, a thin blue one at night), warm light and no fog indoors
   // (cool white at HQ).
   setAtmosphere(area.sun, area.cold, area.warm, area.night, area.fog);
@@ -431,7 +506,53 @@ const jumpByRing = () => {
   if (where === "paris") void jumpToParis();
   else if (where === "whitechapel") void jumpTo1888();
   else if (where === "lisbon") void jumpToLisbon();
+  else if (where === "venice") void jumpToVenice();
+  else if (where === "newyork") void jumpToNewYork();
 };
+// (1.11) To New York: you arrive at the west end of the street, looking along it to the club's green light.
+const jumpToNewYork = () => jump(newYork.area, newYork.arrival.x, newYork.arrival.z, newYork.arrivalFacing,
+  "NEW YORK · DECEMBER 1925", newYorkArrivalNote({ choice: journal.choiceOf, has: journal.hasFinished }),
+  () => { if (!journal.hasFinished(NEW_YORK_ARRIVED)) journal.recordFinished(NEW_YORK_ARRIVED); });
+// (1.11) Into the Golden Hour by the front steps or the kitchen (the first time is marked), and back out.
+async function enterClub(front: boolean) {
+  await travel(club.area, front ? club.frontEntrance : club.kitchenEntrance, front ? club.frontFacing : club.kitchenFacing);
+  if (!journal.hasFinished("club-inside")) {
+    journal.recordFinished("club-inside");
+    showNotice("THE GOLDEN HOUR", "Smoke, a trumpet, a singer in gold, and every table full. And at the back, in a red booth, a grey-haired man sitting alone, watching the door.");
+  }
+}
+const afterClubWay = () => { const w = journal.choiceOf("club-way"); if (w === "password" || w === "bluff") void enterClub(true); };
+// (1.8) To Venice: you arrive in a corner of the square, looking across it to the bridge.
+const jumpToVenice = () => jump(venice.area, venice.arrival.x, venice.arrival.z, venice.arrivalFacing,
+  "VENICE · FEBRUARY 1912", veniceArrivalNote({ choice: journal.choiceOf, has: journal.hasFinished }),
+  () => { if (!journal.hasFinished(VENICE_ARRIVED)) journal.recordFinished(VENICE_ARRIVED); });
+// (1.8) The lift up to the Board floor (the first time is marked), and back down to the hall.
+async function goUpstairsToBoard() {
+  await travel(upstairs.area, upstairs.arrival, upstairs.arrivalFacing);
+  if (!journal.hasFinished(UPSTAIRS_ARRIVED)) {
+    journal.recordFinished(UPSTAIRS_ARRIVED);
+    showNotice("CHRONOS · THE BOARD FLOOR", "Quiet carpet, glass offices, and the whole of London below the windows. Nobody comes to meet you.");
+  }
+}
+const goDownFromBoard = () => travel(hq.area, hq.fromLift, hq.fromLiftFacing);
+// (1.9) The café's back room, by the side door, and back out; and midnight falling after chapter one.
+const enterBackRoom = () => travel(backRoom.area, backRoom.entrance, backRoom.entranceFacing);
+const leaveBackRoom = () => travel(venice.area, venice.fromSideDoor, venice.fromSideDoorFacing);
+// (1.10) Across the lagoon with the gondolier, and back to the square (the first crossing is marked).
+async function crossToIsland() {
+  await travel(island.area, island.arrival, island.arrivalFacing);
+  const first = !journal.hasFinished(ISLAND_ARRIVED);
+  if (first) journal.recordFinished(ISLAND_ARRIVED);
+  showNotice("ISOLA DEI VETRI · BEFORE DAWN", first
+    ? "An hour across water as still as milk, past islands you can't see. Then a stone landing, a bell tower leaning in the mist, and the orange glow of a furnace in an open shed."
+    : "The glass island, the furnace, and the lagoon going pale.");
+}
+const crossBack = () => travel(venice.area, new Vector3(venice.gondolierSpot.x + 1.2, 0, venice.gondolierSpot.z + 1.2), 0.6);
+let veniceTimeToPass = false;
+async function passVeniceTime() {
+  await travel(venice.area, player.root.position.clone(), player.root.rotation.y);
+  showNotice("MIDNIGHT", "The fiddler packs up. The crowd thins and goes home in twos and threes, laughing. Mist comes up off the canal, and the café puts up its shutters. Its side door, just east of the front, is ajar.");
+}
 // To Lisbon (1.5): you arrive at the top of the street, looking down it to the river.
 // (1.7) If you went home after chapter two, coming back it's the 31st.
 const jumpToLisbon = () => { markThe31st(); return jumpToLisbonNow(); };
@@ -651,6 +772,16 @@ function refreshStoryWorld() {
   place(belemComers.agent, agentAtBelem(view));
   place(belemComers.shaw, shawAtBelem(view));
   place(lisbonComers.wynnRoom, wynnInRoom(view));
+  // (1.8) Venice: the white mask at the bridge goes once you've found him.
+  place(bautaBridgeComer, !journal.hasFinished("bauta-bridge"));
+  // (1.9) Midnight: the square empties, Lucia by the bridge, Tomas in the back room.
+  venice.setNight(veniceShownNight);
+  for (const c of duskComers) place(c, !veniceShownNight);
+  place(luciaComer, veniceShownNight && luciaAtBridge(view));
+  place(tomasComer, veniceShownNight && tomasInBackRoom(view));
+  // (1.10) Ms. Vale: on the island once you've looked round; in her office upstairs unless she's gone.
+  place(vale1912Comer, valeOnIsland(view));
+  place(valeComer, valeInOffice(view));
   // The five bars on the timeline wall at HQ follow your decisions.
   hq.setMeasures(timelineOf({ choice: journal.choiceOf, has: journal.hasFinished }).measures.map(m => m.value));
 }
@@ -718,11 +849,40 @@ function checkChapterEnd() {
     const view = { choice: journal.choiceOf, has: journal.hasFinished };
     showChapterCard(LISBON_MISSION_END_TITLE, lisbonMissionEndText(view), lisbonMissionDecisions(view), undefined, LISBON_MISSION_TITLE);
   }
+  // (1.8) The fourth mission, chapter one: once you've found the man from 2048 in Venice.
+  if (boardChapterComplete(journal.hasFinished) && !journal.hasFinished(BOARD_CHAPTER_END)) {
+    journal.recordFinished(BOARD_CHAPTER_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(BOARD_CHAPTER_END_TITLE, boardChapterEndText(view), boardDecisions(view), undefined, BOARD_MISSION_TITLE);
+  }
+  // (1.9) Chapter two: once you've decided about Tomas.
+  if (boardChapterTwoComplete(journal.hasFinished) && !journal.hasFinished(BOARD_CHAPTER_TWO_END)) {
+    journal.recordFinished(BOARD_CHAPTER_TWO_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(BOARD_CHAPTER_TWO_END_TITLE, boardChapterTwoEndText(view), boardChapterTwoDecisions(view), undefined, BOARD_MISSION_TITLE);
+  }
+  // (1.11) The end of the fifth mission's first chapter: you sit down opposite Mr. Crane.
+  if (rippleChapterComplete(journal.hasFinished) && !journal.hasFinished(RIPPLE_CHAPTER_END)) {
+    journal.recordFinished(RIPPLE_CHAPTER_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(RIPPLE_CHAPTER_END_TITLE, rippleChapterEndText(view), rippleDecisions(view), undefined, RIPPLE_MISSION_TITLE);
+  }
+  // (1.10) The end of the fourth mission: what became of the small ring.
+  if (boardMissionComplete(journal.hasFinished) && !journal.hasFinished(BOARD_MISSION_END)) {
+    journal.recordFinished(BOARD_MISSION_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(BOARD_MISSION_END_TITLE, boardMissionEndText(view), boardMissionDecisions(view), undefined, BOARD_MISSION_TITLE);
+  }
 }
 function closeChapterCard() {
   chapterCardOpen = false;
   hideChapterCard();
   if (lisbonTimeToPass) { lisbonTimeToPass = false; void passLisbonTime(); } // (1.6) the night falls, or the morning comes
+  if (veniceTimeToPass) { veniceTimeToPass = false; void passVeniceTime(); } // (1.9) midnight in Venice
 }
 onChapterCardClose(closeChapterCard);
 // The timeline wall at HQ: the same card, in the Chronos look, with what the records say now and the five measures.
@@ -753,7 +913,7 @@ function newGame() {
 }
 
 // ---- Story, journal and controls ----
-const journal = createJournal(MISSION_TITLE, [...OBJECTIVES, ...PARIS_OBJECTIVES, ...LISBON_OBJECTIVES], saved, saveGame); // missions one, two, three
+const journal = createJournal(MISSION_TITLE, [...OBJECTIVES, ...PARIS_OBJECTIVES, ...LISBON_OBJECTIVES, ...BOARD_OBJECTIVES, ...RIPPLE_OBJECTIVES], saved, saveGame); // missions one to five
 const interactables = [...createWhitechapelInteractables({
   resident: resident.root,
   clerk: clerk.root,
@@ -922,6 +1082,63 @@ const interactables = [...createWhitechapelInteractables({
   agent: agent.root,
   shawBelem: shawBelem.root,
   shipBell: belem.bellSpot
+}), ...createBoardInteractables({
+  shaw: shaw.root,
+  liftUp: hq.staffDoor,
+  goUp: () => void goUpstairsToBoard(),
+  liftDown: upstairs.liftDoor,
+  goDown: goDownFromBoard,
+  vale: vale.root,
+  penrose: penrose.root,
+  kade: kade.root,
+  sealLog: upstairs.sealLog,
+  records: upstairs.recordsSpot,
+  maskSpot: upstairs.maskSpot,
+  tableSpot: upstairs.tableSpot,
+  veniceArrival: venice.arrival,
+  jumpHome,
+  seller: maskSeller.root,
+  gondolier: gondolier.root,
+  musician: musician.root,
+  bautaDancer: bautaDancer.root,
+  bautaCafe: bautaCafe.root,
+  bautaBridge: bautaBridge.root,
+  sideDoor: venice.sideDoor,
+  enterBackRoom,
+  backRoomExit: backRoom.exitDoor,
+  leaveBackRoom,
+  tomas: tomas.root,
+  lucia: lucia.root,
+  backTable: backRoom.tableSpot,
+  crossToIsland: () => void crossToIsland(),
+  boatSpot: island.boatSpot,
+  crossBack,
+  orso: orso.root,
+  drawing: island.drawingSpot,
+  shell: island.shellSpot,
+  goldMask: island.maskSpot,
+  vale1912: vale1912.root,
+  valeOffice: upstairs.valeSpot
+}), ...createRippleInteractables({
+  kade: kade.root,
+  hayes: hayes.root,
+  newYorkArrival: newYork.arrival,
+  jumpHome,
+  newsboy: sal.root,
+  doorman: doorman.root,
+  cook: cook.root,
+  clubDoor: newYork.clubDoor,
+  kitchenDoor: newYork.kitchenDoor,
+  enterFront: () => void enterClub(true),
+  enterKitchen: () => void enterClub(false),
+  frontExit: club.frontExit,
+  kitchenExit: club.kitchenExit,
+  leaveFront: () => void travel(newYork.area, newYork.outsideClub, newYork.outsideClubFacing),
+  leaveKitchen: () => void travel(newYork.area, newYork.outsideKitchen, newYork.outsideKitchenFacing),
+  afterClubWay,
+  singer: singer.root,
+  barman: clubBarman.root,
+  crane: crane.root
 })];
 // Things already read in an earlier visit are marked done (dimmed markers, "repeat" lines, no second clue).
 for (const item of interactables) item.done = journal.hasFinished(item.id);
@@ -946,6 +1163,8 @@ const interactions = createInteractions(scene, player.root, interactables, {
     }
     journal.recordFinished(item.id, clues);
     // (1.6) Searching her room: when you've found the third thing, she comes back.
+    if (item.id === "bauta-bridge") veniceTimeToPass = true; // (1.9) after the chapter card, midnight
+    if (isIslandFind(item.id) && islandFindsCount(journal.hasFinished) === 3) showNotice("ISOLA DEI VETRI", "A boat bumps against the landing. Quick light steps on the stones, and someone in a long grey coat walks past you to the furnace without a glance.");
     if (item.id === "belem-time") showNotice("BELÉM", "Footsteps along the quay from the tram: quick, and too neat for the quay.");
     if (isSearch(item.id) && searchedCount(journal.hasFinished) === 3) showNotice("THE ROOM AT THE TOP", "Footsteps on the back stairs. The door opens behind you.");
     checkChapterEnd();
@@ -1027,6 +1246,7 @@ engine.runRenderLoop(() => {
   animatePlayer(speed, dt, time);
   sound.footsteps(speed, dt);
   if (currentArea === wharf.area) wharf.update(time); // ripples and light on the water
+  if (currentArea === newYork.area) newYork.updateSnow(dt); // (1.11) the snow falling
   // Ada steps out on deck only while she's talking to you, once her door opens (the third page). Without Nell's
   // word she stays inside ("not yet" conversations don't count as talking to her).
   ada.root.setEnabled(currentArea === wharf.area && interactions.activeId() === "ada" && interactions.activePage() >= 2);

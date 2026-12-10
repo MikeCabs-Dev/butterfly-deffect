@@ -55,12 +55,32 @@ const PARIS_REPORT: Record<string, Entry> = {
   spare: { record: "Your Paris report calls her \"an engineer of the exhibition, name unknown\".", nudge: { "CHRONOS INFLUENCE": -2, "PUBLIC FREEDOM": 1 } }
 };
 
+// (1.11) The third mission, THE OTHER TRAVELLER: what you did about Clara, and what happened at Belém.
+const CLARA: Record<string, Entry> = {
+  promise: { record: "No Chronos report from 1908 mentions a Mrs. Wynn. You kept your promise.", nudge: { "CHRONOS INFLUENCE": -2, "PUBLIC FREEDOM": 1 } },
+  refuse: { record: "Dr. Shaw's file on Mrs. C. Wynn, of London, runs to forty pages. Most of them are about you.", nudge: { "CHRONOS INFLUENCE": 3 } },
+  take: { record: "Chronos logs an offer, made in Lisbon in 1908, to bring a traveller from 2071 home on a 2048 stud. The offer is marked: declined.", nudge: { "CHRONOS INFLUENCE": 1 } }
+};
+const BELEM: Record<string, Entry> = {
+  help: { record: "A letter of 1909, filed in the Chronos archive, is never written. Professor Hayes has one less thing to look for.", nudge: { "TECHNOLOGY": 2, "PUBLIC FREEDOM": 2 } },
+  ring: { record: "Chronos holds a cracked ring from 2071, somewhere Dr. Shaw can't see. Mrs. C. Wynn writes a letter about the river in 1909.", nudge: { "TECHNOLOGY": 4, "CHRONOS INFLUENCE": 4, "GLOBAL CONFLICT": 1 } },
+  trick: { record: "A Chronos field agent, Mr. Kell, is listed as missing on a jump the Board never signed. A way opens at Belém again in 1909.", nudge: { "CHRONOS INFLUENCE": -3, "POLITICAL STABILITY": -1 } }
+};
+// (1.10) The fourth mission, UPSTAIRS: what became of Ms. Vale's small ring.
+const SMALL_RING: Record<string, Entry> = {
+  furnace: { record: "A glassworks on the Isola dei Vetri records a furnace fire in February 1912 \"that burned blue for an hour\". Ms. Vale resigns from the Board of Chronos, for reasons of health.", nudge: { "TECHNOLOGY": -3, "CHRONOS INFLUENCE": -4 } },
+  shaw: { record: "Chronos holds a second ring, the size of a dinner plate, under Dr. Shaw's seal. The Board meets without Ms. Vale for the first time in eleven years.", nudge: { "CHRONOS INFLUENCE": 3, "POLITICAL STABILITY": 2, "TECHNOLOGY": 2 } },
+  kade: { record: "Dr. Kade publishes, internally, a paper on \"unlogged ripples\". It has seven footnotes and no author. Ms. Vale still signs every jump.", nudge: { "TECHNOLOGY": 5, "CHRONOS INFLUENCE": 4, "PUBLIC FREEDOM": -3 } }
+};
+
 export function timelineOf(s: StoryView): Timeline {
   const finished = s.has("book-fate");
   const paris = s.has("heart-fate");
   const entries = [
     ...(finished ? [PIKE[s.choice("clerk") ?? ""], ADA[s.choice("ada") ?? ""], SEEN[s.choice("seen") ?? ""], BOOK[s.choice("book-fate") ?? ""], REPORT[s.choice("debrief") ?? ""]] : []),
-    ...(paris ? [GASTON[s.choice("guard") ?? ""], CELESTE[s.choice("celeste") ?? ""], HEART[s.choice("heart-fate") ?? ""], PARIS_REPORT[s.choice("paris-debrief") ?? ""]] : [])
+    ...(paris ? [GASTON[s.choice("guard") ?? ""], CELESTE[s.choice("celeste") ?? ""], HEART[s.choice("heart-fate") ?? ""], PARIS_REPORT[s.choice("paris-debrief") ?? ""]] : []),
+    ...(s.has("belem-choice") ? [CLARA[s.choice("wynn-choice") ?? ""], BELEM[s.choice("belem-choice") ?? ""]] : []), // (1.11)
+    ...(s.has("ring-fate") ? [SMALL_RING[s.choice("ring-fate") ?? ""]] : []) // (1.10)
   ].filter((e): e is Entry => e !== undefined);
   const measures = MEASURES.map(name => {
     const change = entries.reduce((sum, e) => sum + (e.nudge[name] ?? 0), 0);

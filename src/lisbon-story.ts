@@ -112,8 +112,8 @@ export const LISBON_OBJECTIVES: Objective[] = [
   {
     // The end of what's built so far.
     mission: LISBON_MISSION_TITLE,
-    text: "THE OTHER TRAVELLER is over. The next mission is still to come. Read the timeline wall, or go back and see Lisbon again.",
-    isComplete: () => false
+    text: "THE OTHER TRAVELLER is over. Read the timeline wall, or go back and see Lisbon again.",
+    isComplete: (p) => p.finished.has("hayes-confession") // (1.8) then the fourth mission begins
   }
 ];
 
@@ -1075,7 +1075,7 @@ export function createLisbonInteractables(places: LisbonPlaces): Interactable[] 
       range: 2.3,
       markerHeight: 2.6,
       turnToFace: places.shaw,
-      available: (s) => s.has("belem-choice"),
+      available: (s) => s.has("belem-choice") && !s.has("hayes-confession"), // (1.8) then the fourth briefing
       pages: (s) => [
         s.choice("wynn-choice") === "refuse"
           ? "Shaw is back behind her desk, still in the blue travelling coat, sand on its hem. \"We were both there,\" she says. \"So we'll skip the part where you tell me what happened.\""
@@ -1103,7 +1103,7 @@ export function createLisbonInteractables(places: LisbonPlaces): Interactable[] 
       range: 2.2,
       markerHeight: 2.6,
       turnToFace: places.hayes,
-      available: (s) => s.has("lisbon-debrief") && !(s.has("postcard") && !s.has("hayes-postcard")),
+      available: (s) => s.has("lisbon-debrief") && !(s.has("postcard") && !s.has("hayes-postcard")) && !s.has("ripple-summons"), // (1.11) then the photograph
       pages: (s) => [
         "Hayes is sitting very still at his reading table with his hands folded, as if he's been waiting a long time." + (s.has("hayes-postcard") ? " Your postcard of the river is still propped against his lamp." : ""),
         "\"It was me,\" he says. \"The search. I told it where to look: Sequeira's archive, the box for October 1908.\" He takes his glasses off. \"I've known about her for eleven years.\"",

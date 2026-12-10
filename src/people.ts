@@ -212,6 +212,59 @@ export const createAgent = (scene: Scene, m: Materials, x: number, z: number, fa
 export const createShaw1908 = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
   createPerson(scene, { name: "shaw 1908", coat: new Color3(0.12, 0.15, 0.26), coatLength: "dress", woman: true, shawl: new Color3(0.4, 0.4, 0.42), hairStyle: "bun", hair: new Color3(0.36, 0.34, 0.33), eyes: new Color3(0.38, 0.45, 0.5), skin: FAIR_SKIN, size: 0.97 }, x, z, facing);
 
+// (1.8) The Board, upstairs at Chronos, 2048 (all made up). Ms. Vale, Operations: a slim dark suit, silver hair cut
+// short, very upright. Mr. Penrose, Finance: old and heavy, a cream waistcoat under a grey jacket. Dr. Kade, Research:
+// a white lab coat over black, her hair in a bun, quick.
+export const createVale = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "vale", coat: new Color3(0.12, 0.13, 0.17), coatLength: "dress", woman: true, shirt: new Color3(0.86, 0.88, 0.9), buttons: new Color3(0.55, 0.8, 1), hair: new Color3(0.78, 0.78, 0.8), eyes: new Color3(0.32, 0.4, 0.46), skin: FAIR_SKIN, size: 0.99 }, x, z, facing);
+export const createPenrose = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "penrose", coat: new Color3(0.34, 0.35, 0.37), coatLength: "short", trousers: new Color3(0.22, 0.22, 0.24), shirt: new Color3(0.86, 0.8, 0.66), hairStyle: "bald", hair: new Color3(0.7, 0.68, 0.64), moustache: true, old: true, skin: FAIR_SKIN, size: 0.97, build: 1.2 }, x, z, facing);
+export const createKade = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "kade", coat: new Color3(0.9, 0.91, 0.92), coatLength: "long", trousers: new Color3(0.08, 0.08, 0.09), shirt: new Color3(0.1, 0.1, 0.11), woman: true, hairStyle: "bun", hair: new Color3(0.1, 0.08, 0.07), eyes: new Color3(0.28, 0.2, 0.12), skin: OLIVE_SKIN, size: 0.96 }, x, z, facing);
+// (1.8) Venice, carnival, February 1912: a mask seller in a red shawl, a gondolier in his striped jersey and straw
+// hat, a fiddler in a harlequin half-mask, two revellers in coloured half-masks, and three figures in the white bauta,
+// the full white mask under a black tricorne and cloak (one of them is from 2048).
+export const createMaskSeller = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "mask seller", coat: new Color3(0.2, 0.15, 0.14), coatLength: "dress", woman: true, shawl: new Color3(0.62, 0.12, 0.12), hairStyle: "bun", hair: new Color3(0.2, 0.15, 0.12), skin: OLIVE_SKIN, old: true, size: 0.92 }, x, z, facing);
+export const createGondolier = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "gondolier", coat: new Color3(0.86, 0.86, 0.84), sleeves: new Color3(0.12, 0.16, 0.32), coatLength: "short", trousers: new Color3(0.08, 0.08, 0.1), scarf: new Color3(0.62, 0.14, 0.12), hat: "boater", hatColour: new Color3(0.84, 0.74, 0.5), moustache: true, skin: OLIVE_SKIN, size: 1.02 }, x, z, facing);
+export const createMusician = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "musician", coat: new Color3(0.5, 0.12, 0.14), coatLength: "short", trousers: new Color3(0.14, 0.12, 0.1), hat: "bowler", hatColour: new Color3(0.12, 0.1, 0.09), mask: new Color3(0.2, 0.36, 0.62), skin: OLIVE_SKIN, size: 0.98 }, x, z, facing);
+export const createReveller = (scene: Scene, m: Materials, x: number, z: number, facing: number, woman: boolean) =>
+  createPerson(scene, woman
+    ? { name: "reveller", coat: new Color3(0.34, 0.12, 0.36), coatLength: "dress", woman: true, shawl: new Color3(0.8, 0.66, 0.36), hairStyle: "bun", hair: new Color3(0.32, 0.2, 0.12), mask: new Color3(0.86, 0.72, 0.36), skin: FAIR_SKIN, size: 0.95 }
+    : { name: "reveller", coat: new Color3(0.1, 0.22, 0.2), coatLength: "long", trousers: new Color3(0.1, 0.1, 0.1), hat: "top", hatColour: new Color3(0.06, 0.06, 0.07), mask: new Color3(0.72, 0.16, 0.14), skin: FAIR_SKIN, size: 1.02 }, x, z, facing);
+export const createBauta = (scene: Scene, m: Materials, x: number, z: number, facing: number, size = 1) =>
+  createPerson(scene, { name: "bauta", coat: new Color3(0.05, 0.05, 0.06), coatLength: "dress", shawl: new Color3(0.04, 0.04, 0.05), hat: "top", hatColour: new Color3(0.04, 0.04, 0.05), mask: new Color3(0.92, 0.9, 0.86), maskFull: true, skin: FAIR_SKIN, size }, x, z, facing);
+// (1.9) Tomas Rye, the Chronos agent from the bridge, with his mask off: the black cloak, dark hair, tired, about thirty.
+// Lucia, the glassmaker's daughter: a dark blue dress, a grey shawl over her head against the mist, sixteen or so.
+export const createTomas = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "tomas", coat: new Color3(0.05, 0.05, 0.06), coatLength: "long", trousers: new Color3(0.1, 0.1, 0.11), shirt: new Color3(0.9, 0.88, 0.84), hair: new Color3(0.12, 0.09, 0.07), eyes: new Color3(0.32, 0.36, 0.3), skin: FAIR_SKIN, size: 1.04 }, x, z, facing);
+export const createLucia = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "lucia", coat: new Color3(0.12, 0.16, 0.3), coatLength: "dress", woman: true, shawl: new Color3(0.42, 0.42, 0.44), hairStyle: "bun", hair: new Color3(0.14, 0.1, 0.07), skin: OLIVE_SKIN, size: 0.9 }, x, z, facing);
+// (1.10) On the Isola dei Vetri: Maestro Orso, the old glassmaker, in a scorched leather apron, bald, white-bearded;
+// and Ms. Vale in 1912 travelling clothes, unmasked: a long dove-grey coat, her silver hair pinned up.
+export const createOrso = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "orso", coat: new Color3(0.36, 0.24, 0.15), coatLength: "short", sleeves: new Color3(0.82, 0.78, 0.7), trousers: new Color3(0.2, 0.18, 0.16), hairStyle: "bald", hair: new Color3(0.9, 0.88, 0.84), beard: true, moustache: true, old: true, skin: OLIVE_SKIN, size: 0.94, build: 1.1 }, x, z, facing);
+export const createVale1912 = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "vale 1912", coat: new Color3(0.5, 0.5, 0.52), coatLength: "dress", woman: true, shawl: new Color3(0.2, 0.2, 0.24), hairStyle: "bun", hair: new Color3(0.8, 0.8, 0.82), eyes: new Color3(0.32, 0.4, 0.46), skin: FAIR_SKIN, size: 0.99 }, x, z, facing);
+// (1.11) New York, December 1925: the newsboy Sal, the doorman Otto, the cook Mrs. Dunne in the alley, the singer
+// Josie, the barman Frankie, the three in the band, and Mr. Crane, the man with the tie pin, at the back booth.
+const BROWN_SKIN = new Color3(0.45, 0.31, 0.22);
+export const createSal = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "sal", coat: new Color3(0.3, 0.26, 0.2), coatLength: "short", trousers: new Color3(0.22, 0.2, 0.18), scarf: new Color3(0.5, 0.14, 0.12), hat: "cap", hatColour: new Color3(0.26, 0.24, 0.2), hair: new Color3(0.5, 0.3, 0.14), skin: RUDDY_SKIN, size: 0.8 }, x, z, facing);
+export const createDoorman = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "doorman", coat: new Color3(0.12, 0.12, 0.14), coatLength: "long", trousers: new Color3(0.08, 0.08, 0.1), buttons: new Color3(0.78, 0.6, 0.26), hat: "cap", hatColour: new Color3(0.1, 0.1, 0.12), moustache: true, skin: RUDDY_SKIN, size: 1.12, build: 1.25 }, x, z, facing);
+export const createCook = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "cook", coat: new Color3(0.86, 0.84, 0.8), coatLength: "dress", woman: true, apron: new Color3(0.94, 0.93, 0.9), shawl: new Color3(0.3, 0.24, 0.2), hairStyle: "bun", hair: new Color3(0.56, 0.2, 0.1), old: true, skin: FAIR_SKIN, size: 0.94, build: 1.1 }, x, z, facing);
+export const createSinger = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "singer", coat: new Color3(0.82, 0.64, 0.3), coatLength: "dress", woman: true, hairStyle: "short", hair: new Color3(0.06, 0.05, 0.05), skin: BROWN_SKIN, size: 0.96 }, x, z, facing);
+export const createClubBarman = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "club barman", coat: new Color3(0.14, 0.12, 0.12), sleeves: new Color3(0.9, 0.88, 0.84), coatLength: "short", trousers: new Color3(0.1, 0.1, 0.1), apron: new Color3(0.9, 0.88, 0.84), hair: new Color3(0.1, 0.08, 0.07), moustache: true, skin: OLIVE_SKIN, size: 1.0 }, x, z, facing);
+export const createBandPlayer = (scene: Scene, m: Materials, x: number, z: number, facing: number, which: number) =>
+  createPerson(scene, { name: "band " + which, coat: [new Color3(0.1, 0.1, 0.12), new Color3(0.36, 0.3, 0.24), new Color3(0.14, 0.18, 0.28)][which % 3], coatLength: "short", trousers: new Color3(0.08, 0.08, 0.1), hair: new Color3(0.06, 0.05, 0.05), skin: [BROWN_SKIN, OLIVE_SKIN, BROWN_SKIN][which % 3], size: 0.98 + (which % 2) * 0.05 }, x, z, facing);
+export const createCrane = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "crane", coat: new Color3(0.2, 0.22, 0.26), coatLength: "short", trousers: new Color3(0.2, 0.22, 0.26), shirt: new Color3(0.94, 0.92, 0.88), buttons: new Color3(0.78, 0.6, 0.26), hairStyle: "short", hair: new Color3(0.7, 0.68, 0.64), eyes: new Color3(0.4, 0.42, 0.46), old: true, skin: FAIR_SKIN, size: 1.02 }, x, z, facing);
 // Someone walking slowly back and forth between two points (e.g. a constable on his rounds).
 // They stop and turn to you when you're close, and walk on when you leave.
 // obstacle = their collision circle, kept in step with them.

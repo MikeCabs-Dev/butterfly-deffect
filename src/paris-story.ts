@@ -374,7 +374,11 @@ export function createParisInteractables(places: ParisPlaces): Interactable[] {
       available: (s) => s.has("paris-briefing"),
       pages: (s) => [
         {
-          question: s.has("lisbon-briefing")
+          question: s.has("hayes-photo")
+            ? "The technician already has the coordinates up. \"New York, December 1925. It's snowing.\" She looks at your coat. \"Wardrobe's left you a hat.\""
+            : s.has("venice-choice")
+            ? "The technician looks at the coordinates you give her, and doesn't ask where they came from. \"Venice, February 1912. Carnival.\" She glances at your wrist. \"Wardrobe's left you a mask.\""
+            : s.has("lisbon-briefing")
             ? "The technician looks up from the jump desk. \"Where to? Dr. Shaw has Lisbon down for you, but the old coordinates are all still in.\""
             : s.has(PARIS_ARRIVED)
             ?"The technician looks up from the jump desk. \"Where to? Paris again, or Whitechapel?\""
@@ -396,6 +400,18 @@ export function createParisInteractables(places: ParisPlaces): Interactable[] {
               label: "Lisbon, October 1908.",
               id: "lisbon",
               replies: ["\"Lisbon. A hill above the river, an afternoon in October.\" The ring begins to sing, and the cold comes up through your boots. \"Mind the trams. They don't stop for anyone.\""],
+              decision: ""
+            }] : []),
+            ...(s.has("venice-choice") ? [{
+              label: "Venice, February 1912.",
+              id: "venice",
+              replies: ["\"Venice. A little square on a canal, the carnival, dusk.\" The ring begins to sing, and the cold comes up through your boots. \"Mind the water. It's everywhere.\""],
+              decision: ""
+            }] : []),
+            ...(s.has("hayes-photo") ? [{ // (1.11)
+              label: "New York, December 1925.",
+              id: "newyork",
+              replies: ["\"New York. A side street, a snowy night.\" The ring begins to sing, and the cold comes up through your boots, colder than ever. \"Mind the ice.\""],
               decision: ""
             }] : []),
             {

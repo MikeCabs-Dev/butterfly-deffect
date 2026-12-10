@@ -10,7 +10,7 @@
 // does the bending (cheap, also on phones).
 import { Scene, Mesh, MeshBuilder, Vector3, Color3, Quaternion, StandardMaterial, VertexBuffer, VertexData, Skeleton, Bone, Matrix, DynamicTexture, Ray } from "@babylonjs/core";
 
-export type HatKind = "top" | "bowler" | "cap" | "helmet" | "boater" | "kepi" | false;
+export type HatKind = "top" | "bowler" | "cap" | "helmet" | "boater" | "kepi" | "fedora" | false;
 export type FigureLook = {
   name: string;
   coat: Color3;                 // coat, jacket, waistcoat or bodice
@@ -34,6 +34,8 @@ export type FigureLook = {
   buttons?: Color3;
   tray?: Color3;                // carries a tray in front (matches for sale)
   old?: boolean;                // age lines on the face
+  mask?: Color3;                // (1.8) a carnival half-mask over the eyes (Venice, 1912)
+  maskFull?: boolean;           // ...or a full white face mask (the bauta), in that colour
 };
 
 // A pose for one moment. walk = where the legs are in their stride (an angle that keeps growing as you walk);
@@ -750,12 +752,28 @@ export function buildFigure(scene: Scene, look: FigureLook) {
     const straw = (p: Vector3) => hc.scale(0.9 + 0.08 * Math.sin(angle(p) * 90) + 0.05 * Math.sin(p.y * 900));
     hatShape(straw, [[0.094, 0.072], [0.165, 0.073], [0.167, 0.079], [0.102, 0.08], [0.101, 0.145], [0.097, 0.152], [0, 0.153]]);
     hatShape(new Color3(0.08, 0.08, 0.12), [[0.1035, 0.082], [0.1035, 0.112], [0.102, 0.113]]); // ribbon
+  } else if (look.hat === "fedora") {
+    // (1.11) A fedora (New York, 1925): a soft brim turned up a little at the sides, a pinched crown, a dark band.
+    hatShape(hc, [[0.094, 0.07], [0.168, 0.071], [0.17, 0.078], [0.104, 0.08], [0.104, 0.135], [0.09, 0.155], [0.045, 0.146], [0, 0.15]], 0.014);
+    hatShape(darker(hc, 0.45), [[0.1055, 0.082], [0.1055, 0.104], [0.104, 0.105]]); // band
   } else if (look.hat === "kepi") {
     // A French guard's kepi: a stiff round cap, a little narrower at the top, a flat top, a band and a black peak.
     hatShape(hc, [[0.096, 0.068], [0.1, 0.07], [0.098, 0.12], [0.091, 0.185], [0.087, 0.19], [0, 0.191]]);
     hatShape(darker(hc, 0.5), [[0.1005, 0.07], [0.1, 0.098], [0.0985, 0.099]]); // band
     ball("head", new Color3(0.05, 0.05, 0.05), 0, H + 0.068, 0.092, 0.17, 1, 0.07, 0.5, 14, 0.25); // peak
     ball("head", new Color3(0.7, 0.55, 0.25), 0, H + 0.115, 0.1 * FIT, 0.022, 1, 1, 0.3, 8); // badge
+  }
+  // (1.8) Carnival masks: a half-mask across the eyes, with dark eye holes and a thin gold edge; or a full face mask
+  // (the bauta: white, with a jutting chin), which hides the face completely.
+  if (look.mask) {
+    if (look.maskFull) {
+      ball("head", look.mask, 0, H - 0.005, 0.045, 0.21, 0.92, 1.12, 0.72, 14);
+      ball("head", look.mask, 0, H - 0.075, 0.1, 0.07, 1.3, 0.7, 0.9, 10); // the chin, jutting out
+    } else {
+      ball("head", look.mask, 0, EYE_Y + 0.004, 0.058, 0.205, 1.06, 0.36, 0.56, 14);
+      ball("head", new Color3(0.78, 0.6, 0.24), 0, EYE_Y + 0.036, 0.064, 0.2, 1.04, 0.05, 0.54, 12); // gold edge
+    }
+    for (const sx of [-1, 1]) ball("head", new Color3(0.02, 0.02, 0.02), sx * EYE_X, EYE_Y, 0.112, 0.034, 1.3, 0.75, 0.3, 8);
   }
 
   // ---- Join everything into one mesh, and build the skeleton ----
