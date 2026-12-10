@@ -11,11 +11,15 @@
 //   - late afternoon in October: warm gold light, a clear sky (scene.ts, warm).
 // The street slopes, so heightAt() says how high the ground is anywhere (people, markers and the player follow it).
 import {
-  Scene, Vector3, Mesh, MeshBuilder, StandardMaterial, Color3, TransformNode, DynamicTexture, Texture, VertexBuffer
+  Scene, Vector3, Mesh, MeshBuilder, StandardMaterial, Color3, TransformNode, DynamicTexture, Texture, VertexBuffer, PointLight
 } from "@babylonjs/core";
 import type { Materials } from "./scene";
 import type { Area, Obstacle, Rect } from "./areas";
-import { mergeByMaterial } from "./world";
+import { mergeByMaterial, makeHaloMaterial } from "./world";
+import { buildRoom } from "./rooms";
+
+// (1.6) The time of day in Lisbon: the October afternoon, the night, or the early morning.
+export type LisbonTime = "day" | "night" | "morning";
 
 const O = { x: 900, z: 900 };
 const FRONT = 4.2;      // the house fronts, both sides
@@ -121,6 +125,7 @@ export function buildLisbon(scene: Scene, materials: Materials) {
   const fronts = [blueTiles, ochre, pink, greenTiles, white, yellow, blueTiles, pink];
   const stoneTrim = plain("stone trim", new Color3(0.86, 0.83, 0.76));
   const windowDark = plain("window", new Color3(0.12, 0.13, 0.15), new Color3(0.05, 0.05, 0.06));
+  const windowLit = plain("window lit at night", new Color3(0.12, 0.13, 0.15), new Color3(0.05, 0.05, 0.06)); // (1.6) one in three
   const shutterGreen = plain("green shutter", new Color3(0.16, 0.36, 0.28));
   const ironBlack = plain("balcony iron", new Color3(0.08, 0.08, 0.09));
   const doorWood = plain("door wood", new Color3(0.32, 0.2, 0.13));
@@ -171,7 +176,7 @@ export function buildLisbon(scene: Scene, materials: Materials) {
           box("door frame", fx, groundAt(z) + 2.4, z, 0.1, 0.2, 1.4, stoneTrim);
           continue;
         }
-        box("window", fx, y, z, 0.05, 1.7, 0.9, windowDark);
+        box("window", fx, y, z, 0.05, 1.7, 0.9, (k + f * 2 + (dz > 0 ? 1 : 0)) % 3 === 0 ? windowLit : windowDark);
         box("window frame", fx, y + 0.95, z, 0.1, 0.16, 1.15, stoneTrim);
         box("window sill", fx, y - 0.9, z, 0.18, 0.1, 1.15, stoneTrim);
         if ((k + f) % 3 !== 0) for (const side of [-1, 1]) box("shutter", fx - s * 0.02, y, z + side * 0.72, 0.05, 1.7, 0.45, shutterGreen, 0, side * s * 0.5);
@@ -192,7 +197,7 @@ export function buildLisbon(scene: Scene, materials: Materials) {
   });
   // The end of the street above you, where you arrive: a last house across the top.
   box("top house", 0, groundAt(NORTH) + 6, NORTH + 9, 2 * FRONT + 2, 14, 4, white);
-  for (const x of [-2, 0, 2]) box("window", x, groundAt(NORTH) + 4.5, NORTH + 6.98, 0.9, 1.7, 0.05, windowDark);
+  for (const x of [-2, 0, 2]) box("window", x, groundAt(NORTH) + 4.5, NORTH + 6.98, 0.9, 1.7, 0.05, x === 0 ? windowLit : windowDark);
 
   // ---- The café (left, uphill of the middle): a striped awning, two tables and chairs ----
   const cafeZ = 6.5;
@@ -246,7 +251,55 @@ export function buildLisbon(scene: Scene, materials: Materials) {
     tramBox("tram pole", 0, 3.8, 1.2, 0.06, 0.06, 4.2, ironBlack)
   ];
   tramMeshes[tramMeshes.length - 1].rotation.x = 0.55;
-  solid(0, tramZ, 2.4, 7.0);
+  // (1.6) The open platform at the back (uphill end), with its brass rail: where you ride.
+  tramBox("tram platform", 0, 0.36, 3.75, 1.9, 0.08, 0.9, doorWood);
+  tramBox("platform rail", 0, 1.1, 4.17, 1.9, 0.05, 0.05, ironBlack);
+  for (const x of [-0.93, 0.93]) tramBox("platform post", x, 0.73, 4.17, 0.05, 0.75, 0.05, ironBlack);
+  // The tram can move along its rails (the morning ride): its block moves with it.
+  const tramBlock: Rect = { minX: O.x - 1.2, maxX: O.x + 1.2, minZ: 0, maxZ: 0 };
+  blocks.push(tramBlock);
+  const setTramZ = (z: number) => {
+    tramParts.position.set(O.x, groundAt(z), O.z + z);
+    tramBlock.minZ = O.z + z - 3.5; tramBlock.maxZ = O.z + z + 4.2;
+  };
+  setTramZ(tramZ);
+  // A point on the tram (x across, y up, z along it from its middle), in the world, wherever the tram is.
+  const tramPoint = (x: number, y: number, z: number) =>
+    Vector3.TransformCoordinates(new Vector3(x, y, z), tramParts.computeWorldMatrix(true));
+
+  // ---- (1.6) The tram stop (a post with its plate, on the right), the pensão's yard gate (left, below the café),
+  // and Dona Amélia's postcard rack by the café wall ----
+  const stopZ = 8.6;
+  box("tram stop post", FRONT - 0.65, groundAt(stopZ) + 1.3, stopZ, 0.08, 2.6, 0.08, ironBlack);
+  const gateZ = -9.65;
+  box("yard gate", -(FRONT - 0.03), groundAt(gateZ) + 1.15, gateZ, 0.08, 2.3, 1.1, shutterGreen);
+  box("yard gate arch", -(FRONT - 0.05), groundAt(gateZ) + 2.4, gateZ, 0.12, 0.22, 1.4, stoneTrim);
+  const rackZ = 3.4;
+  box("postcard rack", -(FRONT - 0.25), groundAt(rackZ) + 0.75, rackZ, 0.4, 1.5, 0.5, doorWood);
+  for (let i = 0; i < 6; i++) box("postcard", -(FRONT - 0.47), groundAt(rackZ) + 0.55 + (i % 3) * 0.32, rackZ - 0.11 + (i > 2 ? 0.22 : 0), 0.02, 0.2, 0.15, materials.paper);
+  obstacles.push({ x: O.x - (FRONT - 0.25), z: O.z + rackZ, r: 0.35 });
+
+  // ---- (1.6) Lanterns on the house walls: dark by day, lit at night (with a glow and a little light each) ----
+  const lights: PointLight[] = [];
+  const nightOnly: Mesh[] = [];
+  const halo = makeHaloMaterial(scene);
+  for (const [s, z] of [[-1, 17], [1, 9.5], [-1, 1], [1, -6], [-1, -11.5]] as [number, number][]) {
+    const x = s * (FRONT - 0.35), y = groundAt(z) + 3.4;
+    box("lantern bracket", s * (FRONT - 0.17), y + 0.25, z, 0.35, 0.04, 0.04, ironBlack);
+    box("lantern", x, y, z, 0.26, 0.38, 0.26, lampGlass);
+    const glow = MeshBuilder.CreatePlane("lantern glow", { size: 1.6 }, scene);
+    glow.position.set(O.x + x, y, O.z + z); glow.billboardMode = Mesh.BILLBOARDMODE_ALL;
+    glow.material = halo; glow.isPickable = false; nightOnly.push(glow);
+    if (z === 17 || z === -6 || z === -11.5 || z === 1) {
+      const l = new PointLight("lisbon lantern", new Vector3(O.x + x * 0.8, y - 0.2, O.z + z), scene);
+      l.diffuse = new Color3(1, 0.72, 0.42); l.specular = new Color3(0.25, 0.18, 0.1);
+      l.intensity = 0; l.range = 9;
+      lights.push(l);
+    }
+  }
+  const terraceGlow = MeshBuilder.CreatePlane("lantern glow", { size: 1.8 }, scene);
+  terraceGlow.position.set(O.x - 5.2, BASE + 3.55, O.z + SOUTH + 0.3); terraceGlow.billboardMode = Mesh.BILLBOARDMODE_ALL;
+  terraceGlow.material = halo; terraceGlow.isPickable = false; nightOnly.push(terraceGlow);
   // The overhead wire the tram runs on.
   box("tram wire", 0, groundAt(midZ) + 5.6, midZ, 0.03, 0.03, len, ironBlack, tilt);
   // ---- Washing lines across the street, between balconies ----
@@ -274,25 +327,57 @@ export function buildLisbon(scene: Scene, materials: Materials) {
   box("river", 0, -18, SOUTH - 430, 1600, 0.5, 600, river);
   box("far bank", 0, -14, SOUTH - 740, 1600, 6, 40, farBank);
   for (let i = 0; i < 9; i++) box("far hill", -600 + i * 150, -16 + rnd() * 4, SOUTH - 770, 160, 14 + rnd() * 12, 30, farBank);
+  // (1.6) At night: a scatter of lit windows in the roofs below, a few lights on the far bank, and stars.
+  const nightLight = plain("lights below", new Color3(0, 0, 0), new Color3(1, 0.76, 0.42));
+  nightLight.disableLighting = true; nightLight.fogEnabled = false;
+  const nightBits: Mesh[] = [], nightStars: Mesh[] = [];
+  const nightBox = (x: number, y: number, z: number, s: number) => {
+    const m = MeshBuilder.CreateBox("light below", { size: s }, scene);
+    m.position.set(O.x + x, y, O.z + z); m.material = nightLight; nightBits.push(m);
+  };
+  for (let i = 0; i < 90; i++) {
+    const z = SOUTH - 8 - rnd() * 118, top = -0.6 - (SOUTH - z) * 0.12;
+    nightBox((rnd() - 0.5) * 150, top - 1.5 - rnd() * 3, z, 0.5 + rnd() * 0.4);
+  }
+  for (let i = 0; i < 40; i++) nightBox(-700 + rnd() * 1400, -10 + rnd() * 3, SOUTH - 722, 2.5);
+  const starMaterial = plain("star", new Color3(0, 0, 0), new Color3(0.9, 0.92, 1));
+  starMaterial.disableLighting = true; starMaterial.fogEnabled = false;
+  for (let i = 0; i < 240; i++) {
+    const a = rnd() * Math.PI * 2, up = 0.16 + 0.8 * Math.sqrt(rnd()), r = 1000, flat = Math.cos(Math.asin(up)) * r;
+    const st = MeshBuilder.CreateBox("star", { size: 2.4 + rnd() * 2.6 }, scene);
+    st.position.set(O.x + Math.sin(a) * flat, -20 + up * r, O.z - 60 + Math.cos(a) * flat);
+    st.material = starMaterial; nightStars.push(st);
+  }
+  for (const group of [nightBits, nightStars]) {
+    const merged = Mesh.MergeMeshes(group, true, true)!; // (each group has one material)
+    merged.isPickable = false; merged.freezeWorldMatrix(); nightOnly.push(merged);
+  }
 
   // ---- The sky: gold low in the west where the sun is going down, pale blue overhead ----
   const SKY_R = 1100;
   const sky = MeshBuilder.CreateSphere("lisbon sky", { diameter: SKY_R * 2, segments: 20, sideOrientation: Mesh.BACKSIDE }, scene);
-  {
+  // (1.6) Three skies: the October afternoon (gold in the west), the night (deep blue, a faint glow of the town
+  // low over the river) and the early morning (pale, with pink and gold in the east).
+  const SKIES: Record<LisbonTime, { low: Color3; mid: Color3; top: Color3; glow: Color3; dir: [number, number]; strength: number }> = {
+    day: { low: new Color3(0.98, 0.84, 0.62), mid: new Color3(0.62, 0.74, 0.88), top: new Color3(0.34, 0.52, 0.8), glow: new Color3(1, 0.78, 0.5), dir: [-0.8, -0.3], strength: 0.8 },
+    night: { low: new Color3(0.13, 0.14, 0.24), mid: new Color3(0.06, 0.08, 0.19), top: new Color3(0.02, 0.03, 0.08), glow: new Color3(0.3, 0.24, 0.26), dir: [0, -1], strength: 0.7 },
+    morning: { low: new Color3(1, 0.84, 0.74), mid: new Color3(0.74, 0.82, 0.9), top: new Color3(0.46, 0.62, 0.86), glow: new Color3(1, 0.74, 0.58), dir: [0.85, -0.2], strength: 0.9 }
+  };
+  const paintSky = (time: LisbonTime) => {
+    const { low, mid, top, glow, dir, strength } = SKIES[time];
     const pos = sky.getVerticesData(VertexBuffer.PositionKind)!;
     const colours = new Float32Array((pos.length / 3) * 4);
-    const low = new Color3(0.98, 0.84, 0.62), mid = new Color3(0.62, 0.74, 0.88), top = new Color3(0.34, 0.52, 0.8);
-    const glow = new Color3(1, 0.78, 0.5);
     for (let i = 0, j = 0; i < pos.length; i += 3, j += 4) {
       const t = Math.max(0, pos[i + 1] / SKY_R);
       let c = t < 0.12 ? Color3.Lerp(low, mid, t / 0.12) : Color3.Lerp(mid, top, Math.min(1, (t - 0.12) / 0.6));
       const flat = Math.hypot(pos[i], pos[i + 2]) || 1;
-      const west = Math.max(0, (-0.8 * pos[i] - 0.3 * pos[i + 2]) / flat);
-      c = Color3.Lerp(c, glow, Math.pow(west, 3) * Math.pow(1 - Math.min(1, t * 2.2), 2) * 0.8);
+      const toward = Math.max(0, (dir[0] * pos[i] + dir[1] * pos[i + 2]) / flat);
+      c = Color3.Lerp(c, glow, Math.pow(toward, 3) * Math.pow(1 - Math.min(1, t * 2.2), 2) * strength);
       colours[j] = c.r; colours[j + 1] = c.g; colours[j + 2] = c.b; colours[j + 3] = 1;
     }
     sky.setVerticesData(VertexBuffer.ColorKind, colours);
-  }
+  };
+  paintSky("day");
   const skyMaterial = new StandardMaterial("lisbon sky", scene);
   skyMaterial.diffuseColor = new Color3(0, 0, 0); skyMaterial.specularColor = new Color3(0, 0, 0);
   skyMaterial.emissiveColor = new Color3(1, 1, 1); skyMaterial.disableLighting = true; skyMaterial.fogEnabled = false;
@@ -339,8 +424,9 @@ export function buildLisbon(scene: Scene, materials: Materials) {
   sign(3, FRONT - 0.06, groundAt(NORTH - 2) + 3.4, NORTH - 2, 1.6, 0.3, Math.PI / 2);
 
   const merged = mergeByMaterial(meshes, "lisbon");
-  const nodes: TransformNode[] = [...merged, sky, tramParts];
+  const nodes: TransformNode[] = [...merged, sky, tramParts, ...nightOnly];
   for (const node of nodes) node.setEnabled(false);
+  for (const m of nightOnly) m.isVisible = false;
 
   const area: Area = {
     name: "lisbon street",
@@ -355,11 +441,45 @@ export function buildLisbon(scene: Scene, materials: Materials) {
     warm: true,
     fog: 0.0009,
     viewDistance: 1300,
-    lights: [],
+    lights,
     nodes
+  };
+
+  // (1.6) Afternoon, night or early morning (chosen by the story, see lisbon-story.ts). At night the lanterns, the
+  // windows and the town below are lit and the stars come out; the morning is pale and a little hazy.
+  const dayRiver = river.diffuseColor.clone(), dayStudio = shopWindow.emissiveColor.clone();
+  let time: LisbonTime = "day";
+  const setTime = (t: LisbonTime) => {
+    if (t === time) return;
+    time = t;
+    const night = t === "night";
+    paintSky(t);
+    for (const m of nightOnly) m.isVisible = night;
+    windowLit.emissiveColor = night ? new Color3(0.95, 0.66, 0.32) : new Color3(0.05, 0.05, 0.06);
+    for (const l of lights) l.intensity = night ? 1.3 : 0;
+    river.diffuseColor = night ? new Color3(0.1, 0.12, 0.2) : t === "morning" ? new Color3(0.68, 0.72, 0.8) : dayRiver;
+    shopWindow.emissiveColor = night ? new Color3(0.06, 0.05, 0.04) : dayStudio; // the studio is closed at night
+    area.night = night;
+    area.ambient = night ? 0.3 : t === "morning" ? 0.54 : 0.62;
+    area.fog = t === "morning" ? 0.0019 : 0.0009;
   };
   return {
     area,
+    setTime,
+    // The tram: move it along its rails (local z), and find a point on it (for riding on its back platform).
+    setTramZ,
+    tramPoint,
+    tramStopZ: 11,                         // where the tram waits in the morning, by the stop
+    tramParkedZ: tramZ,                    // where it stands the rest of the time
+    tramStopSpot: at(2.75, stopZ - 0.3),   // Mrs. Wynn waits here in the morning
+    morningConductorSpot: at(-1.7, 7.0),   // by the front of the tram, at the stop
+    watchmanSpot: at(2.5, -9.2),           // the night watchman, with his lantern and his keys
+    yardGate: at(-3.2, gateZ),             // the pensão's yard gate (the back way)
+    outsideYard: at(-1.6, gateZ),          // where you come out of the back way, facing across the street
+    outsideYardFacing: Math.PI / 2,
+    outsidePensao: at(-1.6, pensaoZ - 2.5),// where you come out of the front door
+    outsidePensaoFacing: Math.PI / 2,
+    postcards: at(-3.3, rackZ),
     heightAt: (z: number) => groundAt(z - O.z),   // the ground's height at a world z (for markers)
     arrival: at(0, NORTH - 2.5),          // where the ring puts you (and where you signal to go home)
     arrivalFacing: Math.PI,               // looking down the street to the river
@@ -371,5 +491,152 @@ export function buildLisbon(scene: Scene, materials: Materials) {
     pensaoDoor: at(-3.2, pensaoZ - 2),
     travellerSpot: at(3.4, SOUTH + 0.5),  // the woman in grey, at the railing, watching the river
     viewSpot: at(-1.0, SOUTH + 0.6)
+  };
+}
+
+// ---- (1.6) Inside the Pensão Estrela: the hall at the bottom of the stairs, and Mrs. Wynn's room at the top ----
+// Two small rooms (buildRoom), far from everything else. The hall: blue-and-white tiles to shoulder height, Dona
+// Fernanda's desk with the board of keys and a brass bell, and the stairs going up. The room: an iron bed, a trunk,
+// a wardrobe, a desk heaped with newspapers, a washstand, a little telescope at the window, and the window itself,
+// looking over the roofs to the river (lit for the night or the morning by setTime).
+export function buildPensao(scene: Scene, materials: Materials) {
+  const plainM = (name: string, colour: Color3, emissive?: Color3) => {
+    const m = new StandardMaterial(name, scene);
+    m.diffuseColor = colour; m.specularColor = new Color3(0.05, 0.05, 0.05);
+    if (emissive) m.emissiveColor = emissive;
+    m.maxSimultaneousLights = 4;
+    return m;
+  };
+  const tileTexture = new DynamicTexture("hall tiles", 128, scene, true);
+  {
+    const c = tileTexture.getContext() as unknown as CanvasRenderingContext2D;
+    c.fillStyle = "#eef0ec"; c.fillRect(0, 0, 128, 128);
+    c.strokeStyle = "#2a4f96"; c.fillStyle = "#2a4f96"; c.lineWidth = 3;
+    for (const [x, y] of [[0, 0], [64, 0], [0, 64], [64, 64]]) {
+      c.strokeRect(x + 2, y + 2, 60, 60);
+      c.beginPath(); c.moveTo(x + 32, y + 8); c.lineTo(x + 56, y + 32); c.lineTo(x + 32, y + 56); c.lineTo(x + 8, y + 32); c.closePath(); c.stroke();
+      c.beginPath(); c.arc(x + 32, y + 32, 6, 0, Math.PI * 2); c.fill();
+    }
+    tileTexture.update();
+    tileTexture.wrapU = tileTexture.wrapV = Texture.WRAP_ADDRESSMODE; tileTexture.uScale = 6; tileTexture.vScale = 2;
+  }
+  const hallTiles = plainM("hall tiles", new Color3(1, 1, 1));
+  hallTiles.diffuseTexture = tileTexture;
+  const limewash = plainM("limewash", new Color3(0.86, 0.83, 0.75));
+  const brass = plainM("brass", new Color3(0.7, 0.52, 0.22));
+  brass.specularColor = new Color3(0.6, 0.5, 0.3);
+  const ironBed = plainM("iron bed", new Color3(0.1, 0.1, 0.11));
+  const greyQuilt = plainM("grey quilt", new Color3(0.5, 0.52, 0.56));
+  const trunkLeather = plainM("trunk", new Color3(0.36, 0.22, 0.13));
+  const newsprint = plainM("newspapers", new Color3(0.84, 0.81, 0.72));
+  // The view from her window: the river under the night sky, or in the pale morning.
+  const view = plainM("river view", new Color3(0, 0, 0), new Color3(0.3, 0.34, 0.5));
+  const viewLights = plainM("lights across the river", new Color3(0, 0, 0), new Color3(1, 0.78, 0.45));
+
+  // -- The hall --
+  const hall = buildRoom(scene, materials, {
+    name: "pensao hall",
+    location: "PENSÃO ESTRELA · LISBON · 1908",
+    origin: { x: 1200, z: 1200 },
+    width: 4.6, depth: 6.0, height: 3.2,
+    floor: materials.floorboards, walls: limewash, ceiling: materials.ceiling,
+    doors: [{ side: "south", along: 1.0, arriveDistance: 1.6 }],   // from the street
+    lamps: [{ x: 0.4, z: 0.2, intensity: 0.9 }],
+    ambient: 0.42,
+    furnish: ({ box, block, materials: m, halfWidth: W, halfDepth: D }) => {
+      // Tiles to shoulder height all round.
+      box("tiles", 0, 0.75, D - 0.02, 2 * W, 1.5, 0.03, hallTiles);
+      box("tiles", -W + 0.02, 0.75, 0, 0.03, 1.5, 2 * D, hallTiles);
+      box("tiles", W - 0.02, 0.75, 0, 0.03, 1.5, 2 * D, hallTiles);
+      // The stairs going up along the west wall, to a landing under the ceiling.
+      for (let i = 0; i < 9; i++) box("stair", -W + 0.6, 0.11 + i * 0.22, -0.6 + i * 0.32, 1.1, 0.22, 0.32, m.wood);
+      box("stair side", -W + 1.17, 1.1, 0.7, 0.05, 2.2, 3.0, m.dark);
+      box("banister", -W + 1.2, 1.4, 0.75, 0.06, 0.06, 3.2, m.wood, { rotY: 0 }).rotation.x = -0.6;
+      box("landing", -W + 0.8, 2.1, D - 0.6, 1.5, 0.12, 1.2, m.wood);
+      block(-W, -W + 1.2, 0.2, D);
+      // Dona Fernanda's desk, the board of keys, the bell, the register.
+      box("desk", W - 0.55, 0.5, 0.4, 0.9, 1.0, 1.8, m.wood, { solid: true });
+      box("register", W - 0.55, 1.02, 0.3, 0.4, 0.05, 0.3, m.paper);
+      box("bell", W - 0.5, 1.06, 0.9, 0.12, 0.08, 0.12, brass);
+      box("key board", W - 0.03, 1.8, 0.5, 0.04, 0.6, 0.9, m.wood);
+      for (let i = 0; i < 8; i++) box("key", W - 0.06, 1.65 + (i % 2) * 0.25, 0.2 + ((i / 2) | 0) * 0.2, 0.02, 0.08, 0.03, brass);
+      box("chair", W - 1.25, 0.45, 0.4, 0.45, 0.05, 0.45, m.wood, { solid: true });
+    }
+  });
+
+  // -- Her room at the top --
+  const room = buildRoom(scene, materials, {
+    name: "wynn room",
+    location: "THE ROOM AT THE TOP · PENSÃO ESTRELA · 1908",
+    origin: { x: 1240, z: 1200 },
+    width: 5.4, depth: 4.6, height: 2.9,
+    floor: materials.floorboards, walls: limewash, ceiling: materials.ceiling,
+    skirting: ["north", "west"],
+    doors: [
+      { side: "south", along: -1.5, arriveDistance: 2.0 },  // from the stairs
+      { side: "east", along: -1.1, arriveDistance: 2.3 }    // from the back stairs and the yard
+    ],
+    lamps: [{ x: 0.6, z: 0.3, intensity: 1.0 }],
+    ambient: 0.52,
+    furnish: ({ box, block, add, at, materials: m, halfWidth: W, halfDepth: D }) => {
+      // The window in the north wall, looking down over the roofs to the river.
+      box("window frame", 0.3, 1.55, D - 0.03, 1.3, 1.5, 0.06, m.dark);
+      box("window view", 0.3, 1.55, D - 0.05, 1.1, 1.3, 0.04, view);
+      box("window bar", 0.3, 1.55, D - 0.08, 0.04, 1.3, 0.02, m.dark);
+      for (let i = 0; i < 7; i++) box("far light", -0.15 + i * 0.15, 1.2 + (i % 3) * 0.02, D - 0.075, 0.02, 0.02, 0.01, viewLights);
+      // An iron bed against the west wall, a grey quilt.
+      box("bed", -W + 0.55, 0.45, 0.1, 0.95, 0.2, 1.95, greyQuilt, { solid: true });
+      box("bed frame", -W + 0.55, 0.28, 0.1, 1.0, 0.1, 2.0, ironBed);
+      box("bed head", -W + 0.55, 0.75, D - 1.3, 1.0, 1.0, 0.05, ironBed);
+      box("pillow", -W + 0.55, 0.6, D - 1.6, 0.7, 0.1, 0.35, m.paper);
+      // Her trunk at the foot of the bed, the lid up.
+      box("trunk", -W + 0.55, 0.28, -1.25, 0.9, 0.55, 0.55, trunkLeather, { solid: true });
+      box("trunk lid", -W + 0.55, 0.72, -1.55, 0.9, 0.5, 0.05, trunkLeather, { rotY: 0 }).rotation.x = -0.35;
+      box("trunk bands", -W + 0.55, 0.29, -1.25, 0.92, 0.06, 0.57, brass);
+      // The desk under the window, heaped with newspapers; a chair.
+      box("desk top", 1.5, 0.78, D - 0.4, 1.4, 0.05, 0.65, m.wood);
+      box("desk legs", 1.5, 0.38, D - 0.4, 1.3, 0.76, 0.55, m.dark);
+      block(0.8, 2.2, D - 0.75, D);
+      for (const [x, z, r] of [[1.2, D - 0.35, 0.1], [1.55, D - 0.45, -0.2], [1.85, D - 0.3, 0.35], [1.4, D - 0.5, 0.6]]) box("newspaper", x, 0.82 + Math.abs(r) * 0.02, z, 0.42, 0.01, 0.3, newsprint, { rotY: r });
+      box("chair", 1.4, 0.45, D - 1.05, 0.45, 0.05, 0.45, m.wood, { solid: true });
+      box("chair back", 1.4, 0.72, D - 1.26, 0.45, 0.5, 0.04, m.wood);
+      // The wardrobe on the east wall, beside the back door.
+      box("wardrobe", W - 0.35, 1.0, 0.9, 0.6, 2.0, 1.1, m.wood, { solid: true });
+      box("wardrobe doors", W - 0.66, 1.05, 0.9, 0.02, 1.7, 1.0, m.dark);
+      // A washstand by the stairs door, a jug and basin.
+      box("washstand", -0.1, 0.4, -D + 0.4, 0.6, 0.8, 0.45, m.wood, { solid: true });
+      box("jug", -0.1, 0.93, -D + 0.42, 0.16, 0.26, 0.16, m.paper);
+      // A little brass telescope on its stand at the window.
+      box("telescope stand", -0.75, 0.6, D - 0.55, 0.05, 1.2, 0.05, m.dark);
+      const tube = MeshBuilder.CreateCylinder("telescope", { diameter: 0.08, height: 0.6, tessellation: 10 }, scene);
+      tube.rotation.x = Math.PI / 2 - 0.15; tube.position = at(-0.75, D - 0.45).add(new Vector3(0, 1.25, 0)); tube.material = brass; add(tube);
+      block(-0.9, -0.6, D - 0.7, D - 0.4);
+    }
+  });
+  const [stairsDoor, backDoor] = room.doors;
+  const hallDoor = hall.doors[0];
+  return {
+    hall: {
+      area: hall.area,
+      entrance: hallDoor.arrive, entranceFacing: hallDoor.facing, exitDoor: hallDoor.use,
+      stairs: hall.at(-1.15, -1.1),                 // the foot of the stairs
+      fromUpstairs: hall.at(-0.9, -1.6), fromUpstairsFacing: Math.PI / 2,
+      fernandaSpot: hall.at(1.5, 1.75)              // beside her desk
+    },
+    room: {
+      area: room.area,
+      fromStairs: stairsDoor.arrive, fromStairsFacing: stairsDoor.facing, stairsDoor: stairsDoor.use,
+      fromBack: backDoor.arrive, fromBackFacing: backDoor.facing, backDoor: backDoor.use,
+      wynnSpot: room.at(0.35, -0.55),               // in the middle of the room, between the doors and the window
+      trunkSpot: room.at(-1.3, -1.3),
+      wardrobeSpot: room.at(1.6, 0.9),
+      telescopeSpot: room.at(-0.6, 1.4),
+      deskSpot: room.at(1.0, 1.0)
+    },
+    // The window's view by the time of day.
+    setTime: (t: LisbonTime) => {
+      view.emissiveColor = t === "night" ? new Color3(0.08, 0.1, 0.2) : t === "morning" ? new Color3(0.86, 0.82, 0.78) : new Color3(0.9, 0.78, 0.6);
+      viewLights.emissiveColor = t === "night" ? new Color3(1, 0.78, 0.45) : view.emissiveColor;
+    }
   };
 }

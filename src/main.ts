@@ -25,7 +25,7 @@
 //   fullscreen.ts    FULL SCREEN button
 //   sound.ts         street murmur, footsteps, pub voices, door and journal sounds, SOUND button (made in code, no files)
 import "./style.css";
-import { Vector3 } from "@babylonjs/core";
+import { Vector3, MeshBuilder } from "@babylonjs/core";
 import { createScene } from "./scene";
 import { EYE_HEIGHT } from "./figure";
 import type { Area } from "./areas";
@@ -41,10 +41,14 @@ import {
   parisNight, greyOnYourTrail, PARIS_CHAPTER_TWO_END, PARIS_CHAPTER_TWO_END_TITLE, parisChapterTwoComplete, parisChapterTwoEndText,
   celesteOnTop, greyAtTop, lucienAtTop, PARIS_MISSION_END, PARIS_MISSION_END_TITLE, parisMissionComplete, parisMissionEndText, parisMissionDecisions, parisTalk
 } from "./paris-story";
-import { buildLisbon } from "./lisbon";
+import { buildLisbon, buildPensao, type LisbonTime } from "./lisbon";
+import { buildBelem } from "./belem";
 import {
   createLisbonInteractables, LISBON_OBJECTIVES, LISBON_ARRIVED, LISBON_MISSION_TITLE, LISBON_CHAPTER_END, LISBON_CHAPTER_END_TITLE,
-  lisbonChapterComplete, lisbonChapterEndText, lisbonDecisions, lisbonArrivalNote
+  lisbonChapterComplete, lisbonChapterEndText, lisbonDecisions, lisbonArrivalNote,
+  lisbonTime, lisbonPeople, wynnAtRailing, wynnAtStop, wynnInRoom, isSearch, searchedCount,
+  LISBON_CHAPTER_TWO_END, LISBON_CHAPTER_TWO_END_TITLE, lisbonChapterTwoComplete, lisbonChapterTwoEndText, lisbonChapterTwoDecisions,
+  LISBON_31ST, BELEM_ARRIVED, claraAtBelem, agentAtBelem, shawAtBelem, LISBON_MISSION_END, LISBON_MISSION_END_TITLE, lisbonMissionComplete, lisbonMissionEndText, lisbonMissionDecisions
 } from "./lisbon-story";
 import { createWatcherRounds, walkTowards, type WatcherSight } from "./watcher";
 import { createPlayer, createPlayerAnimator, movePlayer, keepPlayerInArea } from "./player";
@@ -55,7 +59,8 @@ import {
   createShaw, createHayes, createTechnician,
   createLamplighter, createFlowerSeller, createGuard, createCafeOwner, createJournalist, createJules, createStrollerLady, createStrollerMan,
   createInspector, createLandladyRoux, createForeman, createCeleste, createKeeper,
-  createPhotographer, createConductor, createAmelia, createWasherwoman, createNewsboy, createTraveller, type Person
+  createPhotographer, createConductor, createAmelia, createWasherwoman, createNewsboy, createTraveller, createFernanda, createWatchman,
+  createFortKeeper, createAgent, createShaw1908, type Person
 } from "./people";
 import { createThirdPersonCamera } from "./camera";
 import { createControls } from "./controls";
@@ -94,8 +99,11 @@ const celesteRoom = buildCelesteRoom(scene, materials); // (1.3) Céleste's room
 const towerDeck = buildTowerDeck(scene, materials);     // (1.3) the tower's first floor, at night
 const towerTop = buildTowerTop(scene, materials);       // (1.4) the top of the tower, at dawn
 const lisbon = buildLisbon(scene, materials);           // (1.5) Lisbon, October 1908: the Rua do Mirante
+const pensao = buildPensao(scene, materials);           // (1.6) inside the Pensão Estrela: the hall, and her room at the top
+const belem = buildBelem(scene, materials);             // (1.7) Belém, the 31st of October, at dusk: the quay and the way home
 const allAreas = [street.area, office.area, lodging.hall.area, lodging.room.area, redLion.area, wharf.area, lantern.area, kitchen.area, topRoom.area, hq.area,
-  paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area, lisbon.area];
+  paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area, lisbon.area, pensao.hall.area, pensao.room.area, belem.area];
+const lisbonAreas = [lisbon.area, pensao.hall.area, pensao.room.area, belem.area];
 const parisAreas = [paris.area, paris.pavilion.area, celesteRoom.area, towerDeck.area, towerTop.area];
 const player = createPlayer(scene, materials);
 const animatePlayer = createPlayerAnimator(player.rig);
@@ -225,14 +233,44 @@ const amelia = createAmelia(scene, materials, lisbon.cafeOwnerSpot.x, lisbon.caf
 const rosa = createWasherwoman(scene, materials, lisbon.washerwomanSpot.x, lisbon.washerwomanSpot.z, -Math.PI / 2 - 0.4);
 const conductor = createConductor(scene, materials, lisbon.conductorSpot.x, lisbon.conductorSpot.z, Math.PI / 2 + 0.6);
 const traveller = createTraveller(scene, materials, lisbon.travellerSpot.x, lisbon.travellerSpot.z, Math.PI);
-const lisbonRegulars = [newsboy, photographer, amelia, rosa, conductor];
-const lisbonPeople = [...lisbonRegulars, traveller];
-for (const p of lisbonPeople) p.root.position.y = lisbon.area.floorHeight(p.root.position.x, p.root.position.z);
-lisbon.area.nodes.push(...lisbonRegulars.map(p => p.root));
-for (const p of lisbonRegulars) lisbon.area.obstacles.push({ x: p.root.position.x, z: p.root.position.z, r: 0.4 });
-const travellerComer = comer(traveller, lisbon.area); // gone after you've chosen how to approach her
+// (1.6) At night: the night watchman (with his lantern). In the morning: Mrs. Wynn at the tram stop. In the pensão:
+// Dona Fernanda in the hall, and Mrs. Wynn in her room at the top.
+const watchman = createWatchman(scene, materials, lisbon.watchmanSpot.x, lisbon.watchmanSpot.z, Math.PI / 2 + 0.5);
+{
+  const lantern = MeshBuilder.CreateBox("watchman's lantern", { width: 0.16, height: 0.24, depth: 0.16 }, scene);
+  lantern.material = materials.lamp; lantern.parent = watchman.root; lantern.position.set(0.34, 0.72, 0.12);
+}
+const wynnStop = createTraveller(scene, materials, lisbon.tramStopSpot.x, lisbon.tramStopSpot.z, -Math.PI / 2 - 0.3);
+const fernanda = createFernanda(scene, materials, pensao.hall.fernandaSpot.x, pensao.hall.fernandaSpot.z, Math.PI - 0.5);
+const wynnRoom = createTraveller(scene, materials, pensao.room.wynnSpot.x, pensao.room.wynnSpot.z, Math.PI - 0.4);
+pensao.hall.area.nodes.push(fernanda.root);
+pensao.hall.area.obstacles.push({ x: fernanda.root.position.x, z: fernanda.root.position.z, r: 0.4 });
+const lisbonPeopleAll = [newsboy, photographer, amelia, rosa, conductor, traveller, watchman, wynnStop];
+for (const p of lisbonPeopleAll) p.root.position.y = lisbon.area.floorHeight(p.root.position.x, p.root.position.z);
+lisbon.area.nodes.push(amelia.root);
+lisbon.area.obstacles.push({ x: amelia.root.position.x, z: amelia.root.position.z, r: 0.4 });
+// Who's in the street depends on the time of day (refreshStoryWorld).
+const lisbonComers = {
+  newsboy: comer(newsboy, lisbon.area), photographer: comer(photographer, lisbon.area), rosa: comer(rosa, lisbon.area),
+  conductor: comer(conductor, lisbon.area), watchman: comer(watchman, lisbon.area), wynnStop: comer(wynnStop, lisbon.area),
+  wynnRoom: comer(wynnRoom, pensao.room.area)
+};
+// (1.7) Belém: Senhor Bento by his fort; Clara near the end of the quay; Mr. Kell and (if you reported Clara) Dr. Shaw,
+// who come once you know when the way opens.
+const fortKeeper = createFortKeeper(scene, materials, belem.keeperSpot.x, belem.keeperSpot.z, Math.PI / 2 + 0.3);
+belem.area.nodes.push(fortKeeper.root);
+belem.area.obstacles.push({ x: fortKeeper.root.position.x, z: fortKeeper.root.position.z, r: 0.4 });
+const claraBelem = createTraveller(scene, materials, belem.claraSpot.x, belem.claraSpot.z, Math.PI / 2 + 0.5);
+const agent = createAgent(scene, materials, belem.agentSpot.x, belem.agentSpot.z, Math.PI / 2 + 0.6);
+const shawBelem = createShaw1908(scene, materials, belem.shawSpot.x, belem.shawSpot.z, Math.PI / 2 + 0.3);
+const belemComers = { clara: comer(claraBelem, belem.area), agent: comer(agent, belem.area), shaw: comer(shawBelem, belem.area) };
+const travellerComer = comer(traveller, lisbon.area); // at the railing (chapter one; and at night while you search her room)
+let lisbonShownTime: LisbonTime = "day"; // the time of day the street is showing (it changes behind a fade)
+let conductorAtStop = false;
+let tramRiding = false;
+let ridingWithWynn = false; // (1.6) the ride with her; (1.7) alone, down to Belém
 const people = [resident, clerk, landlady, hale, barman, docker, gossip, costermonger, sailor, nell, constable, riverLandlady, lighterman, waterman, mudlark, watcher, riverHale, ada, adaStreet, observer, shaw, hayes, technician,
-  ...parisRegulars, flowerSeller, ...strollers, jules, grey, inspector, roux, julesDeck, foreman, celeste, keeper, celesteTop, greyTop, lucienTop];
+  ...parisRegulars, flowerSeller, ...strollers, jules, grey, inspector, roux, julesDeck, foreman, celeste, keeper, celesteTop, greyTop, lucienTop, ...lisbonPeopleAll, fernanda, wynnRoom, fortKeeper, claraBelem, agent, shawBelem];
 // Each person belongs to a place and is only drawn while you're there. (Hale is handled by refreshStoryWorld.)
 street.area.nodes.push(resident.root, costermonger.root, sailor.root, nell.root, constable.root);
 office.area.nodes.push(clerk.root);
@@ -252,14 +290,15 @@ function applyArea(area: Area) {
   // (looking up the street, the camera used to draw every room as well, ~150 draw calls instead of ~50).
   for (const a of allAreas) for (const node of a.nodes) node.setEnabled(a === area);
   currentArea = area;
+  lisbonShownTime = lisbonTime({ choice: journal.choiceOf, has: journal.hasFinished }); // (1.6) changes only behind a fade
   refreshStoryWorld();
   // the street murmur is muffled indoors; voices in the pub; water, ropes and a bell by the river
-  sound.setOutdoors(area.sun, area === redLion.area || area === lantern.area, area === wharf.area);
+  sound.setOutdoors(area.sun, area === redLion.area || area === lantern.area, area === wharf.area || area === belem.area);
   lights.ambient.intensity = area.ambient;
   lights.sun.setEnabled(area.sun);
   // The Chronos uniform at HQ, lighter spring clothes in Paris, the dark coat and top hat in 1888.
   const inParis = parisAreas.includes(area);
-  player.setOutfit(area === hq.area ? "chronos" : inParis ? "1889" : area === lisbon.area ? "1908" : "1888");
+  player.setOutfit(area === hq.area ? "chronos" : inParis ? "1889" : lisbonAreas.includes(area) ? "1908" : "1888");
   // Fog and cold sky outdoors (a warm haze in Paris, a thin blue one at night), warm light and no fog indoors
   // (cool white at HQ).
   setAtmosphere(area.sun, area.cold, area.warm, area.night, area.fog);
@@ -394,9 +433,88 @@ const jumpByRing = () => {
   else if (where === "lisbon") void jumpToLisbon();
 };
 // To Lisbon (1.5): you arrive at the top of the street, looking down it to the river.
-const jumpToLisbon = () => jump(lisbon.area, lisbon.arrival.x, lisbon.arrival.z, lisbon.arrivalFacing,
+// (1.7) If you went home after chapter two, coming back it's the 31st.
+const jumpToLisbon = () => { markThe31st(); return jumpToLisbonNow(); };
+const markThe31st = () => { if (journal.hasFinished("wynn-choice") && !journal.hasFinished(LISBON_31ST)) journal.recordFinished(LISBON_31ST); };
+const jumpToLisbonNow = () => jump(lisbon.area, lisbon.arrival.x, lisbon.arrival.z, lisbon.arrivalFacing,
   "LISBON · OCTOBER 1908", lisbonArrivalNote({ choice: journal.choiceOf, has: journal.hasFinished }),
   () => { if (!journal.hasFinished(LISBON_ARRIVED)) journal.recordFinished(LISBON_ARRIVED); });
+// (1.6) The Pensão Estrela: in by the front door to the hall, up the stairs to her room, and back; or the back way,
+// through the yard gate and up the back stairs straight to her room.
+const enterHall = () => travel(pensao.hall.area, pensao.hall.entrance, pensao.hall.entranceFacing);
+const leaveHall = () => travel(lisbon.area, lisbon.outsidePensao, lisbon.outsidePensaoFacing);
+const goUpToWynn = () => travel(pensao.room.area, pensao.room.fromStairs, pensao.room.fromStairsFacing);
+const goDownToHall = () => travel(pensao.hall.area, pensao.hall.fromUpstairs, pensao.hall.fromUpstairsFacing);
+const enterByYard = () => travel(pensao.room.area, pensao.room.fromBack, pensao.room.fromBackFacing);
+const leaveByBack = () => travel(lisbon.area, lisbon.outsideYard, lisbon.outsideYardFacing);
+// (1.6) Through Rosa: one stop down the hill on the back platform of the tram, beside Mrs. Wynn; then up the back way.
+async function rideTram(withWynn = true) {
+  if (travelling) return;
+  travelling = true;
+  tramRiding = true;
+  ridingWithWynn = withWynn;
+  refreshStoryWorld();
+  lisbonComers.conductor.person.root.setEnabled(false); // (he's at the front, driving)
+  camera.snapTo(Math.PI, 0.22);
+  const from = lisbon.tramStopZ, to = lisbon.tramParkedZ;
+  await animate(9, k => {
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2; // gently away, gently to a stop
+    lisbon.setTramZ(from + (to - from) * e);
+    player.root.position.copyFrom(lisbon.tramPoint(0.45, 0.42, 3.75));
+    player.root.rotation.y = Math.PI;
+    if (withWynn) { wynnStop.root.position.copyFrom(lisbon.tramPoint(-0.45, 0.42, 3.75)); wynnStop.root.rotation.y = Math.PI; }
+  });
+  if (!withWynn) { tramRiding = false; travelling = false; await goToBelem(); return; }
+  journal.recordFinished("tram-ride");
+  tramRiding = false;
+  travelling = false;
+  const spot = lisbon.tramStopSpot;
+  wynnStop.root.position.set(spot.x, lisbon.area.floorHeight(spot.x, spot.z), spot.z);
+  showNotice("LISBON · THE RUA DO MIRANTE", "One stop down the hill, the bell ringing all the way. At the bottom she steps off without a word, and turns in at a green gate in the wall.");
+  await enterByYard();
+}
+// (1.7) Off the tram at Belém (the first time is marked), and back up to the Rua do Mirante.
+async function goToBelem() {
+  await travel(belem.area, belem.arrival, belem.arrivalFacing);
+  const first = !journal.hasFinished(BELEM_ARRIVED);
+  if (first) journal.recordFinished(BELEM_ARRIVED);
+  showNotice("BELÉM · 31 OCTOBER 1908", first
+    ? "Forty minutes along the river, and the city thins to quays and gardens. The sun is going down behind the little fort on the water, and the lamps are being lit."
+    : "The quay at Belém, the fort on the water, and the river going dark.");
+}
+const backFromBelem = new Vector3(lisbon.tramStopSpot.x - 1.2, 0, lisbon.tramStopSpot.z - 1.6);
+const tramBackUp = () => travel(lisbon.area, backFromBelem, Math.PI);
+// (1.7) The last choice: the way opens at the end of the quay (and takes Clara, or Kell), then closes.
+async function openTheWay() {
+  const look = Math.atan2(belem.way.x - player.root.position.x, belem.way.z - player.root.position.z);
+  player.root.rotation.y = look;
+  camera.snapTo(look, 0.12); // looking out past the end of the quay, at the way
+  await animate(3, k => belem.setWay(k * k));
+  sound.jump();
+  await flashScreen(true);
+  const choice = journal.choiceOf("belem-choice");
+  if (choice === "help") claraBelem.root.setEnabled(false); else agent.root.setEnabled(false);
+  await new Promise(resolve => window.setTimeout(resolve, 300));
+  await flashScreen(false);
+  await animate(2.5, k => belem.setWay(1 - k));
+}
+// (1.6) After you've chosen how to approach her, time passes in Lisbon: the night falls, or it's the next morning.
+let lisbonTimeToPass = false;
+async function passLisbonTime() {
+  // (1.7) After chapter two: out into the street, and it's the 31st.
+  if (journal.hasFinished("wynn-choice")) {
+    markThe31st();
+    await travel(lisbon.area, lisbon.outsidePensao, lisbon.outsidePensaoFacing);
+    showNotice("THE 31ST OF OCTOBER", "Five days pass. You don't see Clara again: Dona Fernanda says she paid her bill this morning and went down to the river with one small bag. The tram for Belém is waiting at the stop.");
+    return;
+  }
+  const view = { choice: journal.choiceOf, has: journal.hasFinished };
+  await travel(lisbon.area, player.root.position.clone(), player.root.rotation.y);
+  const way = journal.choiceOf("traveller");
+  if (lisbonTime(view) === "morning") showNotice("THE NEXT MORNING", "Shutters opening, the first tram bell, bread on the air. Eight o'clock, she said, at the tram stop.");
+  else if (way === "follow") showNotice("LATER THAT NIGHT", "The lanterns are lit. She has come out again and gone back down to the railing, alone. Her room at the top is empty.");
+  else showNotice("LATER THAT NIGHT", "The lanterns are lit along the Rua do Mirante, and there's a light in the window at the very top of the Pensão Estrela.");
+}
 // The Société's pavilion: in through its door on the avenue, and back out facing the avenue.
 const enterPavilion = () => travel(paris.pavilion.area, paris.pavilion.entrance, paris.pavilion.entranceFacing);
 const leavePavilion = () => travel(paris.area, paris.outsideDoor, paris.outsideFacing);
@@ -507,7 +625,32 @@ function refreshStoryWorld() {
   place(topComers.celeste, celesteOnTop(view));
   place(topComers.grey, greyAtTop(view));
   place(topComers.lucien, lucienAtTop(view));
-  place(travellerComer, !journal.hasFinished("traveller")); // (1.5) Mrs. Wynn at the railing, until you approach her
+  // (1.6) Lisbon: the time of day, who's out in the street, the tram, and where Mrs. Wynn is.
+  lisbon.setTime(lisbonShownTime);
+  pensao.setTime(lisbonShownTime);
+  const out = lisbonPeople(view, lisbonShownTime);
+  place(lisbonComers.newsboy, out.newsboy);
+  place(lisbonComers.photographer, out.photographer);
+  place(lisbonComers.rosa, out.rosa);
+  place(lisbonComers.watchman, out.watchman);
+  const atStop = (lisbonShownTime === "morning" && !journal.hasFinished("tram-ride")) || journal.hasFinished(LISBON_31ST); // (1.7) the tram to Belém
+  if (conductorAtStop !== atStop) {
+    conductorAtStop = atStop;
+    const spot = atStop ? lisbon.morningConductorSpot : lisbon.conductorSpot;
+    conductor.root.position.set(spot.x, lisbon.area.floorHeight(spot.x, spot.z), spot.z);
+    lisbonComers.conductor.obstacle.x = spot.x; lisbonComers.conductor.obstacle.z = spot.z;
+  }
+  if (!tramRiding) {
+    place(lisbonComers.conductor, out.conductor);
+    lisbon.setTramZ(atStop ? lisbon.tramStopZ : lisbon.tramParkedZ);
+  }
+  place(travellerComer, wynnAtRailing(view));
+  place(lisbonComers.wynnStop, wynnAtStop(view) || (tramRiding && ridingWithWynn));
+  // (1.7) Belém: Clara, Mr. Kell and (on one path) Dr. Shaw.
+  place(belemComers.clara, claraAtBelem(view));
+  place(belemComers.agent, agentAtBelem(view));
+  place(belemComers.shaw, shawAtBelem(view));
+  place(lisbonComers.wynnRoom, wynnInRoom(view));
   // The five bars on the timeline wall at HQ follow your decisions.
   hq.setMeasures(timelineOf({ choice: journal.choiceOf, has: journal.hasFinished }).measures.map(m => m.value));
 }
@@ -561,10 +704,25 @@ function checkChapterEnd() {
     const view = { choice: journal.choiceOf, has: journal.hasFinished };
     showChapterCard(LISBON_CHAPTER_END_TITLE, lisbonChapterEndText(view), lisbonDecisions(view), undefined, LISBON_MISSION_TITLE);
   }
+  // (1.6) Chapter two in Lisbon: once you've answered Clara.
+  if (lisbonChapterTwoComplete(journal.hasFinished) && !journal.hasFinished(LISBON_CHAPTER_TWO_END)) {
+    journal.recordFinished(LISBON_CHAPTER_TWO_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(LISBON_CHAPTER_TWO_END_TITLE, lisbonChapterTwoEndText(view), lisbonChapterTwoDecisions(view), undefined, LISBON_MISSION_TITLE);
+  }
+  // (1.7) The end of the third mission: what happened at Belém, and your main decisions in Lisbon.
+  if (lisbonMissionComplete(journal.hasFinished) && !journal.hasFinished(LISBON_MISSION_END)) {
+    journal.recordFinished(LISBON_MISSION_END);
+    chapterCardOpen = true;
+    const view = { choice: journal.choiceOf, has: journal.hasFinished };
+    showChapterCard(LISBON_MISSION_END_TITLE, lisbonMissionEndText(view), lisbonMissionDecisions(view), undefined, LISBON_MISSION_TITLE);
+  }
 }
 function closeChapterCard() {
   chapterCardOpen = false;
   hideChapterCard();
+  if (lisbonTimeToPass) { lisbonTimeToPass = false; void passLisbonTime(); } // (1.6) the night falls, or the morning comes
 }
 onChapterCardClose(closeChapterCard);
 // The timeline wall at HQ: the same card, in the Chronos look, with what the records say now and the five measures.
@@ -732,18 +890,64 @@ const interactables = [...createWhitechapelInteractables({
   photographer: photographer.root,
   traveller: traveller.root,
   pensaoDoor: lisbon.pensaoDoor,
-  viewSpot: lisbon.viewSpot
+  viewSpot: lisbon.viewSpot,
+  watchman: watchman.root,
+  fernanda: fernanda.root,
+  wynnStop: wynnStop.root,
+  wynnRoom: wynnRoom.root,
+  enterHall,
+  hallExit: pensao.hall.exitDoor,
+  leaveHall,
+  hallStairs: pensao.hall.stairs,
+  goUpstairs: goUpToWynn,
+  roomStairsDoor: pensao.room.stairsDoor,
+  goDownstairs: goDownToHall,
+  roomBackDoor: pensao.room.backDoor,
+  leaveByBack,
+  yardGate: lisbon.yardGate,
+  enterByYard,
+  rideTram: () => void rideTram(),
+  trunk: pensao.room.trunkSpot,
+  wardrobe: pensao.room.wardrobeSpot,
+  telescope: pensao.room.telescopeSpot,
+  desk: pensao.room.deskSpot,
+  postcards: lisbon.postcards,
+  tramStop: lisbon.tramStopSpot,
+  rideToBelem: () => void rideTram(false),
+  belemTram: belem.tramStop,
+  tramBackUp,
+  fortKeeper: fortKeeper.root,
+  tideBoard: belem.tideBoard,
+  claraBelem: claraBelem.root,
+  agent: agent.root,
+  shawBelem: shawBelem.root,
+  shipBell: belem.bellSpot
 })];
 // Things already read in an earlier visit are marked done (dimmed markers, "repeat" lines, no second clue).
 for (const item of interactables) item.done = journal.hasFinished(item.id);
 const interactions = createInteractions(scene, player.root, interactables, {
   finished: (item, clues) => {
+    // (1.7) The last choice at Belém: the way opens first, then it's recorded and the mission card shows.
+    if (item.id === "belem-choice" && !journal.hasFinished("belem-choice")) {
+      travelling = true;
+      void openTheWay().then(() => {
+        travelling = false;
+        if (clues.length > 0) sound.journal();
+        journal.recordFinished(item.id, clues);
+        checkChapterEnd();
+        refreshStoryWorld();
+      });
+      return;
+    }
     if (clues.length > 0) sound.journal();
     // After Ada's scene: whether THE LEGACY's man saw you at the Mary Ellen (remembered for the ending card and chapter three).
     if (item.id === "ada" && journal.choiceOf("seen") === undefined) {
       journal.recordChoice("seen", lastSight === "seen" ? "yes" : "no", SEEN_DECISIONS[lastSight]);
     }
     journal.recordFinished(item.id, clues);
+    // (1.6) Searching her room: when you've found the third thing, she comes back.
+    if (item.id === "belem-time") showNotice("BELÉM", "Footsteps along the quay from the tram: quick, and too neat for the quay.");
+    if (isSearch(item.id) && searchedCount(journal.hasFinished) === 3) showNotice("THE ROOM AT THE TOP", "Footsteps on the back stairs. The door opens behind you.");
     checkChapterEnd();
     refreshStoryWorld(); // e.g. the river gate opens once you know about Ada
   },
@@ -751,6 +955,7 @@ const interactions = createInteractions(scene, player.root, interactables, {
     if (item.id === "ring") { ringDestination = option.id; return; } // where the ring sends you isn't a story decision
     journal.recordChoice(item.id, option.id, option.decision);
     if (item.id === "book-fate") leavingWithBook = true;
+    if (item.id === "traveller" || item.id === "wynn-choice") lisbonTimeToPass = true; // (1.6) after the chapter card; (1.7) to the 31st
     refreshStoryWorld();
   },
   view: { choice: journal.choiceOf, has: journal.hasFinished }

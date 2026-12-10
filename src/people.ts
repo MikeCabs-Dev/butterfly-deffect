@@ -193,6 +193,25 @@ export const createNewsboy = (scene: Scene, m: Materials, x: number, z: number, 
 export const createTraveller = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
   createPerson(scene, { name: "traveller in grey", coat: new Color3(0.56, 0.57, 0.6), coatLength: "dress", woman: true, shawl: new Color3(0.14, 0.18, 0.32), hairStyle: "bun", hair: new Color3(0.72, 0.6, 0.38), eyes: new Color3(0.4, 0.5, 0.6), skin: FAIR_SKIN, size: 0.96, build: 0.9 }, x, z, facing);
 
+// (1.6) Dona Fernanda, who keeps the Pensão Estrela: a dark green dress, a black shawl, black hair going grey, thin and upright.
+export const createFernanda = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "fernanda", coat: new Color3(0.14, 0.24, 0.2), coatLength: "dress", woman: true, shawl: new Color3(0.06, 0.06, 0.07), hairStyle: "bun", hair: new Color3(0.3, 0.28, 0.27), skin: OLIVE_SKIN, old: true, size: 0.97, build: 0.88 }, x, z, facing);
+// (1.6) Senhor Abílio, the night watchman: a long brown cloak-coat, a cap, a grey beard. He carries a lantern (main.ts)
+// and the keys of every street door on the hill.
+export const createWatchman = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "watchman", coat: new Color3(0.3, 0.22, 0.15), coatLength: "long", trousers: new Color3(0.18, 0.16, 0.14), hat: "cap", hatColour: new Color3(0.12, 0.12, 0.14), beard: true, hair: GREY_HAIR, skin: OLIVE_SKIN, old: true, size: 1.0, build: 1.08 }, x, z, facing);
+
+// ---- Belém, the 31st of October 1908 (Prototype 1.7) ----
+// Senhor Bento, keeper of the little fort on the water: a navy pea jacket with brass buttons, a cap, a white beard, bent.
+export const createFortKeeper = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "fort keeper", coat: new Color3(0.1, 0.12, 0.22), coatLength: "short", trousers: new Color3(0.2, 0.19, 0.18), buttons: BRASS, scarf: new Color3(0.62, 0.22, 0.18), hat: "cap", hatColour: new Color3(0.08, 0.1, 0.16), beard: true, moustache: true, hair: new Color3(0.9, 0.88, 0.84), skin: OLIVE_SKIN, old: true, size: 0.93, build: 1.05 }, x, z, facing);
+// Mr. Kell, a Chronos field agent from 2048 sent "off the books": a charcoal overcoat, a bowler, clean-shaven, too neat.
+export const createAgent = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "agent", coat: new Color3(0.2, 0.21, 0.23), coatLength: "long", trousers: new Color3(0.1, 0.1, 0.12), scarf: new Color3(0.08, 0.09, 0.12), hat: "bowler", hatColour: new Color3(0.05, 0.05, 0.06), hair: new Color3(0.16, 0.12, 0.09), eyes: new Color3(0.3, 0.32, 0.34), skin: FAIR_SKIN, size: 1.06, build: 1.02 }, x, z, facing);
+// Dr. Shaw in 1908: a long dark blue travelling coat over a grey dress, her hair pinned up, no hat (she forgot it).
+export const createShaw1908 = (scene: Scene, m: Materials, x: number, z: number, facing: number) =>
+  createPerson(scene, { name: "shaw 1908", coat: new Color3(0.12, 0.15, 0.26), coatLength: "dress", woman: true, shawl: new Color3(0.4, 0.4, 0.42), hairStyle: "bun", hair: new Color3(0.36, 0.34, 0.33), eyes: new Color3(0.38, 0.45, 0.5), skin: FAIR_SKIN, size: 0.97 }, x, z, facing);
+
 // Someone walking slowly back and forth between two points (e.g. a constable on his rounds).
 // They stop and turn to you when you're close, and walk on when you leave.
 // obstacle = their collision circle, kept in step with them.
