@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Uploaded 2026-12-08 (build #36 passed; #34 and #35 were replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.4, "The top of the tower" (Paris, chapter three and the mission's end): approved 2026-12-10 and built (sections 29–30). PC test pass done; uploaded 2026-12-10 (build #39). The owner's phone check: "looks good".** Next: **Prototype 1.5, "The other traveller" (Lisbon, 1908; the third mission, chapter one): approved 2026-12-10 and built (sections 31–32). PC test pass done; waiting for the owner's word to upload.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
+| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Uploaded 2026-12-08 (build #36 passed; #34 and #35 were replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.4, "The top of the tower" (Paris, chapter three and the mission's end): approved 2026-12-10 and built (sections 29–30). PC test pass done; uploaded 2026-12-10 (build #39). The owner's phone check: "looks good".** Next: **Prototype 1.5, "The other traveller" (Lisbon, 1908; the third mission, chapter one): approved 2026-12-10 and built (sections 31–32). PC test pass done; uploaded 2026-12-10 (build #42 passed). The owner's phone check: "looks good".** Next: **Prototype 1.6, "The room at the top" (Lisbon, chapter two): approved with the defaults and built 2026-12-10 (section 33), checked on the PC (section 34). Not uploaded yet (the owner said "not yet").** Next: **Prototype 1.7, "Belém" (the end of Lisbon): approved with the defaults and built 2026-12-10 (section 35), checked on the PC (section 36). 1.6 and 1.7 wait to be uploaded together, when the owner says so.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -829,7 +829,7 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 | 1 | **Night on the Champ de Mars** | After the pavilion the sky, light and haze turn to night (a new "night" mood for Paris, saved with the game). Brighter lamps, lit windows, the tower's floors lit up. People move to their night places; a few go home. | Pictures before and after; FPS and draw calls at the arrival point. |
 | 2 | **Céleste's room** | A new small room (a garret near the Champ de Mars): a bed, a desk with violets going dry, notebooks of rings and figures, a window onto the tower. The fake letter becomes a little puzzle: the wrong letters, spelt out, give the place. | Read the letter and find the answer. |
 | 3 | **Gaston's three ways** | The truth / bribe / lie answers from chapter one each give their own steps to Céleste's room (the key from Gaston; the landlady while the man in grey watches; the inspector and Lucien). | Each answer reaches the room (checked with test saves, not replayed by hand). |
-| 4 | **New people** | The man in grey (THE LEGACY's agent), the real Commission inspector, Céleste's landlady, a tower foreman, and **Céleste herself** in a riveter's jacket. | Look at them; speed with everyone in. |
+| ✅ 4 | **New people** | The man in grey (THE LEGACY's agent), the real Commission inspector, Céleste's landlady, a tower foreman, and **Céleste herself** in a riveter's jacket. | Look at them; speed with everyone in. |
 | 5 | **The tower's first floor, and chapter two's story** | A new small area: the first floor's deck, railings and girders, the huts, and the view down the lit avenue (built in code, kept light: the city below is lights and shapes, not buildings). The climb with Jules, Céleste, the second choice and its replies, an END OF CHAPTER TWO card. Hayes's ticket: pick up an exhibition ticket for him (a small touch at home). | The whole chapter with one answer; FPS on the deck. |
 | 6 | **1.3 test pass** | PC check, labels to 1.3, a short evaluation, upload (when you say so), your phone check. | |
 
@@ -986,8 +986,123 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 - Speed on the phone; the strict type check (it runs on GitHub at upload).
 
 **Evaluation:** **Go.** Lisbon reads as its own place: warm, steep and busy after the grey of 1888 and the night of Paris.
----
+## 33. Prototype 1.6 plan: "The room at the top" (the third mission, chapter two; approved with the defaults 2026-12-10) ✅ tasks 1–5 built
 
+**Goal:** the middle of the Lisbon mission. Chapter one asked "who is the woman with our stud?"; chapter two answers it, and how you chose to approach her starts to matter. Same rules: everything made in code, light enough for the phone, made-up people (never real history), one focused check per task, paths not replayed.
+
+**The story, in short:**
+- **Your approach pays off** (each way has its own steps, and all three reach her room at the top of the Pensão Estrela):
+  - **Openly:** that night, the pensão's landlady, Dona Fernanda, lets you up the stairs. Mrs. Wynn is waiting, with the door locked behind you and the lamp turned low. She's frightened, and angry with you for being seen.
+  - **Through Rosa:** the next morning, at the tram stop. She rides one stop with you on the little yellow tram (a short scene, standing on its platform as the street goes by), then takes you up to her room by the back way. She's calm, and she's already decided how much to tell you.
+  - **Following her:** that night, while she's at the railing again, you get in by the yard and the back stairs and search her room first (three things to find). Then she comes back and finds you there. She knows more about you than you thought.
+- **Who she is.** Clara Wynn isn't her name. She's a Chronos traveller **from 2071**, sent to 1908 by a Chronos that doesn't exist yet. Her ring failed on "the day every tram stopped" (what the conductor saw was her arrival). She's been hiding for six weeks, trying to change nothing. The photographs were her one mistake.
+- **A little puzzle:** she reads only the shipping news. In her room, the ships she has circled, read in order, spell out when and where her way home will open (three answers, like Céleste's letter).
+- **The second choice in Lisbon:** she asks you not to tell Shaw. **Promise** to keep her secret, **refuse** (you'll report everything), or **offer to take her home** through your own stud now (risky: no one knows what two travellers on one stud would do). It changes chapter three and goes in the journal.
+- **Time of day:** Lisbon at night (lamps lit, windows glowing, stars over the river) for "openly" and "following her"; an early morning (low light, a pale sky, the street just waking) for "through Rosa".
+
+**What 1.6 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| ✅ 1 | **Lisbon by night and by morning** | Two new moods for the street, chosen by your approach and saved with the game: night (dark sky, stars, lamps and lit windows, the river dark with a few lights) and early morning (pale gold light, long shadows). People move to their night or morning places; a few go home. | Pictures of each; speed at the top of the street. |
+| ✅ 2 | **The Pensão Estrela** | Its door opens: a narrow hall and stairs, and **her room at the top**: an iron bed, a trunk, a desk with newspapers, a washstand, a lamp, and a window over the roofs to the river. | Walk in and up; look round the room. |
+| ✅ 3 | **Three ways in** | Openly: Dona Fernanda and the stairs. Through Rosa: the tram stop and one stop on the tram (the tram moves down the street with you on it). Following her: the yard, the back stairs, and the search before she returns. | Each way reaches the room (with test saves, not replayed by hand). |
+| ✅ 4 | **New people** | Dona Fernanda, the landlady; a night watchman with his lantern and keys; and Mrs. Wynn up close (her face, her cuff, the stud). The street's people in their night and morning places. | Look at them; speed with everyone in. |
+| ✅ 5 | **Chapter two's story** | Her story, the shipping-news puzzle, the second choice and its replies, an END OF CHAPTER TWO card. A word for Hayes's postcard (a small touch at home). | The whole chapter with one answer; the card for each answer (by script). |
+| 6 | **1.6 test pass** | PC check, labels to 1.6, a short evaluation, upload (when you say so), your phone check. | |
+
+**How it's built:** after you approve, tasks 1–5 in one go, with one focused check each, then a stop at task 6 with the results, before any upload. About the size of 1.3.
+
+**Questions for you (defaults in bold):**
+1. **She's a Chronos traveller from 2071, stranded (default)**, or keep who she is a mystery until chapter three?
+2. **The second choice: promise, refuse, or offer to take her home (default)**, or another choice?
+3. **Night for two ways, early morning for the third (default)**, or night for all three (a little less work)?
+4. **A short tram ride on the "through Rosa" way (default)**, or no ride (cheaper on the phone)?
+5. **The name: "Prototype 1.6" (default).**
+
+---
+## 34. Prototype 1.6 test pass (2026-12-10, on the PC, before upload)
+
+**Checked on the PC (test page, with test saves):**
+- **Time passes:** after the chapter-one card, "Through Rosa" fades to THE NEXT MORNING (pale sky, the tram waiting at the stop, Mrs. Wynn beside it). "Openly" and "following her" fade to night (lanterns lit, windows glowing, stars, lights on the far bank).
+- **Openly:** the front door, then Dona Fernanda stops you on the stairs until you talk to her, then up four flights to her room, with Mrs. Wynn waiting.
+- **Through Rosa:** the tram ride works: you and Mrs. Wynn stand on the back platform while it rolls down the hill (about 9 seconds), then in by the back way to her room.
+- **Following her:** the night watchman (with his lantern) opens the yard gate, you climb the back stairs, and the three searches (trunk, wardrobe, telescope) work. After the third: "The door opens behind you," and she's there.
+- **Her story, the shipping-news puzzle (a wrong answer tried too), the promise, and the END OF CHAPTER TWO card** all play through.
+- No new errors in the console.
+
+**Fixed during the test:**
+- Arriving in her room by the back door put you against the wall: you now arrive further in.
+- Mrs. Wynn appeared right on top of you when she came back: she now stands in the middle of the room.
+- Her room was a little dark: the lamp and the room light are brighter.
+
+**Not checked (honestly):**
+- The cards for "refuse" and "take her home", Hayes's postcard at home, and every repeat line. They were written with the rest but not clicked through.
+- Speed on the phone (the night street has five lanterns with real lights, which is the heaviest new part). This needs your phone check.
+- The TypeScript type check (it runs on GitHub when we upload).
+- With the test saves, the objective box in the corner still showed an old Paris line, because the test saves skip parts of Paris. A real save shouldn't do this, but keep an eye on it.
+
+**Short evaluation:** chapter two is complete and playable on all three ways. The night street is the best-looking Lisbon yet. The tram ride is simple (you can't walk during it), but it reads well.
+---
+## 35. Prototype 1.7 plan: "Belém" (the third mission, chapter three, the end of Lisbon; approved with the defaults 2026-12-10) ✅ tasks 1–5 built
+
+**Goal:** the end of the Lisbon mission. Chapter two left two questions: will Clara get home, and who in 2048 told the search where to find her? Chapter three answers both, and your two Lisbon choices (how you approached her, and what you told her) decide how it plays out. Same rules: everything made in code, light enough for the phone, made-up people, one focused check per task, paths not replayed.
+
+**The story, in short:**
+- **The 31st of October.** You go down the river to Belém on the tram, at dusk. Clara is waiting on the old stone quay by a little fort on the water, with the Minerva tied up alongside. The ring's way home opens at the end of the quay, but only for a minute, and only at the right moment.
+- **A little puzzle:** the fort keeper's tide board and the ship's bell. Clara knows *where*, but not *exactly when*; you work it out from the tide times and the bells (three answers, like before).
+- **Someone else comes.** It depends on what you told her:
+  - **Promised or offered to take her:** a man in a grey coat, a Chronos field agent from 2048 sent "off the books" to bring back her ring (2071 technology nobody in 2048 should have).
+  - **Refused (you reported her):** Dr. Shaw herself comes through the ring, to see Clara with her own eyes. And the man in the grey coat is right behind her.
+- **The last choice in Lisbon:** **help Clara home** (you hold the agent back while the way opens), **hand her ring to the agent** (Chronos gets the future's technology, and Clara stays in 1908), or **send the agent home instead** (you trick him into the way home with Clara's dead ring, a risky one). It ends the mission and goes in the journal.
+- **Back at Chronos:** a debrief with Shaw, and **Professor Hayes's confession**: he told the search where to find the photographs. He found Clara in his archive years ago, and wanted someone kind to reach her first. Your choices change what Shaw does about it.
+- **END OF THE LISBON MISSION** card, with all your Lisbon decisions.
+
+**What 1.7 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| ✅ 1 | **Belém at dusk** | A new place: the stone quay, the little fort with its tide board, the Minerva at her moorings, lamps coming on, the wide river and an orange sky. Low fog over the water. | Pictures; speed on the quay. |
+| ✅ 2 | **Getting there** | The tram to Belém (the same tram, a short ride with the river going by), and a "time passes" fade to the 31st. The way home at the end of the quay: a ring of light on the water that opens and closes. | The ride and the arrival. |
+| ✅ 3 | **New people** | The fort keeper, the man in the grey coat, Clara on the quay, and Dr. Shaw in 1908 clothes (on one path). | Look at them; speed with everyone in. |
+| ✅ 4 | **Chapter three's story** | The tide puzzle, the arrival, the last choice and its three endings (the way home opening, Clara leaving or staying). | Each ending once (by test save). |
+| ✅ 5 | **The debrief and the end of the mission** | Back at Chronos: Shaw and Hayes, Hayes's confession, the END OF THE LISBON MISSION card, and the journal's mission summary. | The card for each ending (by script). |
+| 6 | **1.7 test pass** | PC check, labels to 1.7, a short evaluation, upload (when you say so), your phone check. | |
+
+**How it's built:** after you approve, tasks 1–5 in one go, with one focused check each, then a stop at task 6 with the results, before any upload. About the size of 1.6.
+
+**Questions for you (defaults in bold):**
+1. **Professor Hayes is the one who told the search, out of kindness (default)**, or keep it a mystery for the next mission?
+2. **The last choice: help her home, hand over her ring, or send the agent home instead (default)**, or another choice?
+3. **Dr. Shaw comes to Belém only if you reported Clara (default)**, or she never leaves 2048?
+4. **1.6 and 1.7 uploaded together when 1.7 is done (default)**, or upload 1.6 first?
+5. **The name: "Prototype 1.7" (default).**
+---
+## 36. Prototype 1.7 test pass (2026-12-10, on the PC, before upload)
+
+**Checked on the PC (test page, with test saves):**
+- **The 31st:** after chapter two, the street is back to an afternoon, the tram waits at the stop, and Clara's room is empty. The tram ride takes you alone down to Belém (the first arrival is marked in the journal).
+- **Belém at dusk:** the quay, the fort and its keeper, the tide board, the Minerva, the lamps, the orange sky and a few early stars. Your save remembers you're there.
+- **The story on the "refuse" path:** Clara, the keeper, the tide board, the tide puzzle (right answer), Dr. Shaw and Mr. Kell arriving, the last choice ("help her home"): the way of light opens at the end of the quay, Clara goes, and the MISSION COMPLETE card shows.
+- **The "trick" ending on the "promise" path** (no Shaw): Kell is taken, Clara stays, and her repeat line works.
+- **Back at Chronos:** Shaw's debrief and Hayes's confession play through.
+- **The tram back up** from Belém to the Rua do Mirante.
+- No errors in the console.
+
+**Fixed during the test:**
+- The quay's paving was stretched into stripes (the same texture-direction catch as the Lisbon cobbles in 1.5).
+- When the way opened, the camera looked at the ship instead of the way. It now turns to face the light.
+- A leftover line from 1.5 hid Mrs. Wynn at the railing at night on the "following her" path (in 1.6). It's removed.
+
+**Not checked (honestly):**
+- The "ring" ending, and the "take her home" path's lines with Kell (written, not clicked through).
+- The two wrong answers to the tide puzzle (written like the shipping-news ones, not clicked).
+- Speed on the phone: Belém has the ship, the fort, four lamps with light and the way's light. Your phone check is needed.
+- The TypeScript type check (it runs on GitHub when we upload).
+- With the test saves the objective box still showed an old Paris line (the test saves skip parts of Paris); a real save shouldn't do this.
+
+**Short evaluation:** the Lisbon mission is complete from briefing to confession, with your three Lisbon choices each changing what happens. Belém at dusk is the most atmospheric place so far. The way of light is simple, but it reads clearly.
+---
 ## 10. Change log
 
 - **2026-12-06:** Reviewed Prototype 0.1 by reading the code. Found 4 critical bugs (B1–B4), 9 shortcomings and 2 setup risks. Wrote the Prototype 0.2 plan. Nothing in the game code has changed yet.
@@ -1740,4 +1855,10 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 - **2026-12-10 (1.4 phone check):** the owner: "looks good. move on." 1.5 planned: the third mission, chapter one (section 31). Waiting for approval.
 - **2026-12-10 (1.5 built):** the owner approved section 31 with the defaults. Built in one go: mission three, Shaw's third briefing, the ring's Lisbon answer, the 1908 outfit, the Rua do Mirante, six new people, chapter one and its card. PC test pass in section 32. Waiting for the owner's word to upload.
 - **2026-12-10 (1.5, the owner's feedback):** "the cobble stone streets should look more refined". The road is now small granite setts laid in overlapping fans, each stone its own shade with a worn lighter edge; the pavements are white limestone calçada cubes of about 5 cm. (The old texture was also stretched along the street; fixed.) Checked on PC from the top of the street.
-- **Files changed since the last upload:** `index.html`, `tools/make-test-page.ps1`, `src/main.ts`, `src/player.ts`, `src/people.ts`, `src/paris-story.ts`, new `src/lisbon.ts` and `src/lisbon-story.ts`, and this file (9 files).
+- **2026-12-10 (1.5 uploaded):** the owner said "upload 1.5". 9 files went up through the GitHub page in three commits (main, tools, src). Build #42 passed, including the strict type check (#40 and #41 were cancelled because #42 replaced them). The play link shows "PROTOTYPE 1.5 · DEV" with no console errors. Next: the owner's phone check, mostly Lisbon (speed, the cobbles, the view from the terrace).
+- **2026-12-10 (1.5 phone check):** the owner played 1.5 on the iPhone: "looks good". 1.5 is done.
+- **2026-12-10 (1.6 planned):** the owner asked for the 1.6 plan: Lisbon chapter two, "The room at the top" (section 33). Waiting for approval.
+- **2026-12-10 (1.6 built, local only):** Lisbon chapter two, "The room at the top": the street by night and by morning, the Pensão Estrela (hall and her room), Dona Fernanda and the night watchman, the three ways in (with the tram ride), Clara's story, the shipping-news puzzle, the second choice and the END OF CHAPTER TWO card. Also: the Lisbon people now have their idle movement (missed in 1.5). Tested on the PC (section 34). Not uploaded yet.
+- **2026-12-10:** The owner said "not yet" to uploading 1.6, then "move on". Drafted the 1.7 plan (section 35); the owner approved it with the defaults.
+- **2026-12-10 (1.7 built, local only):** Lisbon chapter three, "Belém": the 31st of October, the tram down the river, Belém at dusk (the quay, the fort, the Minerva, the way of light), Senhor Bento, Mr. Kell and Dr. Shaw in 1908, the tide puzzle, the last choice and its three endings, the MISSION COMPLETE card, Shaw's debrief and Hayes's confession. Tested on the PC (section 36). Not uploaded yet.
+- **Files changed since the last upload:** `index.html`, `DEVELOPMENT_PLAN.md`, `tools/make-test-page.ps1`, `src/main.ts`, `src/lisbon.ts`, `src/lisbon-story.ts`, `src/people.ts`, `src/belem.ts (new)` (8 files).
