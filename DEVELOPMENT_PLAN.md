@@ -10,7 +10,7 @@ This is the project's living technical document. Every milestone updates it.
 
 | Item | Status |
 |---|---|
-| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Uploaded 2026-12-08 (build #36 passed; #34 and #35 were replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.4, "The top of the tower" (Paris, chapter three and the mission's end): approved 2026-12-10 and built (sections 29–30). PC test pass done; uploaded 2026-12-10 (build #39). The owner's phone check: "looks good".** Next: **Prototype 1.5, "The other traveller" (Lisbon, 1908; the third mission, chapter one): approved 2026-12-10 and built (sections 31–32). PC test pass done; uploaded 2026-12-10 (build #42 passed). The owner's phone check: "looks good".** Next: **Prototype 1.6, "The room at the top" (Lisbon, chapter two): approved with the defaults and built 2026-12-10 (section 33), checked on the PC (section 34). Not uploaded yet (the owner said "not yet").** Next: **Prototype 1.7, "Belém" (the end of Lisbon): approved with the defaults and built 2026-12-10 (section 35), checked on the PC (section 36). 1.6 and 1.7 wait to be uploaded together, when the owner says so.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
+| Version | **Prototype 1.0 ("Chronos"): all 6 tasks done on PC, 2026-12-08 (section 21; test pass and evaluation in section 22). Uploaded 2026-12-08 (build #29 passed). The owner's phone check: "looks good".** Next: **Prototype 1.1, Polish part four: built and checked on PC 2026-12-08 (sections 23–24), uploaded 2026-12-08 (builds #30 and #31 passed). The owner's phone check: "check is good".** Next: **Prototype 1.2, the second mission in Paris, 1889 (section 25, approved 2026-12-08): built and checked on PC 2026-12-08 (test pass in section 26). Uploaded 2026-12-08 (build #33 passed; #32 was replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.3, "The view from the tower" (Paris, chapter two): plan approved 2026-12-08 (section 27), built and checked on PC 2026-12-08 (test pass in section 28). Uploaded 2026-12-08 (build #36 passed; #34 and #35 were replaced by it). The owner's phone check: "check is good".** Next: **Prototype 1.4, "The top of the tower" (Paris, chapter three and the mission's end): approved 2026-12-10 and built (sections 29–30). PC test pass done; uploaded 2026-12-10 (build #39). The owner's phone check: "looks good".** Next: **Prototype 1.5, "The other traveller" (Lisbon, 1908; the third mission, chapter one): approved 2026-12-10 and built (sections 31–32). PC test pass done; uploaded 2026-12-10 (build #42 passed). The owner's phone check: "looks good".** Next: **Prototype 1.6, "The room at the top" (Lisbon, chapter two): approved with the defaults and built 2026-12-10 (section 33), checked on the PC (section 34). Not uploaded yet (the owner said "not yet").** Next: **Prototype 1.7, "Belém" (the end of Lisbon): approved with the defaults and built 2026-12-10 (section 35), checked on the PC (section 36). 1.6 and 1.7 uploaded together 2026-12-10 (build #45 passed, with the type check). The owner's phone check: "looks good". 1.6 and 1.7 are done.** Next: **Prototype 1.8, "Upstairs" (the fourth mission, chapter one): built and tested on the PC 2026-12-10 (sections 37 and 38). Waiting for the owner's go-ahead to upload.** Next: **Prototype 1.9, "Midnight" (UPSTAIRS, chapter two): built and tested on the PC 2026-12-10 (sections 39 and 40). 1.8 and 1.9 wait to be uploaded together, when the owner says so.** **Prototype 1.10, "The Glass Island" (the end of UPSTAIRS), built and tested on the PC 2026-12-10 (sections 41 and 42). 1.8, 1.9 and 1.10 wait to be uploaded together, when the owner says so.** **Prototype 1.11, "The Seventh Ripple" (the fifth mission, chapter one), built and tested on the PC 2026-12-10 (sections 43 and 44). 1.8 to 1.11 wait to be uploaded together.** New games start at Chronos HQ in 2048, jump to 1888, come home for the debrief and see the timeline wall. Before that: 0.9 ("The book of names") uploaded 2026-12-07, phone check "looks good". |
 | **Play link** | **https://mikecabs-dev.github.io/butterfly-deffect/** (rebuilt automatically by GitHub on every save to `main`) |
 | Node.js on dev PC | **Not installed** (needed to run the game locally) |
 | Git on dev PC | **Not installed** (GitHub is used through the website for now) |
@@ -1103,6 +1103,187 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 
 **Short evaluation:** the Lisbon mission is complete from briefing to confession, with your three Lisbon choices each changing what happens. Belém at dusk is the most atmospheric place so far. The way of light is simple, but it reads clearly.
 ---
+## 37. Prototype 1.8 plan: "Upstairs" (the fourth mission, chapter one; approved with the defaults 2026-12-10)
+
+**Goal:** start the fourth mission. Lisbon ended with Hayes's warning: somebody upstairs at Chronos read the search before Shaw did, and somebody signed Mr. Kell's jump. Chapter one opens a new floor at Chronos HQ, then sends you to a new place and time. Same rules: everything made in code, light enough for the phone, made-up people (never real history), one focused check per task, paths not replayed.
+
+**The story, in short:**
+- **Shaw's briefing.** Kell's jump was signed with the Board's own seal. Only three people upstairs can use it. Shaw can't go up there herself without warning them; you can, as "the agent who's just back from Lisbon, for the Board's questions".
+- **Upstairs: the Board floor (a new place at HQ).** A quiet floor above the hall: glass offices, a long boardroom table, a view over London in 2048 at night. Three Board members, all made up:
+  - **Ms. Imogen Vale**, Operations: polite, precise, signs every jump.
+  - **Mr. Arthur Penrose**, Finance: old, tired, and too interested in what 2071 technology would be worth.
+  - **Dr. Lena Kade**, Research: brilliant, impatient, and the only one who's read Hayes's archive.
+- **Looking round** (three things to find, like Clara's room): the seal's log, a deleted jump request, and a carnival mask on a desk that has no business being in 2048. They all point the same way: a jump has been booked, off the books, to **Venice, February 1912**, during the carnival.
+- **The first choice:** who you tell about the Venice jump. **Shaw** (she'll watch the Board, and they'll notice), **Hayes** (he'll search the archive quietly, which is slower), or **nobody** (you go alone, and nobody upstairs knows you know).
+- **Venice, carnival, 1912.** You jump in at dusk: a small square by a canal, a bridge, lanterns, people in masks and cloaks, a gondola tied up, a café with music. Somebody from 2048 is here in a mask, and you have to find which one, without being seen looking. Chapter one ends when you find the right mask (with a short card, END OF CHAPTER ONE).
+
+**What 1.8 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **Upstairs at Chronos** | A new floor above the hall, reached by a lift from HQ: glass offices, the boardroom, the night view over London 2048. | Walk round it; speed. |
+| 2 | **The Board** | Three new people (Vale, Penrose, Kade), their talks, and the search (three things to find). Shaw's new briefing and the first choice. | Talk to each; the search; the choice (one answer). |
+| 3 | **Venice, 1912** | A new place: a little square on a canal at carnival dusk, a stone bridge, lanterns, a café, a gondola, the water. New clothes for you (a cloak and a mask). The ring gets "Venice". | Pictures; speed in the square. |
+| 4 | **The people in masks** | Five or six carnival people in masks and cloaks (a mask seller, a gondolier, a musician, revellers), and the one from 2048 among them. | Look at them; speed with everyone in. |
+| 5 | **Chapter one in Venice** | Finding the right mask (asking around, small clues, no rushing), the END OF CHAPTER ONE card, and the new mission in the journal. | The chapter once, and the card (by script). |
+| 6 | **1.8 test pass** | PC check, labels to 1.8, a short evaluation, upload (when you say so), your phone check. | |
+
+**How it's built:** after you approve, tasks 1–5 in one go, with one focused check each, then a stop at task 6 with the results, before any upload. A little bigger than 1.5 (it has two new places).
+
+**Questions for you (defaults in bold):**
+1. **Venice at carnival, February 1912 (default)**, or another place and time?
+2. **Three Board members, and which one is behind it stays secret until the end of the mission (default)**, or reveal it sooner?
+3. **The first choice: tell Shaw, tell Hayes, or tell nobody (default)**, or another choice?
+4. **A cloak and a mask for you in Venice (default)**, or your usual 1900s clothes?
+5. **The name: "Prototype 1.8" (default).**
+---
+## 38. Prototype 1.8 results (built 2026-12-10)
+
+✅ **Built, tested on the PC, waiting for the owner's go-ahead to upload.**
+
+| # | Task | Done | Checked |
+|---|---|---|---|
+| 1 | Upstairs at Chronos | ✅ The Board floor (`src/upstairs.ts`): the lift from the hall's steel door, four glass offices (the fourth with its nameplate taken down), the boardroom table, the seal in its case with its log, the records terminal, London at night through the south wall. | Walked round it; brightened it and gave the chairs seats and backs after the first look. 60 fps, 27 draw calls. |
+| 2 | The Board | ✅ Ms. Vale, Mr. Penrose, Dr. Kade (`src/people.ts`); Shaw's new briefing, their talks, three things to find, and the choice (`src/board-story.ts`). | All three talks, all three finds, the choice ("tell nobody"). |
+| 3 | Venice, 1912 | ✅ The square on the canal (`src/venice.ts`): paving with white stone lines, a well, houses with green shutters, the café, the mask stall, the canal with a gondola, poles and a stepped bridge, paper lanterns, a violet dusk sky. Your new outfit: a long black cloak, top hat, gold half-mask, the gold scarf (`src/player.ts`). Masks for anyone (`src/figure.ts`). The ring offers Venice. | Pictures; smaller paving and no collar on the cloak after the first look. 60 fps, 45 draw calls (Lisbon's street: 63). |
+| 4 | The people in masks | ✅ The mask seller, the gondolier, the fiddler, two revellers, three white masks. | Looked at them up close. |
+| 5 | Chapter one in Venice | ✅ Ask two of three locals, then three white masks: two wrong (they notice), one right at the foot of the bridge. The END OF CHAPTER ONE card; the journal has the new mission, UPSTAIRS. | Two locals, a wrong mask, the right one, the card (by script). |
+| 6 | Test pass | ✅ Labels 1.8. | |
+
+**Not tested:** the "tell Shaw" and "tell Hayes" lines; going straight to the right mask; the fiddler's lines; the phone; the type check (that runs on GitHub at upload).
+**Other changes:** the end of THE OTHER TRAVELLER now completes once Hayes has confessed, so the new mission shows next; Shaw's Lisbon debrief gives way to the new briefing.
+---
+## 39. Prototype 1.9 plan: "Midnight" (UPSTAIRS, chapter two; approved with the defaults 2026-12-10)
+
+**Goal:** the second chapter of the fourth mission. The man in the white mask said: midnight, the back room of the café. Same rules: made in code, light enough for the phone, made-up people, one focused check per task.
+
+**The story, in short:**
+- **Midnight in the square.** The same square, now at night: the lanterns burning low, the crowd thinner, the music gone quiet, mist on the canal. The café's front is shut; the way in is through a side door in the alley.
+- **The back room (a new place).** A low room behind the café: a stove, wine barrels, a table with a single candle, and a back door straight onto the water. The man from 2048 takes off his mask: **Tomas Rye**, a Chronos field agent who was told he was on a secret Board errand. His orders: collect a small sealed case from a glassmaker at midnight and bring it home. He doesn't know what's in it, and he's started to wonder.
+- **The case.** Tomas never collected it: the glassmaker didn't come. You find out why: someone else came first, a woman in a gold mask, who paid for it with the same coins from 1913. The glassmaker's daughter, **Lucia**, saw her face.
+- **The choice:** what you do with Tomas. **Bring him home to Shaw** (he'll testify, but the Board will know you have him), **send him home alone as if nothing happened** (he'll keep watching upstairs for you, a friend on the inside), or **follow the gold mask yourself and let him go** (you keep the trail, and lose your only witness).
+- Chapter two ends with the card. The gold mask, and who she answers to upstairs, are for chapter three.
+
+**What 1.9 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **Venice at midnight** | The square at night after chapter one: lower lanterns, fewer people, mist on the canal, the café shut, a side door into the alley. | Pictures; speed. |
+| 2 | **The back room** | A new small room: stove, barrels, candle, the water door. | Walk round it. |
+| 3 | **Tomas and Lucia** | Two new people: Tomas without his mask, and Lucia, the glassmaker's daughter (in the square at midnight, by the bridge). | Look at them. |
+| 4 | **Chapter two** | Tomas's story, finding Lucia, what she saw, the choice, the END OF CHAPTER TWO card, Shaw's reaction at home. | One path through, and the card. |
+| 5 | **1.9 test pass** | PC check, labels to 1.9, short evaluation; upload 1.8 and 1.9 together when you say so; your phone check. | |
+
+**Questions for you (defaults in bold):**
+1. **Midnight in the same square, then the café's back room (default)**, or somewhere new in Venice?
+2. **The agent's name: Tomas Rye (default).**
+3. **The choice: bring Tomas home, send him back as your friend on the inside, or let him go and follow the gold mask (default)**, or another choice?
+4. **Upload 1.8 and 1.9 together after this (default).**
+---
+## 40. Prototype 1.9 results (built 2026-12-10)
+
+✅ **Built, tested on the PC, waiting (with 1.8) for the owner's go-ahead to upload.**
+
+| # | Task | Done | Checked |
+|---|---|---|---|
+| 1 | Venice at midnight | ✅ After chapter one's card the square fades to midnight: lanterns low, the sky dark, mist on the canal, the café shuttered, its side door ajar; the crowd gone home, only the gondolier left (`src/venice.ts`). | Picture; 60 fps, 37 draw calls. |
+| 2 | The back room | ✅ A new room behind the café (`buildBackRoom` in `src/venice.ts`): beams, a stove, barrels, shelves of bottles, a table with one candle, the water door. | Made it deeper and brighter after the first look (the camera was squeezed). |
+| 3 | Tomas and Lucia | ✅ `src/people.ts`. | Seen in play. |
+| 4 | Chapter two | ✅ Tomas's story, Lucia by the bridge, the choice (home / inside / follow), the END OF CHAPTER TWO card, Shaw's debrief at home (`src/board-story.ts`, `src/main.ts`). | One path ("bring him home"), the card, Shaw. |
+| 5 | Test pass | ✅ Labels 1.9. | |
+
+**Not tested:** the "inside" and "follow" answers; Shaw's lines for "Hayes" and "nobody"; the phone; the type check (runs on GitHub at upload).
+---
+## 41. Prototype 1.10 plan: "The Glass Island" (UPSTAIRS, chapter three, the end of the fourth mission; approved with the defaults 2026-12-10)
+
+**Goal:** finish the fourth mission. The gold mask took the humming case across the lagoon. Chapter three follows her, finds out what the case is, and reveals who upstairs is behind it all. Same rules: made in code, light enough for the phone, made-up people and places, one focused check per task.
+
+**The story, in short:**
+- **Across the lagoon.** The gondolier takes you, at the hour before dawn, to a small made-up island of glassworks, the **Isola dei Vetri**: a stone landing, a dark glassworks with its furnace still glowing, stacks of firewood, a bell tower, and the lagoon going pale grey all around.
+- **How you get there depends on chapter two.** Brought Tomas home: Shaw sends you back with his statement, and the gondolier is expecting you. Sent him back upstairs: a message from Tomas reaches you, telling you where the case is going. Followed her yourself: you still have the trail, and you're ahead of everyone.
+- **The glassworks.** The old master glassmaker, **Maestro Orso**, was paid to melt the case's silver shell off in his furnace and set what's inside into glass. Three things to find: the drawing she gave him, the empty silver shell, and her gold mask, left on a bench.
+- **The case.** Inside it is a ring, a working Chronos ring the size of a dinner plate, made in secret upstairs from what was learned of Clara's ring from 2071. It's the "ring Dr. Kade can't see". It explains the seven ripples.
+- **The gold mask.** She's there at the furnace, unmasked: **Ms. Vale**, who signs every jump and "doesn't remember" signing Kell's. She wanted a ring of her own, so the Board could never again be told no.
+- **The last choice: what happens to the small ring.** **Drop it in the furnace** (it's gone for ever, and so is any way to prove what she did), **take it home to Shaw** (proof, and a second ring that Chronos now has to decide about), or **give it to Dr. Kade** (research gets the answer to her seven ripples, and the Board keeps its secret).
+- **Back at Chronos:** Shaw's debrief, and an empty office upstairs. The MISSION COMPLETE card with your main decisions in UPSTAIRS, and the timeline wall updated.
+
+**What 1.10 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **The Isola dei Vetri** | A new place: the landing, the glassworks with its glowing furnace, firewood, a bell tower, the lagoon at the grey hour before dawn. | Pictures; speed. |
+| 2 | **The crossing** | The gondolier takes you from the square to the island and back (a fade, with a short scene). The opening differs with your chapter two choice. | One crossing. |
+| 3 | **Maestro Orso and Ms. Vale** | Two people at the island: the old glassmaker, and Vale in her travelling clothes, unmasked. | Look at them. |
+| 4 | **Chapter three** | Three things to find, Orso's story, Vale at the furnace, the last choice, the MISSION COMPLETE card; Shaw's debrief; Vale's office empty. | One path through, the card. |
+| 5 | **1.10 test pass** | PC check, labels to 1.10, short evaluation; upload 1.8, 1.9 and 1.10 together when you say so; your phone check. | |
+
+**Questions for you (defaults in bold):**
+1. **The gold mask is Ms. Vale (default)**, or Mr. Penrose or Dr. Kade?
+2. **The made-up glass island at the grey hour before dawn (default)**, or somewhere else?
+3. **The last choice: the furnace, take it to Shaw, or give it to Dr. Kade (default)**, or another choice?
+4. **This ends the fourth mission (default)**, or keep UPSTAIRS going for another chapter?
+---
+## 42. Prototype 1.10 results (built 2026-12-10)
+
+✅ **Built, tested on the PC, waiting (with 1.8 and 1.9) for the owner's go-ahead to upload.**
+
+| # | Task | Done | Checked |
+|---|---|---|---|
+| 1 | The Isola dei Vetri | ✅ `src/island.ts`: the landing and gondola, the open glassworks shed with its glowing furnace and chimney, benches with glass rods and pots, firewood, a leaning bell tower, bare trees, the pale lagoon, a grey sky going pink in the east. | Picture; 60 fps, 30 draw calls. |
+| 2 | The crossing | ✅ The gondolier takes you across after Shaw's midnight debrief (what he says depends on what you did with Tomas), and the gondola brings you back to the square. | One crossing each way ("inside" path). |
+| 3 | Maestro Orso and Ms. Vale | ✅ `src/people.ts`. Vale appears at the furnace once you've looked round. | Seen in play. |
+| 4 | Chapter three | ✅ Orso's story, three things to find (the drawing in Vale's hand, the silver shell, the gold mask), Vale at the furnace and the last choice (furnace / Shaw / Kade), the MISSION COMPLETE card, Shaw's last debrief, Vale's office empty upstairs (unless you gave the ring to Kade), and a new line on the timeline wall (`src/board-story.ts`, `src/main.ts`, `src/timeline.ts`). | One path (the furnace), the card, Shaw, the empty office, the timeline line. |
+| 5 | Test pass | ✅ Labels 1.10. | |
+
+**Not tested:** the "Shaw" and "Kade" endings, the crossing lines for "home" and "follow"; the phone; the type check (runs on GitHub at upload).
+**Noticed:** Lisbon's choices still don't appear on the timeline wall (they never did); a small job for later.
+---
+## 43. Prototype 1.11 plan: "The Seventh Ripple" (the fifth mission, chapter one; approved with the defaults 2026-12-10)
+
+**Goal:** start the fifth mission. Dr. Kade found seven ripples in the records with no jump attached. Ms. Vale's ring explains six of them. The seventh is older than her ring, and it points somewhere new. Same rules: made in code, light enough for the phone, made-up people, one focused check per task. Also one small fix that's been waiting.
+
+**The story, in short:**
+- **Dr. Kade's summons.** She calls you upstairs (whatever you did with Vale's ring). "Six ripples are Vale's. The seventh isn't. It's from before her ring existed, and it's the biggest of them all." It's centred on **New York, December 1925**, a nightclub on a snowy night.
+- **Hayes's archive.** Hayes finds an old photograph of the club's opening night. In the corner, a man is wearing a tie pin shaped like the mark from the room at the top in Whitechapel: **THE LEGACY**, the secret society from the very first mission.
+- **New York, 1925 (a new place).** A snowy side street at night: brownstone steps, a fire escape, a newsstand, a lamppost, a parked car, steam rising from the street, and the club's door under a little green light. You need a way in: the doorman wants a password.
+- **Getting in (the first choice):** **buy the password** from the newsboy, **bluff** the doorman with a name from the photograph, or **go round the back** through the kitchen alley.
+- **Inside the club (a second new place):** a small stage with a band, round tables, a long bar, and a booth at the back where the man with the tie pin is waiting for someone. Chapter one ends when you sit down opposite him (END OF CHAPTER ONE).
+- **People (all made up):** Dr. Kade, the newsboy, the doorman, a cook in the alley, the singer, the barman, and the man with the tie pin.
+
+**What 1.11 builds:**
+
+| # | Task | What changes | How we test it |
+|---|---|---|---|
+| 1 | **Lisbon on the timeline wall** | The small fix: the Lisbon mission's choices finally appear on the wall at HQ, like the other missions'. | Read the wall once. |
+| 2 | **The briefing** | Kade's summons upstairs, Hayes's photograph, the new mission in the journal, the ring offers New York. | Both talks. |
+| 3 | **New York, 1925** | The snowy street at night (with falling snow, kept light for the phone), and your new clothes: a dark overcoat, a fedora, a scarf. | Pictures; speed. |
+| 4 | **The club** | The inside of the club: stage, band, tables, bar, the back booth. | Walk round it; speed. |
+| 5 | **The people** | The newsboy, the doorman, the cook, the singer, the barman, the band, the man with the tie pin. | Look at them. |
+| 6 | **Chapter one** | The three ways in, the people's talks, the END OF CHAPTER ONE card. | One way in, the card. |
+| 7 | **1.11 test pass** | PC check, labels to 1.11, short evaluation; upload 1.8 to 1.11 together when you say so; your phone check. | |
+
+**Questions for you (defaults in bold):**
+1. **New York, December 1925, a nightclub on a snowy night (default)**, or another place and time?
+2. **THE LEGACY (the secret society from mission one) comes back (default)**, or someone new?
+3. **The first choice: buy the password, bluff the doorman, or go round the back (default)**, or another choice?
+4. **Include the small Lisbon timeline fix (default).**
+---
+## 44. Prototype 1.11 results (built 2026-12-10)
+
+✅ **Built, tested on the PC, waiting (with 1.8, 1.9 and 1.10) for the owner's go-ahead to upload.**
+
+| # | Task | Done | Checked |
+|---|---|---|---|
+| 1 | Lisbon on the timeline wall | ✅ What you did about Clara, and what happened at Belém (`src/timeline.ts`). | Read on the wall. |
+| 2 | The briefing | ✅ Kade's summons upstairs (it changes if you gave her Vale's ring), Hayes's photograph with THE LEGACY's tie pin, the ring offers New York (`src/newyork-story.ts`, `src/board-story.ts`, `src/lisbon-story.ts`, `src/paris-story.ts`). | Both talks; the ring. |
+| 3 | New York, 1925 | ✅ `src/newyork.ts`: the snowy street, with brownstones, stoops, fire escapes, shops, a newsstand, lamp posts, a parked car, steam from a grating, the alley to the kitchen door, the club's green light, and falling snow. New clothes: overcoat, fedora, scarf (`src/player.ts`, `src/figure.ts`). | Picture; 60 fps, 43 draw calls. |
+| 4 | The club | ✅ The Golden Hour: stage with curtain and footlights, piano, bar with bottles and stools, round tables with lamps, the red booth. | Picture; 60 fps, 21 draw calls. |
+| 5 | The people | ✅ Sal the newsboy, Otto the doorman, Mrs. Dunne the cook, Josie the singer, Frankie the barman, the band of three, Mr. Elias Crane (`src/people.ts`). | Seen in play. |
+| 6 | Chapter one | ✅ The three ways in (password, bluff, the kitchen), the talks inside, Mr. Crane, the END OF CHAPTER ONE card (`src/main.ts`). | The kitchen path to the card. |
+| 7 | Test pass | ✅ Labels 1.11. Fixed in testing: the New York newsboy had the same name inside the game as the Lisbon one, so the two got mixed up; he's "Sal" now. | |
+
+**Not tested:** the "password" and "bluff" ways in; the front door out; Kade's lines when she doesn't have the ring; the phone; the type check (runs on GitHub at upload).
+---
 ## 10. Change log
 
 - **2026-12-06:** Reviewed Prototype 0.1 by reading the code. Found 4 critical bugs (B1–B4), 9 shortcomings and 2 setup risks. Wrote the Prototype 0.2 plan. Nothing in the game code has changed yet.
@@ -1861,4 +2042,17 @@ It also plants the brief's big question: Chronos may not be what it seems. Same 
 - **2026-12-10 (1.6 built, local only):** Lisbon chapter two, "The room at the top": the street by night and by morning, the Pensão Estrela (hall and her room), Dona Fernanda and the night watchman, the three ways in (with the tram ride), Clara's story, the shipping-news puzzle, the second choice and the END OF CHAPTER TWO card. Also: the Lisbon people now have their idle movement (missed in 1.5). Tested on the PC (section 34). Not uploaded yet.
 - **2026-12-10:** The owner said "not yet" to uploading 1.6, then "move on". Drafted the 1.7 plan (section 35); the owner approved it with the defaults.
 - **2026-12-10 (1.7 built, local only):** Lisbon chapter three, "Belém": the 31st of October, the tram down the river, Belém at dusk (the quay, the fort, the Minerva, the way of light), Senhor Bento, Mr. Kell and Dr. Shaw in 1908, the tide puzzle, the last choice and its three endings, the MISSION COMPLETE card, Shaw's debrief and Hayes's confession. Tested on the PC (section 36). Not uploaded yet.
-- **Files changed since the last upload:** `index.html`, `DEVELOPMENT_PLAN.md`, `tools/make-test-page.ps1`, `src/main.ts`, `src/lisbon.ts`, `src/lisbon-story.ts`, `src/people.ts`, `src/belem.ts (new)` (8 files).
+- **2026-12-10 (1.6 and 1.7 uploaded):** the owner said "upload both". Three commits: the labels and this plan, the test-page hook, and the game code (src: main.ts, lisbon.ts, lisbon-story.ts, people.ts, and the new belem.ts). Build #45 passed (the type check too); the play link shows Prototype 1.7 and loads with no errors. Next: the owner's phone check.
+- **2026-12-10 (1.7 phone check):** the owner played 1.6 and 1.7 on the iPhone: "looks good". The Lisbon mission is done.
+- **2026-12-10 (1.8 planned):** the owner asked for the 1.8 plan: the fourth mission begins, "Upstairs" (section 37). The owner approved it with the defaults.
+- **2026-12-10 (1.8 built):** the Board floor, the Board, Venice in carnival, the people in masks and chapter one (section 38). Tested on the PC; the owner's save restored.
+- **2026-12-10 (1.8, not yet):** the owner said "not yet" to uploading 1.8. It stays local until they say so.
+- **2026-12-10 (1.9 planned):** the owner said "move on": the 1.9 plan, "Midnight" (section 39). Waiting for approval.
+- **2026-12-10 (1.9 built):** midnight in Venice, the back room, Tomas and Lucia, chapter two (section 40). Tested on the PC; the owner's save restored.
+- **2026-12-10 (1.9, not yet):** the owner said "not yet" to uploading 1.8 and 1.9. Both stay local until they say so.
+- **2026-12-10 (1.10 planned):** the owner said "move on": the 1.10 plan, "The Glass Island", the end of UPSTAIRS (section 41). Waiting for approval.
+- **2026-12-10 (1.10 built):** the glass island, the crossing, Orso and Vale, chapter three and the end of UPSTAIRS (section 42). Tested on the PC; the owner's save restored.
+- **2026-12-10 (1.10, not yet):** the owner said "not yet" to uploading 1.8, 1.9 and 1.10. All three stay local until they say so.
+- **2026-12-10 (1.11 planned):** the owner said "move on": the 1.11 plan, "The Seventh Ripple", the fifth mission (section 43). Waiting for approval.
+- **2026-12-10 (1.11 built):** Lisbon on the timeline wall, Kade and Hayes, New York and the Golden Hour, chapter one of THE SEVENTH RIPPLE (section 44). Tested on the PC; the owner's save restored.
+- **Files changed since the last upload:** `index.html`, `DEVELOPMENT_PLAN.md`, `tools/make-test-page.ps1`, `src/main.ts`, `src/chronos.ts`, `src/lisbon-story.ts`, `src/paris-story.ts`, `src/people.ts`, `src/player.ts`, `src/figure.ts`, `src/timeline.ts`, `src/upstairs.ts` (new), `src/venice.ts` (new), `src/board-story.ts` (new), `src/island.ts` (new), `src/newyork.ts` (new), `src/newyork-story.ts` (new) (17 files).
